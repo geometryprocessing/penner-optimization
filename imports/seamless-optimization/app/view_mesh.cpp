@@ -7,6 +7,7 @@
 
 #include <igl/read_triangle_mesh.h>
 #include <CLI/CLI.hpp>
+#include "energy.h"
 using json = nlohmann::json;
 
 using namespace SymDir;
@@ -21,7 +22,7 @@ glm::vec3 DARK_TEAL(0., 0.5*0.375, 0.5*0.5);
 glm::vec3 BLUE(0., 0., 1.);
 glm::vec3 RED(1., 0., 0.);
 
-void view(ExtremeOpt &extremeopt, const Eigen::MatrixXi &EE, const Eigen::MatrixXi &FE);
+void view(ExtremeOpt& extremeopt, const Eigen::MatrixXi &EE, const Eigen::MatrixXi &FE);
 void transform_EE(
     const Eigen::MatrixXi& F,
     const Eigen::MatrixXi& EE_v,
@@ -33,19 +34,25 @@ int main(int argc, char** argv)
     //ZoneScopedN("extreme_opt_main");
 
     CLI::App app{argv[0]};
-    std::string input_dir = "../data";
+    std::string input_dir = "";
     std::string model = "";
     std::string ffield = "";
+    std::string suffix = "";
     app.add_option("-i,--input", input_dir, "Input mesh dir.");
     app.add_option("-f,--field", ffield, "Input frame field");
     app.add_option("-m,--model", model, "Input model name.");
+    app.add_option("--suffix", suffix, "suffix for model name.");
 
     CLI11_PARSE(app, argc, argv);
 
     ffield = input_dir + "/" + ffield;
     std::string input_file = input_dir + "/" + model + ".obj";
+    if (suffix != "")
+    {
+        input_file = input_dir + "/" + model + "_" + suffix + ".obj";
+    }
     // Loading the input mesh
-    Eigen::MatrixXd V, uv, N;
+    Eigen::MatrixXd V, N, uv;
     Eigen::MatrixXi F, FT, FN;
     igl::readOBJ(input_file, V, uv, N, F, FT, FN);
     spdlog::info("Input mesh F size {}, V size {}, uv size {}", F.rows(), V.rows(), uv.rows());
@@ -92,29 +99,71 @@ int main(int argc, char** argv)
     extremeopt.EE = EE;
     extremeopt.FE = FE;
     extremeopt.m_params.do_feature_alignment = true;
-    extremeopt.comb_matchings(ffield);
-    //extremeopt.view();
+    if (ffield != "") extremeopt.comb_matchings(ffield);
+    
+    
     view(extremeopt, EE, FE);
-
 }
 
 
-void view(ExtremeOpt &extremeopt, const Eigen::MatrixXi &EE, const Eigen::MatrixXi &FE)
+void view(ExtremeOpt& extremeopt, const Eigen::MatrixXi &EE, const Eigen::MatrixXi &FE)
 {
     Eigen::MatrixXd V;
     Eigen::MatrixXi F;
+    std::vector<Eigen::MatrixXd> uvs;
+
+    std::vector<double> alignment_energies;
+    std::vector<double> symdir_energies;
+    std::vector<Eigen::VectorXd> alignment_face_energies;
+    std::vector<Eigen::VectorXd> symdir_face_energies;
+
+    std::vector<Eigen::MatrixXd> G_us;
+    std::vector<Eigen::MatrixXd> G_vs;
+
     Eigen::MatrixXd uv;
     extremeopt.export_mesh(V, F, uv);
+    uvs.push_back(uv);
+    SymDir::get_grad_op(V, F, extremeopt.G);
+    igl::doublearea(V, F, extremeopt.area);
 
-    Eigen::SparseMatrix<double> G;
-    igl::grad(V, F, G);
-
-    Eigen::MatrixXd Guv = G * uv;
+    Eigen::MatrixXd Guv = extremeopt.Grad * uv;
 
     Eigen::MatrixXd G_u = Eigen::Map<const Eigen::MatrixXd>(Guv.col(0).data(), F.rows(), 3);
     Eigen::MatrixXd G_v = Eigen::Map<const Eigen::MatrixXd>(Guv.col(1).data(), F.rows(), 3);
+    G_us.push_back(G_u);
+    G_vs.push_back(G_v);
+
+
+    Eigen::MatrixXd uT_vT(3*F.rows(), 2);
+    uT_vT.col(0) = Eigen::Map<const Eigen::VectorXd>(extremeopt.PD1.data(), 3 * F.rows());
+    uT_vT.col(1) = Eigen::Map<const Eigen::VectorXd>(extremeopt.PD2.data(), 3 * F.rows());
+
+    Eigen::MatrixXd R = Guv - uT_vT;
+    Eigen::MatrixXd Rx = R.topRows(F.rows());
+    Eigen::MatrixXd Ry = R.middleRows(F.rows(), F.rows());
+    Eigen::MatrixXd Rz = R.bottomRows(F.rows());
+
+    alignment_energies.push_back(R.array().square().sum());
+    extremeopt.m_params.alignment_weight = 0.0;
+    extremeopt.m_params.symdir_weight = 1.0;
+    symdir_energies.push_back(extremeopt.compute_energy(uv));
+
+    Eigen::MatrixXd Ji;
+    SymDir::jacobian_from_uv(extremeopt.G, uv, Ji);
+    Eigen::VectorXd symdir_e(F.rows());
+    for (int i = 0; i < F.rows(); ++i)
+    {
+        Eigen::MatrixXd J = Ji.row(i);
+        symdir_e[i] = SymDir::symmetric_dirichlet_energy_t(J(0), J(1), J(2), J(3), extremeopt.m_params.Lp);
+
+    }
+    symdir_face_energies.push_back(symdir_e);
+
+    Eigen::VectorXd residuals = (Rx.array().square() 
+                        + Ry.array().square() 
+                        + Rz.array().square()).rowwise().sum();
+    alignment_face_energies.push_back(residuals);
     
-    Eigen::VectorXd f_scalar = Eigen::VectorXd::Zero(F.rows());    
     std::unordered_set<int> unique_seamless_vertices;
     std::unordered_set<int> unique_feature_vertices;
 
@@ -187,14 +236,30 @@ void view(ExtremeOpt &extremeopt, const Eigen::MatrixXi &EE, const Eigen::Matrix
         int eid2 = t2.eid(extremeopt);
         e_scalar[eid1] = 1;
         e_scalar[eid2] = 1;
-    }*/
+    }*/ 
     
     polyscope::init();
-    polyscope::registerPointCloud("vertices", V);
+    //polyscope::registerPointCloud("vertices", V);
     auto mesh = polyscope::registerSurfaceMesh("mesh", V, F);
+    for (int i = 0; i < uvs.size(); ++i)
+    {
+        std::cout << i << " Total Alignment energy: " << alignment_energies[i] << '\n';
+        std::cout << i << " Total Symdir energy: " << symdir_energies[i] << '\n';
+        mesh->addVertexParameterizationQuantity("Seamless parameterization " + std::to_string(i), uvs[i]);
+        mesh->addFaceScalarQuantity("alignment_error " + std::to_string(i), alignment_face_energies[i]);
+        mesh->addFaceScalarQuantity("symdir_energy " + std::to_string(i), symdir_face_energies[i]);
+        mesh->addFaceVectorQuantity("grad_u" + std::to_string(i), G_us[i])
+            ->setVectorColor(BLUE)
+            ->setVectorRadius(0.0005)
+            ->setVectorLengthScale(0.005);
+        mesh->addFaceVectorQuantity("grad_v" + std::to_string(i), G_vs[i])
+            ->setVectorColor(RED)
+            ->setVectorRadius(0.0005)
+            ->setVectorLengthScale(0.005);
+    }
+
     polyscope::registerCurveNetwork("seamless edges", V_seamless, edges_seamless);
     polyscope::registerCurveNetwork("feature edges", V_feature, edges_feature);
-    mesh->addVertexParameterizationQuantity("Seamless parameterization", uv);
     mesh->addFaceVectorQuantity("PD1", extremeopt.PD1)
         ->setVectorColor(FOREST_GREEN)
         ->setVectorRadius(0.0005)
@@ -205,17 +270,9 @@ void view(ExtremeOpt &extremeopt, const Eigen::MatrixXi &EE, const Eigen::Matrix
         ->setVectorRadius(0.0005)
         ->setVectorLengthScale(0.005)
         ->setEnabled(true);
-    mesh->addFaceVectorQuantity("grad_u", G_u)
-        ->setVectorColor(BLUE)
-        ->setVectorRadius(0.0005)
-        ->setVectorLengthScale(0.005)
-        ->setEnabled(true);
-    mesh->addFaceVectorQuantity("grad_v", G_v)
-        ->setVectorColor(RED)
-        ->setVectorRadius(0.0005)
-        ->setVectorLengthScale(0.005)
-        ->setEnabled(true);
-    //mesh->addFaceScalarQuantity("seamless", f_scalar);
+    mesh->addFaceScalarQuantity("matching", extremeopt.matchings)->setEnabled(true);
+    
+    
     //mesh->addEdgeScalarQuantity("seamless", e_scalar);
     polyscope::show();
 }
