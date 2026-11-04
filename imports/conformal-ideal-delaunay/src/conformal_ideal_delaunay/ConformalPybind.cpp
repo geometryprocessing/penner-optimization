@@ -43,9 +43,7 @@
 #include "ConformalInterface.hh"
 #include "Layout.hh"
 #include <igl/writeOBJ.h>
-#ifdef RENDER_TEXTURE
 #include "Sampling.hh"
-#endif 
 
 #ifdef PYBIND
 // wrap as Python module
@@ -237,11 +235,9 @@ PYBIND11_MODULE(conformal_py, m)
 #ifdef WITH_MPFR
   m.def("write_texture_obj_mpf", &write_texture_obj<mpfr::mpreal>, "write obj file with texture coordinates in mpfr");
 #endif
-#ifdef RENDER_TEXTURE
   m.def("cpp_viewer", &cpp_viewer, "viewer mesh in libigl gui");
   m.def("get_pt_mat", &get_pt_mat, "get pt_mat");
   m.def("get_edges" , &get_edges , "get edges mesh");
-#endif
 }
 
 #endif

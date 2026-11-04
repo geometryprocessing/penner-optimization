@@ -131,6 +131,7 @@ get_pt_mat(camera_info cam,
   return std::make_tuple(fid_mat, bc_mat);
 }
 
+#ifdef RENDER_TEXTURE
 static
 std::tuple<camera_info,
            Eigen::MatrixXd,
@@ -237,5 +238,6 @@ cpp_viewer(Eigen::MatrixXd &V, Eigen::MatrixXi &F, Eigen::VectorXd &Th_hat,
   return(std::make_tuple(camera, V_edges, F_edges, red_size, blue_size, std::get<0>(mats), std::get<1>(mats)));
 
 }
+#endif 
 
 #endif
