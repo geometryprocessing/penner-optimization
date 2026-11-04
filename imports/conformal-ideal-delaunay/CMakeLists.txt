@@ -4,9 +4,9 @@ project(ConformalIdealDelaunay)
 list(PREPEND CMAKE_MODULE_PATH ${CMAKE_CURRENT_SOURCE_DIR}/cmake)
 set(DIR_EXT "${CMAKE_CURRENT_SOURCE_DIR}/ext")
 
+option(LIBIGL_COPYLEFT_CGAL        "Use CGAL"           ON)
 if (PROJECT_IS_TOP_LEVEL)
   # enable CGAL if MPFR is needed
-  option(LIBIGL_COPYLEFT_CGAL        "Use CGAL"           ON)
   option(LIBIGL_PREDICATES          "Use Predicates"     ON)
 
   option(RENDER_TEXTURE             "Render results"     ON)
