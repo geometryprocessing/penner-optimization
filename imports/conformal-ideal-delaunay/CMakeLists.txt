@@ -4,9 +4,9 @@ project(ConformalIdealDelaunay)
 list(PREPEND CMAKE_MODULE_PATH ${CMAKE_CURRENT_SOURCE_DIR}/cmake)
 set(DIR_EXT "${CMAKE_CURRENT_SOURCE_DIR}/ext")
 
-option(LIBIGL_COPYLEFT_CGAL        "Use CGAL"           ON)
 if (PROJECT_IS_TOP_LEVEL)
   # enable CGAL if MPFR is needed
+  option(LIBIGL_COPYLEFT_CGAL        "Use CGAL"           ON)
   option(LIBIGL_PREDICATES          "Use Predicates"     ON)
 
   option(RENDER_TEXTURE             "Render results"     ON)
@@ -40,7 +40,6 @@ endif()
 include(eigen)
 include(libigl)
 include(spdlog)
-find_package(MPFR REQUIRED QUIET)
 
 #add_subdirectory(${DIR_EXT}/pybind11)
 #add_subdirectory(${DIR_EXT}/spdlog)
@@ -54,6 +53,7 @@ add_compile_definitions(_USE_MATH_DEFINES)
 
 # load MPFR through cgal
 if (LIBIGL_COPYLEFT_CGAL)
+  find_package(MPFR REQUIRED QUIET)
   add_compile_definitions(WITH_MPFR)
   include_directories(${MPFR_INCLUDE_DIR})
   include_directories(${GMP_INCLUDE_DIR})
