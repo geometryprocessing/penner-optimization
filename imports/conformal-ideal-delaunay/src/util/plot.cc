@@ -36,6 +36,44 @@
 #include <igl/doublearea.h>
 #include <cstdlib>
 
+std::tuple<Eigen::MatrixXd, Eigen::MatrixXi> get_edges(
+  const Eigen::MatrixXd& V_s,
+  const Eigen::MatrixXi& F,
+  const std::vector<std::vector<int>>& E,
+  float thick
+){
+  Eigen::MatrixXd V = V_s;
+  if(V.cols() == 2){
+    V.conservativeResize(V.rows(),3);
+    V.col(2).setZero();
+  }
+  Eigen::MatrixXd edge_mesh_V(E.size()*8,3);
+  Eigen::MatrixXi edge_mesh_F(E.size()*8,3);
+
+  Eigen::VectorXd A;
+  igl::doublearea(V_s, F, A);
+  assert(A.minCoeff() > 0.0 && "expecting non-zero area for getting face normals");
+  
+  double factor = 10;
+  double avg = factor*igl::avg_edge_length(V,F);
+  
+  int index = 0; // ptr to bottom of matrix
+  if(true){
+    for(auto e: E){
+      int u = e[0];
+      int v = e[1];
+      Eigen::RowVector3d v0 = V.row(u);
+      Eigen::RowVector3d v1 = V.row(v);
+      cylinder(v0, v1, edge_mesh_V, edge_mesh_F, avg*0.01*thick, avg*0.01*thick, index);
+      index += 8;
+    }
+  }
+  
+  return std::make_tuple(edge_mesh_V,edge_mesh_F);
+
+}
+
+#ifdef RENDER_TEXTURE
 void plot_singularity_sphere(
   igl::opengl::glfw::Viewer& viewer,
   const Eigen::MatrixXd& V_s,
@@ -157,42 +195,6 @@ void cylinder(
   F0.block(index,0,8,3)<<F0.block(index,0,8,3).array()+index;
 }
 
-std::tuple<Eigen::MatrixXd, Eigen::MatrixXi> get_edges(
-  const Eigen::MatrixXd& V_s,
-  const Eigen::MatrixXi& F,
-  const std::vector<std::vector<int>>& E,
-  float thick
-){
-  Eigen::MatrixXd V = V_s;
-  if(V.cols() == 2){
-    V.conservativeResize(V.rows(),3);
-    V.col(2).setZero();
-  }
-  Eigen::MatrixXd edge_mesh_V(E.size()*8,3);
-  Eigen::MatrixXi edge_mesh_F(E.size()*8,3);
-
-  Eigen::VectorXd A;
-  igl::doublearea(V_s, F, A);
-  assert(A.minCoeff() > 0.0 && "expecting non-zero area for getting face normals");
-  
-  double factor = 10;
-  double avg = factor*igl::avg_edge_length(V,F);
-  
-  int index = 0; // ptr to bottom of matrix
-  if(true){
-    for(auto e: E){
-      int u = e[0];
-      int v = e[1];
-      Eigen::RowVector3d v0 = V.row(u);
-      Eigen::RowVector3d v1 = V.row(v);
-      cylinder(v0, v1, edge_mesh_V, edge_mesh_F, avg*0.01*thick, avg*0.01*thick, index);
-      index += 8;
-    }
-  }
-  
-  return std::make_tuple(edge_mesh_V,edge_mesh_F);
-
-}
 
 void plot_edges(
   igl::opengl::glfw::Viewer& viewer,
@@ -271,3 +273,5 @@ void show_boundary(
     viewer.data().show_lines = true;
   }
 }
+
+#endif

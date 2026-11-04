@@ -37,20 +37,12 @@
 #define VIS_H
 
 #include <Eigen/Core>
-#include <igl/opengl/glfw/Viewer.h>
 #include <set>
 
-/**
- * Given the viewer and mesh, render spheres at positions indicated by vector S.
- * @param viewer, libigl viewer
- * @param V, #v*3 list of 3d positions of mesh vertices.
- * @param F, #f*3 list of vertex id in each face, three per row.
- * @param S, #v*1 list of singularity indices for each vertex, will render a green sphere at the vertex
- *           where S(i) < 0, and will render a red sphere at the vertex where S(i) > 0.
- * @param point_size, Scalar, controling size of spheres.
- * @return void.
- */
-void plot_singularity_sphere(igl::opengl::glfw::Viewer& viewer, const Eigen::MatrixXd& V, const Eigen::MatrixXi& F, const Eigen::VectorXd& S, double point_scale = 1.0);
+#ifdef RENDER_TEXTURE
+#include <igl/opengl/glfw/Viewer.h>
+#endif
+
 
 
 /**
@@ -63,6 +55,18 @@ void plot_singularity_sphere(igl::opengl::glfw::Viewer& viewer, const Eigen::Mat
  */
 std::tuple<Eigen::MatrixXd, Eigen::MatrixXi> get_edges(const Eigen::MatrixXd& V_s, const Eigen::MatrixXi& F, const std::vector<std::vector<int>>& E, float thick);
 
+#ifdef RENDER_TEXTURE
+/**
+ * Given the viewer and mesh, render spheres at positions indicated by vector S.
+ * @param viewer, libigl viewer
+ * @param V, #v*3 list of 3d positions of mesh vertices.
+ * @param F, #f*3 list of vertex id in each face, three per row.
+ * @param S, #v*1 list of singularity indices for each vertex, will render a green sphere at the vertex
+ *           where S(i) < 0, and will render a red sphere at the vertex where S(i) > 0.
+ * @param point_size, Scalar, controling size of spheres.
+ * @return void.
+ */
+void plot_singularity_sphere(igl::opengl::glfw::Viewer& viewer, const Eigen::MatrixXd& V, const Eigen::MatrixXi& F, const Eigen::VectorXd& S, double point_scale = 1.0);
 
 /**
  * Given the viewer and mesh, render a line segment (approximated by cuboids) for all edges in list E.
@@ -86,5 +90,6 @@ void plot_edges(igl::opengl::glfw::Viewer& viewer, const Eigen::MatrixXd& V, con
  * @return void.
  */
 void show_boundary(igl::opengl::glfw::Viewer& viewer, const Eigen::MatrixXd& V, const Eigen::MatrixXi& F, double w = 1.0);
+#endif
 
 #endif
