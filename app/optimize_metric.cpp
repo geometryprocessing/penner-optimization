@@ -209,6 +209,8 @@ int main(int argc, char* argv[])
         std::vector<int> fn_to_f_r;
         std::vector<std::pair<int, int>> endpoints_r;
         RefinementMesh refinement_mesh(V_o, F_o, uv_o, FT_o, fn_to_f_o, endpoints_o);
+        refinement_mesh.refine_mesh();
+        refinement_mesh.simplify_mesh();
         refinement_mesh.get_VF_mesh(V_r, F_r, uv_r, FT_r, fn_to_f_r, endpoints_r);
 
         // Write the refined output

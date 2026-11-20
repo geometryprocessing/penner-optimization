@@ -373,6 +373,10 @@ void build_faces(
     FV_to_NOB(F, next_he, opposite, bnd_loops, vtx_reindex, corner_to_he, he_to_corner);
     NOB_to_connectivity(next_he, opposite, bnd_loops, m);
 
+    // augment Fn_to_F for boundary faces, mapping them all to 0
+    int num_faces = F.rows();
+    auto orig_face = [&](int h) { return (m.f[h] < num_faces) ? Fn_to_F[m.f[h]] : -1; };
+
     // get original vertices
     int num_vertices = m.out.size();
     std::vector<bool> is_original_vertex(num_vertices, false);
@@ -390,8 +394,11 @@ void build_faces(
     std::vector<bool> is_end_halfedge(num_halfedges, false);
     for (int hij = 0; hij < num_halfedges; ++hij)
     {
+        // check if boundary face
+        if (orig_face(hij) == -1) continue;
+
         // check if interior edge
-        if (Fn_to_F[m.f[hij]] == Fn_to_F[m.f[m.opp[hij]]]) continue;
+        if (orig_face(hij) == orig_face(m.opp[hij])) continue;
 
         int vi = m.to[m.opp[hij]];
         int vj = m.to[hij];
@@ -403,15 +410,18 @@ void build_faces(
     std::vector<int> next_bd(num_halfedges, -1);
     for (int hij = 0; hij < num_halfedges; ++hij)
     {
+        // check if boundary face
+        if (orig_face(hij) == -1) continue;
+
         // check if interior edge
-        if (Fn_to_F[m.f[hij]] == Fn_to_F[m.f[m.opp[hij]]]) continue;
+        if (orig_face(hij) == orig_face(m.opp[hij])) continue;
 
         // check if terminal
         //if (is_original_vertex[m.to[hij]]) continue;
 
         // iterate until find next boundary edge
         int hjk = m.n[hij];
-        while (Fn_to_F[m.f[hjk]] == Fn_to_F[m.f[m.opp[hjk]]])
+        while (orig_face(hjk) == orig_face(m.opp[hjk]))
         {
             hjk = m.n[m.opp[hjk]];
         }
@@ -431,7 +441,7 @@ void build_faces(
         if (!is_start_halfedge[hij]) continue;
 
         // get current face
-        int Fijk = Fn_to_F[m.f[hij]];
+        int Fijk = orig_face(hij);
         if (is_face_done[Fijk]) continue;
 
         int h = hij;
@@ -446,7 +456,7 @@ void build_faces(
                 int j = (i + 2) % 3;
                 corner_v_points[Fijk][I].push_back(F(f, j));
                 corner_uv_points[Fijk][I].push_back(F_uv(f, j));
-                halfedge_map(Fijk, i) = I;
+                halfedge_map(f, i) = I;
                 h = next_bd[h];
             }
 
@@ -458,6 +468,8 @@ void build_faces(
 
             h = next_bd[h];
         }
+
+        is_face_done[Fijk] = true;
     }
 }
 
