@@ -55,7 +55,8 @@ int main(int argc, char *argv[])
     std::filesystem::path mesh_filename = "";
     std::string output_dir = "./";
     std::string input_json = "";
-    std::string symdir_json = "";
+    std::filesystem::path current_dir = std::filesystem::path(__FILE__).parent_path();
+    std::filesystem::path symdir_json = current_dir / "symdir.json";
     bool show_parametrization = false;
     bool write_mesh = true;
     bool silent = false;

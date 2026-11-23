@@ -96,13 +96,13 @@ void ResolutionMetricGenerator::run(
     }
 
     VoronoiOverlayMesh voronoi_mesh(V, vtx_reindex, marked_metric);
+    voronoi_mesh.F_orig = F; // must be set before set_original_field, which uses it to map period jumps to halfedges
     voronoi_mesh.set_original_field(reference_field, theta, period_jump);
     voronoi_mesh.symdir_json = symdir_json;
     voronoi_mesh.use_geodesic_refinement = coarse_params.use_geodesic_edges;
     voronoi_mesh.use_uniform_overlay_edges = coarse_params.use_uniform_overlay;
     voronoi_mesh.use_harmonic_overlay_vertices = coarse_params.use_harmonic_overlay;
     voronoi_mesh.optimize_layout = coarse_params.optimize_layout;
-    voronoi_mesh.F_orig = F;
 
     // start from single seed
     std::vector<int> seeds = cones;
@@ -186,7 +186,6 @@ void ResolutionMetricGenerator::run(
 
     // get map from faces to overlay faces
     spdlog::info("using already combed field");
-    Eigen::MatrixXd PD1, PD2;
     int num_ref_faces = F_o.rows();
     PD1.resize(num_ref_faces, 3);
     PD2.resize(num_ref_faces, 3);

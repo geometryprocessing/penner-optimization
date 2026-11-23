@@ -93,6 +93,11 @@ void SimplificationOverlayMesh::set_original_field(
     const Eigen::VectorXd& theta,
     const Eigen::MatrixXi& period_jump)
 {
+    // F_orig is used to map corner period jumps to halfedges; if it is not set yet,
+    // every period jump is silently dropped and the field is never combed
+    // (meshes with boundary are doubled, so the halfedge mesh may have up to twice as many faces)
+    assert(F_orig.rows() > 0 && F_orig.rows() <= orig.m.n_faces() && "set F_orig before calling set_original_field");
+
     reference_field_orig = reference_vector;
     thetas_orig = theta;
     period_jumps_orig = Field::transfer_period_jumps_to_halfedge(
