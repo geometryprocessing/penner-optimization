@@ -86,6 +86,12 @@ int main(int argc, char* argv[])
     std::string direction_filename = join_path(input_dir, name + ".field");
     std::string cone_filename = join_path(input_dir, name + "_cones.obj");
     std::string cone_index_filename = join_path(input_dir, name + "_cone_indices.obj");
+
+    // frame field and mesh outputs; never overwrite the input file (the h5 writer truncates)
+    std::string ffield_filename = join_path(input_dir, name + ".ffield");
+    std::string h5_filename = join_path(input_dir, name + ".h5");
+    if (file_format == ".obj") ffield_filename = join_path(input_dir, name + "_field.ffield");
+    if (file_format == ".h5") h5_filename = join_path(input_dir, name + "_field.h5");
 #ifdef ENABLE_VISUALIZATION
     polyscope::state::userCallback = [&]() {
         if (ImGui::Button("Save face directions")) {
@@ -103,6 +109,21 @@ int main(int argc, char* argv[])
             cone_values_padded.col(0) = cone_values;
             igl::writeOBJ(cone_index_filename, cone_values_padded, Eigen::MatrixXi(0, 3));
             spdlog::info("Wrote {} cone indices to {}", cone_values.size(), cone_index_filename);
+        }
+        if (ImGui::Button("Save ffield")) {
+            write_frame_field(ffield_filename, reference_field, theta, kappa, period_jump);
+            spdlog::info("Wrote frame field to {}", ffield_filename);
+        }
+        if (ImGui::Button("Save h5 (mesh + field)")) {
+            // write mesh first, which creates (truncates) the file, then add field attributes
+            bool has_uv = (uv.rows() > 0) && (FT.rows() == F.rows());
+            if (has_uv) write_hdf5_mesh_with_uv(h5_filename, V, F, uv, FT);
+            else write_hdf5_mesh(h5_filename, V, F);
+            write_hdf5_vector_field(h5_filename, "reference_field", reference_field);
+            write_hdf5_vector_field(h5_filename, "theta", theta);
+            write_hdf5_vector_field(h5_filename, "kappa", kappa);
+            write_hdf5_integer_matrix(h5_filename, "period_jump", period_jump);
+            spdlog::info("Wrote mesh{} and frame field to {}", has_uv ? " with uv" : "", h5_filename);
         }
     };
 #endif

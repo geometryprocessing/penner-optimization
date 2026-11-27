@@ -111,6 +111,7 @@ int main(int argc, char* argv[])
     double max_triangle_quality = 0.;
     bool use_delaunay = false;
     bool fit_field = false;
+    bool write_overlay = false;
     bool show_parameterization = false;
     bool show_field = false;
     spdlog::level::level_enum log_level = spdlog::level::info;
@@ -121,6 +122,7 @@ int main(int argc, char* argv[])
         ->check(CLI::NonNegativeNumber);
     app.add_flag("--use_delaunay", use_delaunay, "Use Delaunay connectivity");
     app.add_flag("--fit_field", fit_field, "Fit new cross field");
+    app.add_flag("--write_overlay", write_overlay, "Save full overlay without simplification");
     app.add_flag("--show_parameterization", show_parameterization, "Show final paramaterization");
     app.add_flag("--show_field", show_field, "Show guiding cross field");
     app.add_option("--log_level", log_level, "Level of logging")
@@ -272,6 +274,12 @@ int main(int argc, char* argv[])
     Eigen::MatrixXi FT_o = std::get<4>(vf_res);
     std::vector<int> fn_to_f_o = std::get<7>(vf_res);
     std::vector<std::pair<int, int>> endpoints_o = std::get<8>(vf_res);
+
+    if (write_overlay)
+    {
+        output_filename = join_path(output_dir, mesh + "_overlay.obj");
+        write_obj_with_uv(output_filename, V_o, F_o, uv_o, FT_o);
+    }
 
     // Generate minimal refinement
     RefinementMesh refinement_mesh(V_o, F_o, uv_o, FT_o, fn_to_f_o, endpoints_o);

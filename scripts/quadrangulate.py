@@ -49,6 +49,8 @@ def main():
                                                      type=str, default="")
     parser.add_argument("--scale",           help="scale for quad mesh grid",
                                                      type=str, default="1")
+    parser.add_argument("--suffix",           help="suffix of mesh to use",
+                                                     type=str, default="_param.obj")
     args = parser.parse_args()
 
 
@@ -58,7 +60,7 @@ def main():
         files = [filename,]
     else:
         #files = [m for m in os.listdir(args.input_dir) if m.endswith('_opt.h5')]
-        files = [m for m in os.listdir(args.input_dir) if m.endswith('_param.obj')]
+        files = [m for m in os.listdir(args.input_dir) if m.endswith(args.suffix)]
     print(f"generating quad mesh for {len(files)} meshes")
     print(files)
 
