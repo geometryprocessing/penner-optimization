@@ -36,6 +36,40 @@
 #include <igl/doublearea.h>
 #include <cstdlib>
 
+void cylinder(
+  Eigen::RowVector3d& v0,
+  Eigen::RowVector3d& v1,
+  Eigen::MatrixXd& V0,
+  Eigen::MatrixXi& F0,
+  double radius_top,
+  double radius_bot,
+  int index
+){
+  Eigen::RowVector3d n1;
+  Eigen::RowVector3d v1v0 = v0-v1;
+  if(v1v0(0) != 0)
+    n1 << (-v1v0(1)-v1v0(2))/v1v0(0), 1, 1;
+  else if(v1v0(1) != 0)
+    n1 << 1, (-v1v0(0)-v1v0(2))/v1v0(1), 1;
+  else
+    n1 << 1, 1, (-v1v0(0)-v1v0(1))/v1v0(2);
+  n1.normalize();
+  
+  Eigen::RowVector3d n2 = ((v0-v1).cross(n1)).normalized();
+  Eigen::RowVector3d p1 = v0 + n1 * radius_top;
+  Eigen::RowVector3d q1 = v1 + n1 * radius_bot;
+  Eigen::RowVector3d p2 = v0 + n2 * radius_top;
+  Eigen::RowVector3d q2 = v1 + n2 * radius_bot;
+  Eigen::RowVector3d p3 = v0 - n1 * radius_top;
+  Eigen::RowVector3d q3 = v1 - n1 * radius_bot;
+  Eigen::RowVector3d p4 = v0 - n2 * radius_top;
+  Eigen::RowVector3d q4 = v1 - n2 * radius_bot;
+  V0.block(index,0,8,3)<<p1,p2,p3,p4,q1,q2,q3,q4;
+  F0.block(index,0,8,3)<<1,0,5,0,4,5,0,3,7,0,7,4,3,2,7,7,2,6,2,1,5,2,5,6;
+  F0.block(index,0,8,3)<<F0.block(index,0,8,3).array()+index;
+}
+
+
 std::tuple<Eigen::MatrixXd, Eigen::MatrixXi> get_edges(
   const Eigen::MatrixXd& V_s,
   const Eigen::MatrixXi& F,
@@ -160,39 +194,6 @@ void plot_singularity_sphere(
     color_blue.row(i) << 0,0,1;
   viewer.data().set_colors(color_blue);
 
-}
-
-void cylinder(
-  Eigen::RowVector3d& v0,
-  Eigen::RowVector3d& v1,
-  Eigen::MatrixXd& V0,
-  Eigen::MatrixXi& F0,
-  double radius_top,
-  double radius_bot,
-  int index
-){
-  Eigen::RowVector3d n1;
-  Eigen::RowVector3d v1v0 = v0-v1;
-  if(v1v0(0) != 0)
-    n1 << (-v1v0(1)-v1v0(2))/v1v0(0), 1, 1;
-  else if(v1v0(1) != 0)
-    n1 << 1, (-v1v0(0)-v1v0(2))/v1v0(1), 1;
-  else
-    n1 << 1, 1, (-v1v0(0)-v1v0(1))/v1v0(2);
-  n1.normalize();
-  
-  Eigen::RowVector3d n2 = ((v0-v1).cross(n1)).normalized();
-  Eigen::RowVector3d p1 = v0 + n1 * radius_top;
-  Eigen::RowVector3d q1 = v1 + n1 * radius_bot;
-  Eigen::RowVector3d p2 = v0 + n2 * radius_top;
-  Eigen::RowVector3d q2 = v1 + n2 * radius_bot;
-  Eigen::RowVector3d p3 = v0 - n1 * radius_top;
-  Eigen::RowVector3d q3 = v1 - n1 * radius_bot;
-  Eigen::RowVector3d p4 = v0 - n2 * radius_top;
-  Eigen::RowVector3d q4 = v1 - n2 * radius_bot;
-  V0.block(index,0,8,3)<<p1,p2,p3,p4,q1,q2,q3,q4;
-  F0.block(index,0,8,3)<<1,0,5,0,4,5,0,3,7,0,7,4,3,2,7,7,2,6,2,1,5,2,5,6;
-  F0.block(index,0,8,3)<<F0.block(index,0,8,3).array()+index;
 }
 
 
