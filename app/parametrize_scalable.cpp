@@ -57,10 +57,19 @@ int main(int argc, char *argv[])
     std::string input_json = "";
     std::filesystem::path current_dir = std::filesystem::path(__FILE__).parent_path();
     std::filesystem::path symdir_json = current_dir / "symdir.json";
+    
+    // default field params
+    FieldParameters field_params;
+    field_params.fix_cone_pair = true;
+    field_params.use_principal_directions = true;
+    field_params.min_cone = 2;
+
+    ScalableConfig medium_params = default_medium_config();
+    bool load_field = false;
     bool show_parametrization = false;
     bool write_mesh = true;
     bool silent = false;
-    bool optimize = false;
+    bool skip_optimize = false;
 
     // IO Parameters
     app.add_option("--mesh", mesh_filename, "Mesh filepath")->required();
@@ -72,7 +81,8 @@ int main(int argc, char *argv[])
     app.add_flag("--show_parametrization", show_parametrization, "show parametrized mesh");
     app.add_flag("--write_mesh", write_mesh, "save mesh to file");
     app.add_flag("--silent", silent, "disable logging");
-    app.add_flag("--optimize", optimize, "apply uv optimization");
+    app.add_flag("--skip_optimize", skip_optimize, "don't apply uv optimization");
+    app.add_flag("--load_field", load_field, "load field from file instead of fitting");
 
     // Miscellaneous
     spdlog::level::level_enum log_level = spdlog::level::info;
@@ -90,27 +100,6 @@ int main(int argc, char *argv[])
     Eigen::MatrixXi F;
     read_mesh(mesh_filename, V, F);
 
-    // get input field if needed
-    Eigen::MatrixXd reference_field;
-    Eigen::VectorXd theta;
-    Eigen::MatrixXd kappa;
-    Eigen::MatrixXi period_jump;
-    if (file_format == ".obj")
-    {
-        std::string field_filename = join_path(input_dir, name + ".ffield");
-        std::tie(reference_field, theta, kappa, period_jump) = load_frame_field(field_filename);
-    }
-    else if (file_format == ".h5")
-    {
-        std::string mesh_filename = join_path(input_dir, name + ".h5");
-        spdlog::info("Using mesh at {}", mesh_filename);
-        read_hdf5_mesh(mesh_filename, V, F);
-        reference_field = read_hdf5_vector_field(mesh_filename, "reference_field");
-        theta = read_hdf5_vector_field(mesh_filename, "theta");
-        kappa = read_hdf5_vector_field(mesh_filename, "kappa");
-        period_jump = read_hdf5_integer_matrix(mesh_filename, "period_jump");
-    }
-
     // get method parameters
     json results;
     json config = ScalableConfig{};                                  // 1. defaults
@@ -122,12 +111,40 @@ int main(int argc, char *argv[])
     ScalableConfig cfg = config_from_json(config);
     results["config"] = config;
 
-    NewtonParameters alg_params;
+    // buil
     ResolutionMetricGenerator resolution_metric(V, F);
-    resolution_metric.set_field(reference_field, theta, kappa, period_jump);
+
+    // fit field, or get input field from file
+    Eigen::MatrixXd reference_field;
+    Eigen::VectorXd theta;
+    Eigen::MatrixXd kappa;
+    Eigen::MatrixXi period_jump;
+    if (!load_field)
+    {
+        resolution_metric.generate_field(medium_params, field_params);
+    }
+    else if (file_format == ".obj")
+    {
+        std::string field_filename = join_path(input_dir, name + ".ffield");
+        std::tie(reference_field, theta, kappa, period_jump) = load_frame_field(field_filename);
+        resolution_metric.set_field(reference_field, theta, kappa, period_jump);
+    }
+    else if (file_format == ".h5")
+    {
+        std::string mesh_filename = join_path(input_dir, name + ".h5");
+        spdlog::info("Using mesh at {}", mesh_filename);
+        read_hdf5_mesh(mesh_filename, V, F);
+        reference_field = read_hdf5_vector_field(mesh_filename, "reference_field");
+        theta = read_hdf5_vector_field(mesh_filename, "theta");
+        kappa = read_hdf5_vector_field(mesh_filename, "kappa");
+        period_jump = read_hdf5_integer_matrix(mesh_filename, "period_jump");
+        resolution_metric.set_field(reference_field, theta, kappa, period_jump);
+    }
+
+    NewtonParameters alg_params;
     if (symdir_json != "") resolution_metric.symdir_json = symdir_json;
     resolution_metric.run(cfg, alg_params);
-    if (optimize) resolution_metric.optimize();
+    if (!skip_optimize) resolution_metric.optimize();
 
     auto [V_o, F_o, uv_o, FT_o] = resolution_metric.get_parametrized_mesh();
 

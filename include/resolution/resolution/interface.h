@@ -117,6 +117,10 @@ public:
         ScalableConfig coarse_params = default_coarse_config(),
         NewtonParameters alg_params = NewtonParameters());
 
+    void generate_field(
+        ScalableConfig medium_params = default_medium_config(),
+        Field::FieldParameters field_params = Field::FieldParameters());
+
     void optimize();
 
     std::tuple<

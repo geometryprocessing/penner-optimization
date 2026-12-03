@@ -1,6 +1,7 @@
 #include "resolution/interface.h"
 #include "resolution/optimization/field.h"
 #include "optimization/metric_optimization/uv_optimization.h"
+#include "field/cones.h"
 
 namespace Penner {
 namespace Resolution {
@@ -85,6 +86,7 @@ void ResolutionMetricGenerator::set_field(
     {
         if (!float_equal(Th_hat[vtx_reindex[marked_metric.v_rep[vi]]], 2 * PI)) cones.push_back(vi);
     }
+    spdlog::info("{} cones in field", cones.size());
     m = marked_metric;
 }
 
@@ -95,7 +97,7 @@ VoronoiOverlayMesh ResolutionMetricGenerator::build_coarse_mesh(ScalableConfig c
 
     VoronoiOverlayMesh voronoi_mesh(V, vtx_reindex, m);
     voronoi_mesh.F_orig = F; // must be set before set_original_field, which uses it to map period jumps to halfedges
-    voronoi_mesh.set_original_field(reference_field, theta, period_jump);
+    if (period_jump.size() > 0) voronoi_mesh.set_original_field(reference_field, theta, period_jump); // no field yet when generating one
     voronoi_mesh.symdir_json = symdir_json;
     voronoi_mesh.use_geodesic_refinement = coarse_params.use_geodesic_edges;
     voronoi_mesh.use_uniform_overlay_edges = coarse_params.use_uniform_overlay;
@@ -159,6 +161,73 @@ VoronoiOverlayMesh ResolutionMetricGenerator::build_coarse_mesh(ScalableConfig c
     results["coarse-faces"] = voronoi_mesh.simp.m.n_faces();
 
     return voronoi_mesh;
+}
+
+
+void ResolutionMetricGenerator::generate_field(
+    ScalableConfig medium_params,
+    Field::FieldParameters field_params)
+{
+    // generate field on simplified mesh
+    spdlog::info("generating medium resolution mesh for cross field");
+
+    igl::Timer timer, method_timer;
+    timer.start();
+    VoronoiOverlayMesh voronoi_mesh = build_coarse_mesh(medium_params);
+
+    // build medium resolution field
+    spdlog::info("generating medium resolution field");
+    method_timer.start();
+    Eigen::VectorXd theta_simp;
+    Eigen::VectorXd kappa_simp;
+    Eigen::VectorXi period_jump_simp;
+    auto [V_simp, F_simp] = voronoi_mesh.generate_simplified_vf_mesh();
+    std::vector<int> vtx_reindex_simp = arange(V_simp.rows());
+    voronoi_mesh.set_simplified_halfedge_extrinsic_lengths(); // simplified metric is all ones after building connectivity
+    Field::IntrinsicNRosyField field_generator = compute_simplified_field(voronoi_mesh, V_simp, F_simp, field_params);
+    //field_generator.view(voronoi_mesh.simp.m, vtx_reindex_simp, V_simp);
+
+    // get medium resolution rotation form and cones
+    field_generator.get_halfedge_field(voronoi_mesh.simp.m, theta_simp, kappa_simp, period_jump_simp);
+    Eigen::MatrixXd reference_field_simp = field_generator.generate_reference_field(voronoi_mesh.simp.m, vtx_reindex_simp, V_simp);
+    VectorX rotation_form = field_generator.compute_rotation_form(voronoi_mesh.simp.m);
+    voronoi_mesh.simp.m.Th_hat = Field::generate_cones_from_rotation_form(
+        voronoi_mesh.simp.m,
+        rotation_form);
+    for (int i = 0; i < voronoi_mesh.simp.m.Th_hat.size(); ++i)
+    {
+        int vi = voronoi_mesh.simp.vertex_index[i];
+        int Vi = voronoi_mesh.orig.vertex_parent[vi];
+        m.Th_hat[Vi] = voronoi_mesh.simp.m.Th_hat[i];
+    }
+    int num_simp_cones = 0;
+    for (Scalar angle : voronoi_mesh.simp.m.Th_hat)
+    {
+        if (!float_equal(angle, 2 * PI)) ++num_simp_cones;
+    }
+    spdlog::info("{} cones in medium resolution field on {} vertices", num_simp_cones, voronoi_mesh.simp.m.Th_hat.size());
+    voronoi_mesh.log["3-field-time"] = method_timer.getElapsedTime();
+
+    // lift the simplified field to the original geometry
+    spdlog::info("lifting field topology");
+    method_timer.start();
+    int smooth_iters = 10;
+    auto [reference_field, theta, kappa, period_jump] = lift_simplified_field_to_original(
+        voronoi_mesh,
+        vtx_reindex,
+        V,
+        F,
+        rotation_form,
+        reference_field_simp,
+        theta_simp,
+        kappa_simp,
+        period_jump_simp,
+        smooth_iters);
+    results["4-transfer-time"] = method_timer.getElapsedTime();
+    results["field-time"] = timer.getElapsedTime();
+
+    // set intrinsic field
+    set_field(reference_field, theta, kappa, period_jump);
 }
 
 void ResolutionMetricGenerator::run(
