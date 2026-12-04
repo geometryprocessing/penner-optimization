@@ -17,7 +17,6 @@ if(PROJECT_IS_TOP_LEVEL)
   option(USE_COMISO "Use Comiso for field generation" ON)
 
   option(RENDER_TEXTURE "Render results" ON)
-  option(ENABLE_VISUALIZATION "Generate viewers for visualization" ON)
 
   option(CHECK_VALIDITY "Check validity pre and post conditions" OFF)
   option(BUILD_CURVATURE_METRIC_TESTS "Build tests" OFF)
@@ -42,6 +41,8 @@ list(APPEND SUITESPARSE_LIBS
 )
 
 # add core Penner methods
+# Override the submodule's viewer option, including in existing build caches.
+set(ENABLE_VISUALIZATION OFF)
 add_subdirectory(ext/penner-optimization)
 
 include(seamless_optimization)
