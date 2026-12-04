@@ -11,7 +11,7 @@ if(PROJECT_IS_TOP_LEVEL)
   # Options for the project
   option(USE_PYBIND "Generate pybindings" ON)
   option(USE_MULTIPRECISION "Use high precision floating point" OFF)
-  option(USE_MULTIPRECISION_OVERLAY "Use high precision floating point for overlay" OFF)
+  option(USE_MULTIPRECISION_OVERLAY "Use high precision floating point for overlay" ON)
 
   option(USE_SUITESPARSE "Use suitesparse for QR factorization" ON)
   # TODO Need to disable most features for mpfr, including suitesparse
@@ -36,7 +36,7 @@ endif()
 list(PREPEND CMAKE_MODULE_PATH ${CMAKE_CURRENT_SOURCE_DIR}/cmake)
 
 # add core Penner methods
-find_package(OpenMP REQUIRED)
+# find_package(OpenMP REQUIRED)
 add_subdirectory(ext/penner-optimization)
 
 if(NOT ENABLE_VISUALIZATION)
