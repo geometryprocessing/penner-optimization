@@ -1,13 +1,16 @@
-"""Meshes with boundary in the feature-aligned pipeline, which handles them as their double.
+"""Meshes with boundary in the feature-aligned pipeline, which handles them as their double,
+and in the uv optimization of both pipelines.
 
 The refined feature mesh keeps the input boundary, and no feature is a boundary edge; the
 aligned parametrization has no flipped uv triangles, quarter-turn transitions across its cuts,
-and both its aligned features and its boundary edges along the uv axes.
+and both its aligned features and its boundary edges along the uv axes. The uv optimization
+keeps all of that and does not increase its energy.
 
 Meshes: knot1 of the optimization regression data (src/optimization/tests/regression, 92
 boundary edges, unlike tests/data/organic/knot1.obj) and the aircraft of the conformal ideal
 Delaunay examples (40 boundary edges).
 """
+import re
 import shutil
 from collections import Counter
 from pathlib import Path
@@ -16,6 +19,10 @@ import numpy as np
 import pytest
 
 penner = pytest.importorskip("penner")
+
+needs_uv_optimization = pytest.mark.skipif(
+    not penner.features["uv_optimization"],
+    reason="built without the uv optimization (PENNER_WITH_GPL=OFF)")
 
 ROOT = Path(__file__).resolve().parents[2]
 MESHES = {
@@ -147,12 +154,46 @@ def test_feature_aligned(tmp_path, monkeypatch, mesh):
     assert num_aligned == num_features
 
 
-@pytest.mark.parametrize("tool", ["parametrize_seamless", "parameterize_aligned"])
-def test_uv_optimization_with_boundary_is_a_clear_error(tmp_path, monkeypatch, tool):
-    """The uv optimization supports only closed meshes: the tools say so before anything else."""
+def logged_energies(log):
+    """The objective of each step of the uv optimization in its log, with the default weights
+    of the tools: the field alignment energy plus 1e-3 times the symmetric Dirichlet energy."""
+    symmetric_dirichlet = re.findall(r"sym Dirichlet energy: (\S+)", log)
+    alignment = re.findall(r"alignment energy: (\S+)", log)
+    assert len(symmetric_dirichlet) == len(alignment) > 0
+    return [float(a) + 1e-3 * float(s) for s, a in zip(symmetric_dirichlet, alignment)]
+
+
+@needs_uv_optimization
+@pytest.mark.parametrize("pipeline", ["seamless", "aligned"])
+@pytest.mark.parametrize("mesh", MESHES)
+def test_uv_optimization(tmp_path, monkeypatch, capfd, mesh, pipeline):
+    """--optimize keeps the parametrization seamless, its boundary along the axes and its
+    features aligned, and lowers its energy; it crashed on every mesh with boundary."""
     monkeypatch.chdir(tmp_path)
-    shutil.copyfile(MESHES["knot1"], tmp_path / "knot1.obj")
-    options = ({"mesh": "knot1.obj"} if tool == "parametrize_seamless"
-               else {"name": "knot1", "input_dir": "."})
-    with pytest.raises(RuntimeError, match="does not support meshes with boundary"):
-        getattr(penner.tools, tool)(optimize=True, log_level="warn", **options)
+    shutil.copyfile(MESHES[mesh], tmp_path / f"{mesh}.obj")
+    if pipeline == "seamless":
+        penner.tools.generate_field(mesh=f"{mesh}.obj", input_dir=".", log_level="warn")
+        capfd.readouterr()
+        penner.tools.parametrize_seamless(mesh=f"{mesh}.obj", field=f"{mesh}.ffield",
+                                          optimize=True, log_level="info")
+        output = tmp_path / f"{mesh}_param.obj"
+    else:
+        penner.tools.generate_aligned_field(mesh=f"{mesh}.obj", output_dir=".",
+                                            log_level="warn")
+        capfd.readouterr()
+        penner.tools.parameterize_aligned(name=mesh, input_dir=".", output_dir=".",
+                                          use_existing_field=True, optimize=True,
+                                          log_level="info")
+        output = tmp_path / f"{mesh}_opt.obj"
+    out, err = capfd.readouterr()
+
+    # each step decreases the energy (Armijo line search)
+    energies = logged_energies(out + err)
+    assert all(b <= a * (1 + 1e-12) for a, b in zip(energies, energies[1:]))
+    assert energies[-1] < energies[0]
+
+    _, _, F, _, _ = read_obj(MESHES[mesh])
+    num_aligned = check_parametrization(output, len(edges(F)[1]))
+    if pipeline == "aligned":
+        num_features = len(open(tmp_path / f"{mesh}_features").read().split()) // 2
+        assert num_aligned == num_features > 0
