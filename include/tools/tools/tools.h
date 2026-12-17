@@ -55,7 +55,7 @@ struct ParametrizeSeamlessOptions
     std::string solver = "ldlt";
     bool use_initial_zero = false;
     bool use_free_cones = false;
-    bool optimize = false; ///< symmetric Dirichlet uv optimization (needs USE_UV_OPTIMIZATION)
+    bool optimize = false; ///< symmetric Dirichlet uv optimization (needs USE_UV_OPTIMIZATION; closed meshes only)
     double max_triangle_quality = 0.;
     bool use_delaunay = false;
     bool fit_field = false;
@@ -106,7 +106,7 @@ struct ParameterizeAlignedOptions
     std::string field_linear_solver = "Eigen::SimplicialLDLT"; ///< its linear solver, as in generate_field
     bool use_uniform_bc = false;
     bool use_free_cones = false;
-    bool optimize = false; ///< symmetric Dirichlet uv optimization (needs USE_UV_OPTIMIZATION)
+    bool optimize = false; ///< symmetric Dirichlet uv optimization (needs USE_UV_OPTIMIZATION; closed meshes only)
     bool show_field = false;
     bool show_parameterization = false;
     int full_itr = 100; ///< Newton iterations with all (possibly unsatisfiable) constraints
