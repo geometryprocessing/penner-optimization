@@ -20,7 +20,12 @@
  * 
  * Also includes methods to remove feature graph cycles to use as hard feature constraints, and
  * to greedily remove additional features.
- * 
+ *
+ * A mesh with boundary is represented by its doubled halfedge mesh: the input faces, then their
+ * reflected copies, glued along the boundary edges. Features are then marked symmetrically on
+ * both copies, boundary edges are never features (they are already cuts), and the methods that
+ * list edges, faces or degrees only report the input copy.
+ *
  */
 
 namespace Penner {
@@ -190,6 +195,35 @@ public:
      */
     std::vector<bool> compute_feature_forest_halfedges() const;
 
+    /**
+     * @brief Determine if the halfedge mesh is the doubled mesh of a surface with boundary.
+     *
+     * @return true iff the input mesh has boundary
+     */
+    bool is_doubled() const { return (m_mesh.type[0] != 0); }
+
+    /**
+     * @brief Determine if a halfedge is in the reflected copy of a doubled mesh.
+     *
+     * @param halfedge_index: mesh halfedge index
+     * @return true iff the halfedge is not in a face of the input mesh
+     */
+    bool is_reflected_halfedge(int halfedge_index) const
+    {
+        return (m_mesh.type[halfedge_index] == 2);
+    }
+
+    /**
+     * @brief Determine if a halfedge is on the boundary of the input mesh.
+     *
+     * @param halfedge_index: mesh halfedge index
+     * @return true iff the halfedge is on the line of symmetry of a doubled mesh
+     */
+    bool is_boundary_halfedge(int halfedge_index) const
+    {
+        return (m_mesh.type[halfedge_index] != m_mesh.type[m_mesh.opp[halfedge_index]]);
+    }
+
     // getters
     const Mesh<Scalar>& get_mesh() const { return m_mesh; }
     const Eigen::MatrixXd& get_vertex_positions() const { return m_vertex_positions; }
@@ -215,7 +249,10 @@ private:
     // Feature markings
     std::vector<bool> m_is_feature_halfedge;
 
-    // feature angle utility 
+    // face of the input mesh corresponding to a (possibly reflected) mesh face
+    int get_input_face(int face_index) const;
+
+    // feature angle utility
     Scalar compute_signed_dihedral_angle(int halfedge_index) const;
     Scalar compute_dihedral_angle(int halfedge_index) const;
 

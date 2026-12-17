@@ -13,6 +13,7 @@
 
 #include <igl/per_face_normals.h>
 
+#include <algorithm>
 #include <queue>
 #include <random>
 
@@ -69,9 +70,10 @@ std::vector<VertexEdge> FeatureFinder::get_features() const
     feature_edges.reserve(num_halfedges);
     for (int hij = 0; hij < num_halfedges; ++hij)
     {
-        // only process feature edges, and process each edge once
+        // only process feature edges, and process each edge of the input mesh once
         int hji = m.opp[hij];
         if (hij < hji) continue;
+        if (is_reflected_halfedge(hij)) continue;
         if (!is_feature_halfedge(hij)) continue;
 
         // get vertex indices in the original mesh
@@ -135,10 +137,14 @@ void FeatureFinder::prune_small_components(int min_component_size)
     std::vector<std::vector<int>> components = component_faces.build_sets();
     std::vector<int> vertex_indices = vertices.index_sets();
     for (const auto& component : components) {
-        // build set of vertices in component
+        // build set of vertices in component, counting the faces of the input mesh only
+        // (a component of the reflected copy is pruned with its reflection)
         std::set<int> current_vertices = {};
+        bool has_input_face = false;
         for (int f : component) {
             int hij = m.h[f];
+            if (is_reflected_halfedge(hij)) continue;
+            has_input_face = true;
             int hjk = m.n[hij];
             int hki = m.n[hjk];
             for (int h : {hij, hjk, hki}) {
@@ -147,6 +153,7 @@ void FeatureFinder::prune_small_components(int min_component_size)
         }
 
         // remove component cuts if component vertices too small
+        if (!has_input_face) continue;
         int num_component_vertices = current_vertices.size();
         if (num_component_vertices < min_component_size) {
             for (int f : component) {
@@ -167,18 +174,21 @@ void FeatureFinder::prune_small_features(int min_feature_size)
     // get connected feature structures
     UnionFind feature_unions = compute_feature_components();
 
-    // Count the sizes of the feature sets (and also isolated non-feature halfedges)
+    // Count the sizes of the feature sets (and also isolated non-feature halfedges), in the input
+    // mesh only (a feature of the reflected copy is pruned with its reflection)
     int num_halfedges = m_mesh.n_halfedges();
     int num_features = feature_unions.count_sets();
     std::vector<int> set_index = feature_unions.index_sets();
     Eigen::VectorXi feature_sizes = Eigen::VectorXi::Zero(num_features);
-    for (int index : set_index) {
-        feature_sizes[index] += 1;
+    for (int hij = 0; hij < num_halfedges; ++hij) {
+        if (is_reflected_halfedge(hij)) continue;
+        feature_sizes[set_index[hij]] += 1;
     }
 
     // Prune features below the threshold (doubled since counting halfedges)
     for (int hij = 0; hij < num_halfedges; ++hij) {
         if (!is_feature_halfedge(hij)) continue; // ignore non-features
+        if (is_reflected_halfedge(hij)) continue;
 
         int feature_size = feature_sizes[set_index[hij]];
         if (feature_size < 2 * min_feature_size) {
@@ -249,11 +259,13 @@ void make_minimal_forest(
     int num_cut_feature_components = cut_feature_components.count_sets();
 
     // compute initial vertex degrees and feature component sizes
+    // (a doubled mesh is processed in its original copy, and edges are removed with their reflection)
     std::vector<int> vertex_degrees(m.n_vertices(), 0);
     std::vector<int> component_counts(num_cut_feature_components, 0);
     for (int hij = 0; hij < num_halfedges; ++hij)
     {
         if (!is_spanning_halfedge[hij]) continue;
+        if (m.type[hij] == 2) continue;
 
         // increment vertex degrees
         int vj = m.v_rep[m.to[hij]];
@@ -267,6 +279,7 @@ void make_minimal_forest(
     for (int hij = 0; hij < num_halfedges; ++hij)
     {
         if (!is_spanning_halfedge[hij]) continue;
+        if (m.type[hij] == 2) continue;
 
         // get edge endpoints and feature componeet
         int hji = m.opp[hij];
@@ -282,6 +295,10 @@ void make_minimal_forest(
         // unmark spanning edge
         is_spanning_halfedge[hij] = false;
         is_spanning_halfedge[hji] = false;
+        if (m.type[hij] != 0) {
+            is_spanning_halfedge[m.R[hij]] = false;
+            is_spanning_halfedge[m.R[hji]] = false;
+        }
 
         // update vertex degrees
         --vertex_degrees[vi];
@@ -412,6 +429,7 @@ std::vector<int> FeatureFinder::compute_feature_degrees() const
     std::vector<int> feature_degrees(num_vertices, 0);
     for (int hij = 0; hij < num_halfedges; ++hij) {
         if (!is_feature_halfedge(hij)) continue; // skip interior edges
+        if (is_reflected_halfedge(hij)) continue; // count the input mesh edges only
 
         // increase degree at the tip of the halfedge
         int vj = m.v_rep[m.to[hij]];
@@ -428,9 +446,21 @@ FeatureFinder::generate_feature_cut_mesh() const
     UnionFind vertex_unions = compute_vertices();
 
     // Build cut vertex set from unions
+    // For a doubled mesh, only the input faces are cut, so the vertices with no corner in an
+    // input face (in the interior of the reflected copy) are dropped
     int num_halfedges = m_mesh.n_halfedges();
-    int num_faces = m_mesh.n_faces();
+    int num_faces = m_faces.rows();
     std::vector<std::vector<int>> vertices = vertex_unions.build_sets();
+    if (is_doubled()) {
+        auto is_reflected_vertex = [&](const std::vector<int>& vertex) {
+            return std::all_of(vertex.begin(), vertex.end(), [&](int h) {
+                return is_reflected_halfedge(h);
+            });
+        };
+        vertices.erase(
+            std::remove_if(vertices.begin(), vertices.end(), is_reflected_vertex),
+            vertices.end());
+    }
     int num_vertex_unions = vertices.size();
 
     // build cut vertex positions and map to the original mesh vertices
@@ -537,6 +567,20 @@ void FeatureFinder::set_feature_edge(int halfedge_index, bool is_feature)
     // set feature edge
     m_is_feature_halfedge[hij] = is_feature;
     m_is_feature_halfedge[hji] = is_feature;
+
+    // keep the features of a doubled mesh symmetric
+    if (is_doubled()) {
+        m_is_feature_halfedge[m.R[hij]] = is_feature;
+        m_is_feature_halfedge[m.R[hji]] = is_feature;
+    }
+}
+
+int FeatureFinder::get_input_face(int face_index) const
+{
+    // map a face of the reflected copy of a doubled mesh to its reflection
+    const auto& m = get_mesh();
+    int h = m.h[face_index];
+    return (is_reflected_halfedge(h)) ? m.f[m.R[h]] : face_index;
 }
 
 std::vector<bool> FeatureFinder::compute_feature_forest_halfedges() const
@@ -554,6 +598,12 @@ std::vector<bool> FeatureFinder::compute_feature_forest_halfedges() const
         int hji = m.opp[hij];
         is_in_feature_forest[hij] = true;
         is_in_feature_forest[hji] = true;
+
+        // mark the reflection of the forest of a doubled mesh
+        if (is_doubled()) {
+            is_in_feature_forest[m.R[hij]] = true;
+            is_in_feature_forest[m.R[hji]] = true;
+        }
     }
 
     return is_in_feature_forest;
@@ -563,11 +613,12 @@ std::vector<bool> FeatureFinder::compute_feature_forest_halfedges() const
 // Compute signed dihedral angle for the given halfedge
 Scalar FeatureFinder::compute_signed_dihedral_angle(int halfedge_index) const
 {
-    // Get adjacent face indices
+    // Get adjacent face indices in the input mesh (a boundary edge of a doubled mesh is between
+    // a face and its reflection, so it has a zero angle)
     int hij = halfedge_index;
     int hji = m_mesh.opp[hij];
-    int f0 = m_mesh.f[hij];
-    int f1 = m_mesh.f[hji];
+    int f0 = get_input_face(m_mesh.f[hij]);
+    int f1 = get_input_face(m_mesh.f[hji]);
 
     // Compute dot product of face normals
     Eigen::RowVector3d N0 = m_face_normals.row(f0);
@@ -714,8 +765,9 @@ std::vector<int> FeatureFinder::compute_feature_forest() const
             // get current edge data
             hik = m.n[m.opp[hik]];
 
-            // only process feature halfedges
+            // only process feature halfedges, in the input mesh (the forest is reflected after)
             if (!is_feature_halfedge(hik)) continue;
+            if (is_reflected_halfedge(hik)) continue;
 
             // check if the tip vertex has been seen yet
             int vk = m.to[hik];
