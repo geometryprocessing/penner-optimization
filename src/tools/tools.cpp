@@ -183,17 +183,6 @@ void read_obj_mesh(const std::string& filename, Eigen::MatrixXd& V, Eigen::Matri
     }
 }
 
-// The uv optimization (--optimize) does not support meshes with boundary: fail before the
-// parametrization rather than after it.
-void require_closed_mesh_for_uv_optimization(const Eigen::MatrixXi& F)
-{
-    Eigen::MatrixXi boundary_edges;
-    igl::boundary_facets(F, boundary_edges);
-    if (boundary_edges.rows() > 0) {
-        throw std::runtime_error("The uv optimization (optimize) does not support meshes with boundary");
-    }
-}
-
 #if USE_UV_OPTIMIZATION
 nlohmann::json read_uv_optimization_config(const std::string& json_file)
 {
@@ -440,7 +429,6 @@ void parametrize_seamless(const ParametrizeSeamlessOptions& options)
     Eigen::MatrixXi F;
     spdlog::info("Using mesh at {}", mesh_filename.string());
     read_obj_mesh(mesh_filename.string(), V, F);
-    if (options.optimize) require_closed_mesh_for_uv_optimization(F);
     if (!options.fit_field && !options.field.empty()) require_file(options.field, "field");
     if (!options.cones.empty()) require_file(options.cones, "cone angle");
 
@@ -711,7 +699,6 @@ void parameterize_aligned(const ParameterizeAlignedOptions& options)
     Eigen::MatrixXi F;
     spdlog::info("optimizing mesh at {}", mesh_filename);
     read_obj_mesh(mesh_filename, V, F);
-    if (options.optimize) require_closed_mesh_for_uv_optimization(F);
 
     // Get features and field
     std::vector<VertexEdge> feature_edges, hard_feature_edges;

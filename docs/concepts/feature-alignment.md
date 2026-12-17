@@ -60,9 +60,13 @@ aligned to them and so is the parametrization, like the hard features: each boun
 isoline. The refinement keeps the double symmetric, and the outputs describe only the input
 copy.
 
-The symmetric Dirichlet uv optimization (`--optimize`) supports only closed meshes: it builds
-its seamless constraints by walking along the seams, which on a mesh with boundary end on the
-boundary. The tools stop with an error when it is asked for on a mesh with boundary.
+The symmetric Dirichlet uv optimization (`--optimize`) keeps this: a boundary edge has no seam
+constraint, and keeps its direction instead. In a seamless parametrization of the double, the
+transition across the boundary is a quarter turn, so every boundary edge is along an axis or a
+diagonal; with a field aligned to the boundary, as `generate_aligned_field` and the intrinsic
+method of `generate_field` compute, along an axis. The optimization keeps each boundary edge on
+its axis, like a hard feature, or on its diagonal; an edge at another angle, as with
+`--use_free_cones`, keeps that angle.
 
 ## In the code
 

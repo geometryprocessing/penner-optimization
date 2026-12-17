@@ -9,9 +9,6 @@
 
 #if USE_UV_OPTIMIZATION 
 
-#include <igl/boundary_facets.h>
-
-#include <stdexcept>
 
 namespace Penner {
 namespace Optimization {
@@ -123,14 +120,6 @@ Eigen::MatrixXd optimize_aligned_parameterization(
     const Eigen::MatrixXd& Dv,
     SymDir::Parameters param)
 {
-    // the seamless constraints are built by walking around the boundary of the cut mesh along
-    // the seams, which does not end on the boundary of a mesh with one
-    Eigen::MatrixXi boundary_edges;
-    igl::boundary_facets(F_init, boundary_edges);
-    if (boundary_edges.rows() > 0) {
-        throw std::runtime_error("The uv optimization does not support meshes with boundary");
-    }
-
     // cut mesh along seams
     MeshCutter meshcutter(V_init, uv, F_init, F);
     auto [V, EE] = meshcutter.cut_mesh();
