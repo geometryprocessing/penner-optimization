@@ -1,11 +1,12 @@
 # Penner Coordinate Methods for Robust Parametrization
 
+Methods for seamless parametrization of triangle meshes in Penner coordinates, with cone, holonomy and feature-alignment constraints and metric optimization. This repository brings together the code of the following papers, which used to live in separate repositories:
+- Efficient and Robust Discrete Conformal Equivalence with Boundary (SIGGRAPH Asia 2021): [papers/conformal-ideal-delaunay](papers/conformal-ideal-delaunay), code in `src/cid`.
+- [Metric Optimization in Penner Coordinates](https://dl.acm.org/doi/10.1145/3618394) (SIGGRAPH Asia 2023): [papers/metric-optimization](papers/metric-optimization).
+- [Seamless Parametrization in Penner Coordinates](https://dl.acm.org/doi/10.1145/3658202) (SIGGRAPH 2024): [papers/seamless-parametrization](papers/seamless-parametrization). Its uv optimization for the symmetric Dirichlet energy is in `src/uv`.
+- [Feature-Aligned Parametrization in Penner Coordinates](https://dl.acm.org/doi/10.1145/3731216) (SIGGRAPH 2025): [papers/feature-aligned](papers/feature-aligned).
 
-An implementation of the Penner Coordinate methods for seamless parametrization, with optional feature alignment constraints and metric optimization, described in the following papers:
-- [Metric Optimization in Penner Coordinates](https://dl.acm.org/doi/10.1145/3618394).
-- [Seamless Parametrization in Penner Coordinates](https://dl.acm.org/doi/10.1145/3658202).
-- [Feature-Aligned Parametrization in Penner Coordinates](https://dl.acm.org/doi/10.1145/3731216).
-
+Each paper's directory has its README (usage, citation) and the scripts used for its figures.
 
 ### Overview
 
@@ -22,25 +23,86 @@ The holonomy signature for seamless constraints are generally inferred from a gu
 
 Penner coordinate methods are primarily useful for robustly generating an initial feasible parameterization satisfying constraints. To optimize this parametrization while preserving constraints, use the following modules:
 - `Optimization`: Intrinsic metric optimization in terms of Penner coordinates (See [Metric Optimization in Penner Coordinates](https://dl.acm.org/doi/10.1145/3618394))
-- `SymmetricDirichlet`: $uv$ coordinate optimization for symmetric Dirichlet with field alignment
+- `SymmetricDirichlet` (`src/uv`): $uv$ coordinate optimization for symmetric Dirichlet with field alignment
 
-Warning: Most of the library is released under a permissive MPL2 license, but `SymmetricDirichlet` and `Field` depend less permissive copyleft licenses. To disable these dependencies, build with the option `-DUSE-COPYLEFT=OFF`. 
+Two more modules build on these:
+- `Resolution`: a hierarchical method for large meshes (`parametrize_scalable`); it needs the uv optimization
+- `Tools`: the command line tools below, also callable from Python as `penner.tools`
 
-## Installation
+## Building
 
-To install this project on a Unix-based system, use the following standard CMake build procedure:
+The build downloads its dependencies (Eigen, libigl, spdlog, CLI11, pybind11, CoMISo, SuiteSparse, ...) with CMake. It needs a C++20 compiler and CMake 3.25 or newer. Two system libraries are optional: HDF5 with its C++ interface (for `.h5` meshes and the uv optimization) and MPFR with GMP (for the high precision fallback, see below).
 
 ```bash
-git clone https://github.com/geometryprocessing/penner-optimization.git
-conda env create -f environment.yml && conda activate penner
-cd penner-optimization
-mkdir build
-cd build
-cmake -DCMAKE_BUILD_TYPE=Release ..
-make -j 4
+git clone https://github.com/geometryprocessing/penner.git
+cd penner
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DPENNER_WITH_GPL=ON
+cmake --build build --parallel 8
 ```
 
-Note: the conda environment is needed for HDF5 C++ headers.
+The executables are written to `build/bin`. Leave out `-DPENNER_WITH_GPL=ON` for a build without GPL code (see [License](#license)).
+
+| Option | Default | Effect |
+|---|---|---|
+| `PENNER_WITH_GPL` | `OFF` | Build the parts that use GPL code: `USE_COMISO`, `USE_SUITESPARSE`, `USE_UV_OPTIMIZATION`, the MPFR fallback. Without it, cross fields cannot be generated (a field can still be loaded from file). |
+| `USE_COMISO` | with `PENNER_WITH_GPL` | CoMISo mixed-integer rounding, needed by `generate_field` and `generate_aligned_field` |
+| `USE_SUITESPARSE` | with `PENNER_WITH_GPL` | SuiteSparse CHOLMOD, for `--solver cholmod` |
+| `USE_UV_OPTIMIZATION` | with `PENNER_WITH_GPL` | the symmetric Dirichlet uv optimization (`--optimize`), `symmetric_dirichlet`, and the `Resolution` module; also needs HDF5 |
+| `USE_MULTIPRECISION_OVERLAY` | `AUTO` | Recompute an overlay parametrization in high precision when the double precision one is inaccurate (`parameterize_aligned`); `AUTO`: if MPFR is found and `PENNER_WITH_GPL` is on |
+| `USE_MULTIPRECISION` | `OFF` | Use high precision floating point everywhere (slow) |
+| `USE_PYBIND` | `ON` | Build the Python module |
+| `ENABLE_VISUALIZATION` | `OFF` | Build the polyscope viewers (`--show_parameterization`, `view_*` apps) |
+| `BUILD_CURVATURE_METRIC_TESTS` | `ON` | Build the C++ tests |
+| `CHECK_VALIDITY` | `ON` | Check pre- and post-conditions (slower) |
+| `PENNER_LIBS` | all | Modules to build, from `Field;Optimization;Holonomy;Feature;Resolution;Tools` |
+
+`environment.yml` is the conda environment of the paper figure scripts; the build does not need it.
+
+## Python module and command line tools
+
+```bash
+pip install -Ccmake.define.PENNER_WITH_GPL=ON .
+```
+
+installs the `penner` module and the command line tools into the environment (pass other options the same way, `-Ccmake.define.<option>=<value>`). `penner.features` lists the optional parts the build has.
+
+| Tool | What it does |
+|---|---|
+| `generate_field` | A smooth cross field for a mesh: `--method intrinsic` (frame field, `.ffield`) or `nrosy` (cones `_Th_hat` and rotation form `_kappa_hat`) |
+| `parametrize_seamless` | A seamless parametrization with the cones and holonomy of a field |
+| `generate_aligned_field` | Refine a mesh along its features and generate a feature-aligned cross field |
+| `parameterize_aligned` | A feature-aligned seamless parametrization |
+| `optimize_metric` | Metric optimization with cone constraints (Metric Optimization paper) |
+| `symmetric_dirichlet` | uv optimization of a seamless parametrization (with `USE_UV_OPTIMIZATION`) |
+
+Each tool lists its options with `--help`. The four tools above `optimize_metric` are also Python functions, with the long option names as keyword arguments and the same results:
+
+```python
+import penner
+
+# feature-aligned parametrization of mesh.obj: the first call refines mesh.obj along its
+# features and writes its field; the second writes mesh_opt.obj, with uv coordinates
+penner.tools.generate_aligned_field(mesh="mesh.obj", output_dir=".", collapse_cones=True)
+penner.tools.parameterize_aligned(name="mesh", input_dir=".", output_dir=".", use_existing_field=True)
+```
+
+## Tests
+
+`scripts/ci/build_and_test.sh [build-dir] [cmake options]` builds and runs what CI runs: the C++ tests (`ctest`) and the Python tests (`pytest tests/python`, which also check that the command line tools and `penner.tools` give byte-identical outputs).
+
+## License
+
+The code is [MIT](LICENSE), except a few files that come from other projects and keep their own
+license (their headers say which):
+- `include/field/field/comiso.h`, the CoMISo interface: GPL-3.0 ([LICENSE.GPL](LICENSE.GPL));
+- `src/cid/util/mpreal.h`, the MPFR C++ wrapper (Pavel Holoborodko): GPL;
+- `src/field/libigl/nrosy.*`, from libigl: MPL-2.0 ([LICENSE.MPL2](LICENSE.MPL2));
+- `src/uv/include/autodiff_jakob.h` (Wenzel Jakob): LGPL-2.1;
+- `cmake/eigen.cmake` and `cmake/boost.cmake` (Adobe): Apache-2.0.
+
+`src/cid`, Conformal Ideal Delaunay, is MIT with its own copyright notice ([src/cid/LICENSE](src/cid/LICENSE)).
+
+The parts that use GPL code are only built with `PENNER_WITH_GPL=ON`: CoMISo and its interface, SuiteSparse's GPL modules (CHOLMOD supernodal, SPQR, UMFPACK), the uv optimization in `src/uv`, which solves with them, and MPFR through `mpreal.h`. The default build contains no GPL code; a build with `PENNER_WITH_GPL=ON` is distributed under the GPL as a whole.
 
 ### Library Structure
 

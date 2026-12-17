@@ -1,0 +1,144 @@
+# The documentation site (.github/workflows/docs.yml builds and deploys it). Locally, from the
+# repository root:
+#
+#   pip install -r docs/requirements.txt
+#   mkdocs serve            # http://127.0.0.1:8000, rebuilt on every change
+#   mkdocs build --strict   # as CI does: broken links and anchors fail
+#
+# The viewers show the gallery's assets, which docs/tools/build_gallery.py generates (it needs the
+# penner module); the tools' option reference (reference/tools.md) and the Python function index
+# (reference/python-functions.md) are generated on every build from the headers and the bindings
+# by docs/tools/gen_reference.py, the gallery page from docs/gallery/examples.yaml by
+# docs/tools/gen_gallery.py.
+
+site_name: Penner
+site_url: https://geometryprocessing.github.io/penner/
+site_description: Seamless and feature-aligned parametrization of triangle meshes in Penner coordinates
+repo_name: geometryprocessing/penner
+repo_url: https://github.com/geometryprocessing/penner
+edit_uri: edit/main/docs/
+docs_dir: docs
+
+exclude_docs: |
+  /Doxyfile.in
+  /doxygen-mainpage.md
+  /requirements.txt
+  /tools/
+  /viewer/
+  /examples/
+  /gallery/examples.yaml
+  /gallery/pipelines.py
+
+theme:
+  name: material
+  icon:
+    logo: material/checkerboard
+    repo: fontawesome/brands/github
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: blue grey
+      accent: deep orange
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: blue grey
+      accent: orange
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - navigation.indexes
+    - navigation.footer
+    - toc.follow
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.tabs.link
+    - content.action.edit
+
+extra_css:
+  - assets/extra.css
+
+plugins:
+  - search
+  - gen-files:
+      scripts:
+        - docs/tools/gen_reference.py
+        - docs/tools/gen_gallery.py
+
+markdown_extensions:
+  - abbr
+  - admonition
+  - attr_list
+  - def_list
+  - footnotes
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.arithmatex:
+      generic: true
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.snippets:
+      base_path: ["."]
+      check_paths: true
+      dedent_subsections: true
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+
+extra_javascript:
+  - assets/mathjax.js
+  - https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js
+  # The parametrization viewer, <penner-viewer> (docs/viewer).
+  - path: assets/viewer/penner-viewer.min.js
+    type: module
+
+validation:
+  omitted_files: warn
+  absolute_links: warn
+  unrecognized_links: warn
+  anchors: warn
+
+nav:
+  - Home: index.md
+  - Getting started:
+      - getting-started/index.md
+      - getting-started/installation.md
+      - getting-started/first-run.md
+      - getting-started/files.md
+      - getting-started/troubleshooting.md
+  - Concepts:
+      - concepts/index.md
+      - concepts/penner-coordinates.md
+      - concepts/cones-and-holonomy.md
+      - concepts/cross-fields.md
+      - concepts/seamless.md
+      - concepts/feature-alignment.md
+      - concepts/overlay-and-refinement.md
+      - concepts/modules.md
+  - Tutorials:
+      - tutorials/index.md
+      - tutorials/seamless.md
+      - tutorials/feature-aligned.md
+  - Gallery: gallery/index.md
+  - Reference:
+      - reference/index.md
+      - Tools: reference/tools.md
+      - Python API: python-api.md
+      - Python functions: reference/python-functions.md
+      - C++ API: reference/cpp.md
+  - About:
+      - about/citing.md
+      - about/authors.md
+      - about/license.md
+      - about/data.md
