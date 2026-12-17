@@ -54,7 +54,7 @@ generate_feature_aligned_frame_field(
     Field::FieldParameters field_params)
 { 
     // refine input mesh
-    auto [V_ref, F_ref, feature_edges, hard_feature_edges] = generate_refined_feature_mesh(V, F, false);
+    [[maybe_unused]] auto [V_ref, F_ref, feature_edges, hard_feature_edges, face_parent] = generate_refined_feature_mesh(V, F, false);
 
     spdlog::info("optimizing field");
     FeatureFinder feature_finder(V_ref, F_ref);
@@ -350,24 +350,27 @@ std::tuple<std::vector<Mesh<Scalar>>, std::vector<Eigen::VectorXi>> generate_com
 }
 
 
-std::tuple<Eigen::MatrixXd, Eigen::MatrixXi, std::vector<VertexEdge>, std::vector<VertexEdge>> generate_refined_feature_mesh(
+std::tuple<Eigen::MatrixXd, Eigen::MatrixXi, std::vector<VertexEdge>, std::vector<VertexEdge>, std::vector<int>> generate_refined_feature_mesh(
     const Eigen::MatrixXd& V,
     const Eigen::MatrixXi& F,
-    bool use_minimal_forest)
+    bool use_minimal_forest,
+    Scalar target_angle)
 {
     // generate default features
     FeatureFinder feature_finder(V, F);
-    feature_finder.mark_dihedral_angle_features(60.);
+    feature_finder.mark_dihedral_angle_features(target_angle);
     feature_finder.prune_small_components(4);
     feature_finder.prune_small_features(5);
 
     // refine faces to avoid faces with two boundary edges
-    auto [V_ref_f, F_ref_f, feature_edges_f] = refine_corner_feature_faces(feature_finder);
+    auto [V_ref_f, F_ref_f, feature_edges_f, fn_to_f_f] = refine_corner_feature_faces(feature_finder);
 
     // refine edges to avoid feature components without a forest edge
     feature_finder = FeatureFinder(V_ref_f, F_ref_f);
     feature_finder.mark_features(feature_edges_f);
-    return refine_feature_components(feature_finder, use_minimal_forest);
+    auto [V_ref_e, F_ref_e, feature_edges_e, spanning_edges_e, fn_to_f_e] = refine_feature_components(feature_finder, use_minimal_forest);
+    auto fn_to_f = vector_compose(fn_to_f_f, fn_to_f_e);
+    return std::make_tuple(V_ref_e, F_ref_e, feature_edges_e, spanning_edges_e, fn_to_f);
 }
 
 std::tuple<

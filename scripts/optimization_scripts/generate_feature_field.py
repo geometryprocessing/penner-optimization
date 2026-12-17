@@ -43,7 +43,7 @@ def run_one(args, fname):
 
     # generate feature cut mesh
     logger.info("Finding features")
-    V, F, feature_edges, spanning_edges = penner.generate_refined_feature_mesh(V, F, args['use_minimal_forest'])
+    V, F, feature_edges, spanning_edges, _ = penner.generate_refined_feature_mesh(V, F, args['use_minimal_forest'])
     feature_finder = penner.FeatureFinder(V, F)
     feature_finder.mark_features(feature_edges)
 

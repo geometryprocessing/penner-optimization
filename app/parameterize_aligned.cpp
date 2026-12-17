@@ -262,7 +262,7 @@ int main(int argc, char* argv[])
         spdlog::info("generating feature edges");
 
         // refine input mesh
-        std::tie(V, F, feature_edges, hard_feature_edges) = generate_refined_feature_mesh(V, F, false);
+        std::tie(V, F, feature_edges, hard_feature_edges, std::ignore) = generate_refined_feature_mesh(V, F, false);
 
         spdlog::info("optimizing field");
         FeatureFinder feature_finder(V, F);

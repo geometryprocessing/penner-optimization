@@ -50,7 +50,7 @@ int main(int argc, char* argv[])
 
     // refine input mesh
     std::vector<VertexEdge> feature_edges, hard_feature_edges;
-    std::tie(V, F, feature_edges, hard_feature_edges) = generate_refined_feature_mesh(V, F, false);
+    std::tie(V, F, feature_edges, hard_feature_edges, std::ignore) = generate_refined_feature_mesh(V, F, false);
 
     // get cut feature mesh
     FeatureFinder feature_finder(V, F);
