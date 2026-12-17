@@ -326,7 +326,8 @@ def module_map():
         "SuiteSparse": (6.1, 2.0, 2.9, "SuiteSparse\nCHOLMOD solver", GPL),
         "uv": (6.1, 1.0, 2.9, "src/uv\nsymmetric Dirichlet", MIT),
         "cid": (6.1, 0.0, 3.2, "src/cid\nConformal Ideal Delaunay", MIT),
-        "CoMISo": (-3.3, 1.0, 2.6, "CoMISo\nfield rounding", GPL),
+        "polysolve": (-3.3, 1.0, 2.6, "polysolve\nfield rounding", MIT),
+        "CoMISo": (-3.3, 0.0, 2.6, "CoMISo\nrounding, to compare", GPL),
     }
     # built only with PENNER_WITH_GPL=ON: the GPL code, and the uv optimization that solves with it
     gpl_only = {"MPFR", "SuiteSparse", "uv", "CoMISo"}
@@ -349,7 +350,7 @@ def module_map():
 
     for a, b in [("Tools", "Feature"), ("Resolution", "Feature"), ("Feature", "Holonomy"),
                  ("Holonomy", "Field"), ("Holonomy", "Optimization"), ("Field", "Core"),
-                 ("Optimization", "Core"), ("Core", "cid")]:
+                 ("Optimization", "Core"), ("Core", "cid"), ("Field", "polysolve")]:
         link(a, b)
     for a, b in [("Field", "CoMISo"), ("Optimization", "uv"), ("Holonomy", "SuiteSparse"),
                  ("uv", "SuiteSparse"), ("Feature", "MPFR")]:
