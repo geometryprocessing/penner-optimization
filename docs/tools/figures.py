@@ -4,8 +4,8 @@
     python docs/tools/figures.py overlay    # some
 
 Needs numpy and matplotlib (docs/tools/requirements.txt); newton-convergence also runs the
-seamless tutorial's function on two meshes, so it needs the penner module built with
-PENNER_WITH_GPL=ON (it plots the iteration log's error column, which is reproducible). The SVGs
+seamless tutorial's function on two meshes, so it needs the penner module (it plots the
+iteration log's error column, which is reproducible). The SVGs
 are committed: the same script and versions give byte-identical files (no date, a fixed hash
 salt, text kept as text), so run it again after changing a figure and commit what changed.
 """

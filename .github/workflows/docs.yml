@@ -7,7 +7,7 @@ name: Docs
 #   (build_gallery.py --check), and the site builds with --strict (no broken link or anchor).
 #   The built site is uploaded as an artifact, a preview of the docs.
 # - gallery: the gallery's examples run through the penner module, built with PENNER_WITH_GPL=ON
-#   (the field generation needs CoMISo). Their viewer assets and posters are cached by what they
+#   (with the MPFR fallback of the aligned parametrizations). Their viewer assets and posters are cached by what they
 #   depend on (build_gallery.py --cache-key), so the module is built only when the code, the
 #   meshes or the examples changed.
 # - deploy, on main: the site, with the gallery and the Doxygen C++ reference under /api/, to the
@@ -82,9 +82,10 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y ninja-build libhdf5-dev libmpfr-dev libgmp-dev libopenblas-dev liblapack-dev
-          # -DPENNER_WITH_GPL=ON: the examples generate cross fields (CoMISo)
+          # -DPENNER_WITH_GPL=ON: the full build, with the MPFR fallback of the aligned
+          # parametrizations (the cross fields are polysolve's in every build)
           pip install -Ccmake.define.PENNER_WITH_GPL=ON .
-          python -c "import penner; print(penner.features); assert penner.features['comiso']"
+          python -c "import penner; print(penner.features); assert penner.features['field'] and penner.features['gpl']"
 
       - name: Run the examples
         if: steps.cache.outputs.cache-hit != 'true'

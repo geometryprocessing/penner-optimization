@@ -31,7 +31,7 @@ Two more modules build on these:
 
 ## Building
 
-The build downloads its dependencies (Eigen, libigl, spdlog, CLI11, pybind11, CoMISo, SuiteSparse, ...) with CMake. It needs a C++20 compiler and CMake 3.25 or newer. Two system libraries are optional: HDF5 with its C++ interface (for `.h5` meshes and the uv optimization) and MPFR with GMP (for the high precision fallback, see below).
+The build downloads its dependencies (Eigen, libigl, spdlog, CLI11, pybind11, polysolve, and with `PENNER_WITH_GPL=ON` CoMISo and SuiteSparse, ...) with CMake. It needs a C++20 compiler and CMake 3.25 or newer. Two system libraries are optional: HDF5 with its C++ interface (for `.h5` meshes and the uv optimization) and MPFR with GMP (for the high precision fallback, see below).
 
 ```bash
 git clone https://github.com/geometryprocessing/penner-optimization.git
@@ -44,8 +44,8 @@ The executables are written to `build/bin`. Leave out `-DPENNER_WITH_GPL=ON` for
 
 | Option | Default | Effect |
 |---|---|---|
-| `PENNER_WITH_GPL` | `OFF` | Build the parts that use GPL code: `USE_COMISO`, `USE_SUITESPARSE`, `USE_UV_OPTIMIZATION`, the MPFR fallback. Without it, cross fields cannot be generated (a field can still be loaded from file). |
-| `USE_COMISO` | with `PENNER_WITH_GPL` | CoMISo mixed-integer rounding, needed by `generate_field` and `generate_aligned_field` |
+| `PENNER_WITH_GPL` | `OFF` | Build the parts that use GPL code: `USE_COMISO`, `USE_SUITESPARSE`, `USE_UV_OPTIMIZATION`, the MPFR fallback. Cross fields are generated in every build, with polysolve's mixed-integer solver (MIT). |
+| `USE_COMISO` | with `PENNER_WITH_GPL` | CoMISo's mixed-integer rounding, a second field solver for comparison (`--field_solver comiso`) |
 | `USE_SUITESPARSE` | with `PENNER_WITH_GPL` | SuiteSparse CHOLMOD, for `--solver cholmod` |
 | `USE_UV_OPTIMIZATION` | with `PENNER_WITH_GPL` | the symmetric Dirichlet uv optimization (`--optimize`), `symmetric_dirichlet`, and the `Resolution` module; also needs HDF5 |
 | `USE_MULTIPRECISION_OVERLAY` | `AUTO` | Recompute an overlay parametrization in high precision when the double precision one is inaccurate (`parameterize_aligned`); `AUTO`: if MPFR is found and `PENNER_WITH_GPL` is on |
@@ -74,6 +74,8 @@ installs the `penner` module and the command line tools into the environment (pa
 | `parameterize_aligned` | A feature-aligned seamless parametrization |
 | `optimize_metric` | Metric optimization with cone constraints (Metric Optimization paper) |
 | `symmetric_dirichlet` | uv optimization of a seamless parametrization (with `USE_UV_OPTIMIZATION`) |
+
+The field generators (`generate_field`, `generate_aligned_field`, and the other two when they generate a field) round their cross fields with the mixed-integer solver of [polysolve](https://github.com/polyfem/polysolve) (MIT), after Bommes et al., "Practical Mixed-Integer Optimization for Geometry Processing". `--field_linear_solver` sets the linear solver it factorizes with (default `Eigen::SimplicialLDLT`; e.g. `Eigen::AccelerateLDLT` on macOS), and `--field_solver comiso` selects CoMISo instead, in builds with `PENNER_WITH_GPL=ON`.
 
 Each tool lists its options with `--help`. The four tools above `optimize_metric` are also Python functions, with the long option names as keyword arguments and the same results:
 

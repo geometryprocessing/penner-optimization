@@ -6,7 +6,7 @@ The `penner` module has two layers:
   the same results as the executables.
 - **the in-memory API**: the steps of the pipelines as functions on NumPy arrays, without files.
 
-Install it with `pip install -Ccmake.define.PENNER_WITH_GPL=ON .`
+Install it with `pip install .` (or `pip install -Ccmake.define.PENNER_WITH_GPL=ON .` for the GPL parts)
 ([installation](getting-started/installation.md)). [Python functions](reference/python-functions.md)
 lists every function and class of the module.
 
@@ -17,12 +17,13 @@ import penner
 
 penner.features
 # {'comiso': True, 'suitesparse': True, 'uv_optimization': True, 'mpfr': True, 'hdf5': True,
-#  'gpl': True}
+#  'field': True, 'gpl': True}
 ```
 
 | Key | Needed by |
 |---|---|
-| `comiso` | Field generation: `generate_field`, `generate_aligned_field`, `generate_frame_field`, ... |
+| `field` | Field generation: `generate_field`, `generate_aligned_field`, `generate_frame_field`, ...; true in every build. |
+| `comiso` | CoMISo as the fields' mixed-integer solver (`field_solver="comiso"`, `FieldParameters.mixed_integer_solver`). |
 | `suitesparse` | The `cholmod` solver. |
 | `uv_optimization` | `optimize=True`, `optimize_seamless_parameterization`, `optimize_aligned_parameterization`. |
 | `mpfr` | The high precision fallback of the overlay. |
