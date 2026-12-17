@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 # Checks that a build configured with PENNER_WITH_GPL=OFF has no GPL code: the GPL options
 # are off, no GPL dependency was fetched (CoMISo, SuiteSparse, polysolve's SuiteSparse
-# backends), and, on Linux, nothing links MPFR, GMP or SuiteSparse.
+# backends), and, on Linux, no executable or Python module links MPFR, GMP or
+# SuiteSparse directly (MPFR and GMP come with the GPL mpreal.h fallback). Only direct
+# dependencies count: a system library may bring LGPL GMP along (HDF5 does, through
+# curl and GnuTLS), which is not Penner's code.
 #
 # usage: scripts/ci/check_no_gpl.sh [build-dir]
 set -euo pipefail
@@ -22,12 +25,12 @@ if [ -n "$fetched" ]; then
   problems+=("GPL dependencies in $build/_deps: $(echo $fetched)")
 fi
 
-if command -v ldd > /dev/null; then
+if command -v readelf > /dev/null; then
   for binary in "$build"/bin/* $(find "$build" "${PENNER_PY_DIR:-py}" -maxdepth 2 -name 'penner*.so' 2>/dev/null); do
     [ -f "$binary" ] || continue
-    linked=$(ldd "$binary" 2>/dev/null | grep -i -E 'mpfr|gmp|cholmod|umfpack|spqr|suitesparse' || true)
+    linked=$(readelf -d "$binary" 2>/dev/null | grep NEEDED | grep -i -E 'mpfr|gmp|cholmod|umfpack|spqr|suitesparse' || true)
     if [ -n "$linked" ]; then
-      problems+=("$binary links $(echo "$linked" | awk '{print $1}' | tr '\n' ' ')")
+      problems+=("$binary links $(echo "$linked" | sed -E 's/.*\[(.*)\].*/\1/' | tr '\n' ' ')")
     fi
   done
 fi
