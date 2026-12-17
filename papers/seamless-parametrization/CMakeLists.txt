@@ -18,7 +18,6 @@ if(PROJECT_IS_TOP_LEVEL)
   option(USE_UV_OPTIMIZATION "Add uv optimization library" ON)
 
   option(RENDER_TEXTURE "Render results" ON)
-  option(ENABLE_VISUALIZATION "Generate viewers for visualization" ON)
 
   option(CHECK_VALIDITY "Check validity pre and post conditions" OFF)
   option(BUILD_CURVATURE_METRIC_TESTS "Build tests" OFF)
@@ -36,6 +35,8 @@ list(PREPEND CMAKE_MODULE_PATH ${CMAKE_CURRENT_SOURCE_DIR}/cmake)
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 
 # add core Penner methods
+# Override the submodule's viewer option, including in existing build caches.
+set(ENABLE_VISUALIZATION OFF)
 add_subdirectory(ext/penner-optimization)
 
 #include(seamless_optimization)

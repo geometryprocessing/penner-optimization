@@ -1,0 +1,93 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -40,5 +40,4 @@
+ include(eigen)
+ include(spdlog)
+-include(polyscope)
+ include(suitesparse)
+ include(pybind11)
+@@ -64,5 +63,4 @@
+     Eigen3::Eigen
+     spdlog::spdlog
+-    polyscope
+ )
+ 
+@@ -72,12 +70,4 @@
+ )
+ target_link_libraries(symmetric_dirichlet
+-    SymmetricDirichletLib
+-    CLI11::CLI11
+-)
+-
+-add_executable(view_mesh
+-    app/view_mesh.cpp
+-)
+-target_link_libraries(view_mesh
+     SymmetricDirichletLib
+     CLI11::CLI11
+--- a/include/ExtremeOpt.h
++++ b/include/ExtremeOpt.h
+@@ -8,7 +8,4 @@
+ #include "json.hpp"
+ #include "spdlog/spdlog.h"
+-#include "polyscope/point_cloud.h"
+-#include "polyscope/surface_mesh.h"
+-#include "polyscope/curve_network.h"
+ 
+ using json = nlohmann::json;
+@@ -409,18 +406,4 @@
+     void write_obj(const std::string& path);
+ 
+-    void view() {
+-        Eigen::MatrixXd V;
+-        Eigen::MatrixXi F;
+-        Eigen::MatrixXd uv;
+-        export_mesh(V, F, uv);
+-
+-        polyscope::init();
+-        polyscope::registerPointCloud("vertices", V);
+-        polyscope::registerSurfaceMesh("mesh", V, F);
+-        polyscope::registerCurveNetwork("features", V, FE.leftCols(2))
+-        ->addEdgeScalarQuantity("alignment", FE.col(2));
+-        polyscope::show();
+-    }
+-
+     std::vector<int> propagate_component_labels(const Eigen::MatrixXi& F, const Eigen::VectorXi& C, int N);
+ 
+--- a/app/main.cpp
++++ b/app/main.cpp
+@@ -11,4 +11,5 @@
+ #include <CLI/CLI.hpp>
+ #include "main_helper.h"
++#include <fstream>
+ 
+ //#include "json.hpp"
+@@ -138,5 +138,4 @@
+         //extremeopt.FE = FE;
+     }
+-    //extremeopt.view();
+     if (ffield == "") extremeopt.comb_matchings(ffield_path);
+     extremeopt.do_optimization(opt_log);
+--- a/include/main_helper.h
++++ b/include/main_helper.h
+@@ -8,4 +8,5 @@
+ #include <igl/upsample.h>
+ #include <igl/writeOBJ.h>
++#include <set>
+ 
+ double check_constraints(
+--- a/src/opt.cpp
++++ b/src/opt.cpp
+@@ -10,4 +10,5 @@
+ #include <limits>
+ #include <optional>
++#include <set>
+ #include "energy.h"
+ #include "ExtremeOpt.h"
+--- a/README.md
++++ b/README.md
+@@ -38,4 +38,2 @@
+ |`--output` | (optional) output directory|
+ |`--json` | (optional) path to configuration json|
+-
+-The viewer method `bin/view_mesh` takes the same input and model arguments and opens a Polyscope viewer. This viewer should be modified to add seamless edge viewing.
