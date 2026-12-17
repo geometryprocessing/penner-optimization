@@ -13,10 +13,7 @@
 #include <stdexcept>
 #include <string>
 
-#if USE_COMISO
 #include "libigl/nrosy.h"
-//#include <comiso/nrosy.h>
-#endif
 
 #include <directional/TriMesh.h>
 #include <directional/IntrinsicFaceTangentBundle.h>
@@ -312,25 +309,29 @@ std::array<Eigen::MatrixXd, 4> reduce_curl(
 
 std::tuple<Eigen::MatrixXd, std::vector<Scalar>> generate_rosy_field(
     const Eigen::MatrixXd& V,
-    const Eigen::MatrixXi& F)
+    const Eigen::MatrixXi& F,
+    const FieldParameters& field_params)
 {
-    // Compute cross field and singularities from comiso
+    check_field_solvers(field_params);
+
+    // Compute cross field and singularities with libigl's N-RoSy field
     Eigen::MatrixXd frame_field;
     Eigen::VectorXd S;
-#if USE_COMISO
     Eigen::VectorXi b(1);
     Eigen::MatrixXd bc(1, 3);
     b << 0;
     bc << 1, 1, 1;
     int degree = 4;
-    igl::copyleft::comiso::nrosy(V, F, b, bc, degree, frame_field, S);
-#else
-    // the N-RoSy field needs CoMISo (GPL), which this build leaves out
-    throw std::runtime_error(
-        "Penner was built without CoMISo (PENNER_WITH_GPL or USE_COMISO off): "
-        "cannot compute an N-RoSy field for a mesh with " + std::to_string(V.rows()) +
-        " vertices and " + std::to_string(F.rows()) + " faces");
-#endif
+    igl::copyleft::comiso::nrosy(
+        V,
+        F,
+        b,
+        bc,
+        degree,
+        frame_field,
+        S,
+        field_params.mixed_integer_solver,
+        field_params.linear_solver);
 
     // Get the boundary vertices
     std::vector<bool> is_boundary_vertex = compute_boundary_vertices(F, V.rows());
