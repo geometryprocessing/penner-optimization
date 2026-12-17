@@ -127,7 +127,6 @@ def check_parametrization(path, num_boundary_edges):
         n = max(np.linalg.norm(d1), np.linalg.norm(d2))
         quarter_turns = [d1, np.array([-d1[1], d1[0]]), -d1, np.array([d1[1], -d1[0]])]
         assert min(np.linalg.norm(d2 - r) for r in quarter_turns) <= TOLERANCE * n
-    assert num_cut_edges > 0
     assert len(boundary) == num_boundary_edges
     assert all(is_axis_aligned(ti, tj) for ti, tj in boundary)
 
@@ -135,7 +134,7 @@ def check_parametrization(path, num_boundary_edges):
     for i, j in L:
         ti, tj = halfedges[(i, j)] if (i, j) in halfedges else halfedges[(j, i)]
         assert is_axis_aligned(ti, tj)
-    return len(L)
+    return len(L), num_cut_edges
 
 
 @pytest.mark.parametrize("mesh", MESHES)
@@ -149,9 +148,11 @@ def test_feature_aligned(tmp_path, monkeypatch, mesh):
 
     _, _, F, _, _ = read_obj(MESHES[mesh])
     num_features = len(open(tmp_path / f"{mesh}_features").read().split()) // 2
-    num_aligned = check_parametrization(tmp_path / f"{mesh}_opt.obj", len(edges(F)[1]))
+    num_aligned, num_cut_edges = check_parametrization(tmp_path / f"{mesh}_opt.obj",
+                                                       len(edges(F)[1]))
     assert num_features > 0
     assert num_aligned == num_features
+    assert num_cut_edges > 0
 
 
 def logged_energies(log):
@@ -193,7 +194,9 @@ def test_uv_optimization(tmp_path, monkeypatch, capfd, mesh, pipeline):
     assert energies[-1] < energies[0]
 
     _, _, F, _, _ = read_obj(MESHES[mesh])
-    num_aligned = check_parametrization(output, len(edges(F)[1]))
+    # (a seamless parametrization may need no cut: its cones may all be on the boundary)
+    num_aligned, num_cut_edges = check_parametrization(output, len(edges(F)[1]))
     if pipeline == "aligned":
         num_features = len(open(tmp_path / f"{mesh}_features").read().split()) // 2
         assert num_aligned == num_features > 0
+        assert num_cut_edges > 0
