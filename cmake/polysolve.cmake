@@ -14,17 +14,10 @@ if(TARGET polysolve::mixed_integer)
   return()
 endif()
 
-# The polysolve version Penner builds with: a commit of polyfem/polysolve
+# The polysolve version Penner builds with: a commit of polyfem/polysolve (for now on its
+# mixed-integer branch, https://github.com/polyfem/polysolve/pull/138)
 set(PENNER_POLYSOLVE_REPOSITORY "https://github.com/polyfem/polysolve.git")
 set(PENNER_POLYSOLVE_TAG "29bd65043c58b108ec53d82efac34003b49277cb")
-
-# For now, the mixed-integer solver is on a polysolve branch that is not on GitHub yet:
-# build the polysolve clone next to this repository. Remove this block once the commit
-# above is on polyfem/polysolve.
-set(PENNER_POLYSOLVE_LOCAL_DIR "${CMAKE_CURRENT_LIST_DIR}/../../polysolve")
-if(NOT FETCHCONTENT_SOURCE_DIR_POLYSOLVE AND EXISTS "${PENNER_POLYSOLVE_LOCAL_DIR}/CMakeLists.txt")
-  get_filename_component(FETCHCONTENT_SOURCE_DIR_POLYSOLVE "${PENNER_POLYSOLVE_LOCAL_DIR}" ABSOLUTE)
-endif()
 
 if(FETCHCONTENT_SOURCE_DIR_POLYSOLVE)
   message(STATUS "Third-party: creating target 'polysolve::mixed_integer' from ${FETCHCONTENT_SOURCE_DIR_POLYSOLVE}")
