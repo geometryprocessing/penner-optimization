@@ -271,6 +271,19 @@ Eigen::MatrixXi tag_cone_corners(
     return is_cone;
 }
 
+// Field parameters with the given mixed-integer and linear solvers; fails, before any work,
+// for a solver this build does not have
+FieldParameters field_solver_parameters(
+    const std::string& field_solver,
+    const std::string& field_linear_solver)
+{
+    FieldParameters field_params;
+    field_params.mixed_integer_solver = field_solver;
+    field_params.linear_solver = field_linear_solver;
+    check_field_solvers(field_params);
+    return field_params;
+}
+
 } // namespace
 
 void generate_field(const GenerateFieldOptions& options)
@@ -279,6 +292,8 @@ void generate_field(const GenerateFieldOptions& options)
     if (options.method != "intrinsic" && options.method != "nrosy") {
         throw std::runtime_error("unknown field method " + options.method);
     }
+    FieldParameters field_params =
+        field_solver_parameters(options.field_solver, options.field_linear_solver);
 
     // get mesh name from file (keeps the directory part of the mesh path)
     std::string mesh_name = std::filesystem::path(options.mesh).replace_extension().string();
@@ -322,7 +337,6 @@ void generate_field(const GenerateFieldOptions& options)
     if (!igl::is_vertex_manifold(F, B)) fail("is not vertex manifold");
 
     if (options.method == "intrinsic") {
-        FieldParameters field_params;
         field_params.use_principal_directions = true;
         auto [reference_field, theta, kappa, period_jump] = generate_frame_field(V, F, field_params);
         write_obj_checked(join_path(options.output_dir, mesh_name + ".obj").string(), V, F);
@@ -335,8 +349,8 @@ void generate_field(const GenerateFieldOptions& options)
         return;
     }
 
-    // CoMISo N-RoSy cross field and its cones
-    auto [frame_field, field_Th_hat] = generate_rosy_field(V, F);
+    // libigl N-RoSy cross field and its cones
+    auto [frame_field, field_Th_hat] = generate_rosy_field(V, F, field_params);
 
     // check the mesh metric for degeneracies
     std::vector<int> vtx_reindex;
@@ -428,7 +442,8 @@ void parametrize_seamless(const ParametrizeSeamlessOptions& options)
     Eigen::MatrixXd kappa;
     Eigen::MatrixXi period_jump;
     if ((options.fit_field) || (options.field.empty())) {
-        FieldParameters field_params;
+        FieldParameters field_params =
+            field_solver_parameters(options.field_solver, options.field_linear_solver);
         field_params.use_principal_directions = true;
         std::tie(reference_field, theta, kappa, period_jump) =
             generate_frame_field(V, F, field_params);
@@ -614,6 +629,8 @@ void parametrize_seamless(const ParametrizeSeamlessOptions& options)
 void generate_aligned_field(const GenerateAlignedFieldOptions& options)
 {
     set_log_level(options.log_level);
+    FieldParameters field_params =
+        field_solver_parameters(options.field_solver, options.field_linear_solver);
     create_output_dir(options.output_dir);
     std::string mesh = std::filesystem::path(options.mesh).stem().string();
 
@@ -643,7 +660,8 @@ void generate_aligned_field(const GenerateAlignedFieldOptions& options)
         F_cut,
         V_map,
         options.collapse_cones,
-        options.move_cones);
+        options.move_cones,
+        field_params);
     if (options.view) view_cross_field(V, F, reference_field, theta, kappa, period_jump);
 
     // write output
@@ -688,6 +706,10 @@ void parameterize_aligned(const ParameterizeAlignedOptions& options)
     Eigen::VectorXd theta;
     Eigen::MatrixXd kappa;
     Eigen::MatrixXi period_jump;
+    FieldParameters field_params;
+    if (!options.use_existing_field) {
+        field_params = field_solver_parameters(options.field_solver, options.field_linear_solver);
+    }
     if (options.use_existing_field) {
         require_file(feature_filename, "feature edge");
         require_file(hard_feature_filename, "hard feature edge");
@@ -708,7 +730,7 @@ void parameterize_aligned(const ParameterizeAlignedOptions& options)
         feature_finder.mark_features(feature_edges);
         auto [V_cut, F_cut, V_map, F_is_feature] = feature_finder.generate_feature_cut_mesh();
         std::tie(reference_field, theta, kappa, period_jump) =
-            generate_refined_feature_field(V_cut, F_cut, V_map);
+            generate_refined_feature_field(V_cut, F_cut, V_map, false, false, field_params);
     }
     if (options.show_field) view_cross_field(V, F, reference_field, theta, kappa, period_jump);
 

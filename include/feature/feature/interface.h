@@ -147,6 +147,8 @@ std::tuple<Eigen::MatrixXd, Eigen::MatrixXi, std::vector<VertexEdge>, std::vecto
  * @param collapse_cones: (optional) attempt to collapse nearby cones if true
  * @param move_cones: (optional) move nearby cones apart before collapsing (and again after
  * collapsing if collapse_cones is true)
+ * @param field_params: (optional) field parameters; only the solver choice
+ * (mixed_integer_solver and linear_solver) applies
  * @return base per-face reference tangent direction matrix
  * @return base offset angles of a representative cross field direction relative to the reference
  * @return base per-corner rotation angle of the reference direction field across the opposite edge
@@ -162,7 +164,8 @@ generate_refined_feature_field(
     const Eigen::MatrixXi& F_cut,
     const Eigen::VectorXi& V_map,
     bool collapse_cones=false,
-    bool move_cones=false);
+    bool move_cones=false,
+    const Field::FieldParameters& field_params=Field::FieldParameters());
 
 
 /**

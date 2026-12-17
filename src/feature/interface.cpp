@@ -60,7 +60,8 @@ generate_feature_aligned_frame_field(
     FeatureFinder feature_finder(V_ref, F_ref);
     feature_finder.mark_features(feature_edges);
     auto [V_cut, F_cut, V_map, F_is_feature] = feature_finder.generate_feature_cut_mesh();
-    auto [reference_field, theta, kappa, period_jump] = generate_refined_feature_field(V_cut, F_cut, V_map);
+    auto [reference_field, theta, kappa, period_jump] =
+        generate_refined_feature_field(V_cut, F_cut, V_map, false, false, field_params);
 
     return std::make_tuple(V_ref, F_ref, feature_edges, hard_feature_edges, reference_field, theta, kappa, period_jump);
 }
@@ -383,7 +384,8 @@ generate_refined_feature_field(
     const Eigen::MatrixXi& F_cut,
     const Eigen::VectorXi& V_map,
     bool collapse_cones,
-    bool move_cones)
+    bool move_cones,
+    const Field::FieldParameters& field_params)
 {
     int radius = 5;
     Scalar rel_anisotropy=0.9;
@@ -407,7 +409,7 @@ generate_refined_feature_field(
     Eigen::MatrixXd kappa;
     Eigen::MatrixXi period_jump;
     CutMetricGenerator cut_metric_generator(V_cut, F_cut, marked_metric_params, {});
-    cut_metric_generator.generate_fields(V_cut, F_cut, V_map, direction, is_fixed_direction);
+    cut_metric_generator.generate_fields(V_cut, F_cut, V_map, direction, is_fixed_direction, field_params);
     std::tie(reference_field, theta, kappa, period_jump) = cut_metric_generator.get_field();
 
     // optionally move and collapse cones

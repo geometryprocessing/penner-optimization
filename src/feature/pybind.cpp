@@ -101,7 +101,16 @@ void init_feature_pybind(pybind11::module& m)
 
     m.def("load_feature_edges", &load_feature_edges, default_call_guard);
     m.def("write_feature_edges", &write_feature_edges, default_call_guard);
-    m.def("generate_refined_feature_field", &generate_refined_feature_field, default_call_guard);
+    m.def(
+        "generate_refined_feature_field",
+        &generate_refined_feature_field,
+        pybind11::arg("V_cut"),
+        pybind11::arg("F_cut"),
+        pybind11::arg("V_map"),
+        pybind11::arg("collapse_cones") = false,
+        pybind11::arg("move_cones") = false,
+        pybind11::arg("field_params") = Field::FieldParameters(),
+        default_call_guard);
 
     m.def("parametrize_aligned", &parametrize_aligned, default_call_guard);
     m.def("generate_feature_aligned_frame_field", &generate_feature_aligned_frame_field, default_call_guard);
@@ -145,7 +154,15 @@ void init_additional_feature_pybind(pybind11::module& m)
         .def("get_fixed_aligned_metric", &CutMetricGenerator::get_fixed_aligned_metric)
         .def("get_field", &CutMetricGenerator::get_field)
         .def("set_fields", &CutMetricGenerator::set_fields)
-        .def("generate_fields", &CutMetricGenerator::generate_fields);
+        .def(
+            "generate_fields",
+            &CutMetricGenerator::generate_fields,
+            pybind11::arg("V_cut"),
+            pybind11::arg("F_cut"),
+            pybind11::arg("V_map"),
+            pybind11::arg("direction"),
+            pybind11::arg("is_fixed_direction"),
+            pybind11::arg("field_params") = Field::FieldParameters());
 
     m.def("build_boundary_paths", &build_boundary_paths, default_call_guard);
     m.def("generate_refined_feature_mesh", &generate_refined_feature_mesh, default_call_guard);
