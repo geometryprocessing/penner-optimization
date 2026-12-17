@@ -1,6 +1,6 @@
 # License
 
-The code is [MIT](https://github.com/geometryprocessing/penner/blob/main/LICENSE): the library,
+The code is [MIT](https://github.com/geometryprocessing/penner-optimization/blob/main/LICENSE): the library,
 its modules, the command line tools, the Python module, the scripts and this documentation. A file
 without a license header is MIT too.
 
@@ -8,15 +8,15 @@ A few files come from other projects and keep their own license; their headers s
 
 | File | From | License | Built |
 |---|---|---|---|
-| `include/field/field/comiso.h`, the CoMISo interface | derived from CoMISo's `MISolver` | [GPL-3.0](https://github.com/geometryprocessing/penner/blob/main/LICENSE.GPL) | with `PENNER_WITH_GPL` |
+| `include/field/field/comiso.h`, the CoMISo interface | derived from CoMISo's `MISolver` | [GPL-3.0](https://github.com/geometryprocessing/penner-optimization/blob/main/LICENSE.GPL) | with `PENNER_WITH_GPL` |
 | `src/cid/util/mpreal.h`, the MPFR C++ wrapper | Pavel Holoborodko | GPL | with `PENNER_WITH_GPL` and MPFR |
-| `src/field/libigl/nrosy.*` | libigl | [MPL-2.0](https://github.com/geometryprocessing/penner/blob/main/LICENSE.MPL2) | with `PENNER_WITH_GPL` |
+| `src/field/libigl/nrosy.*` | libigl | [MPL-2.0](https://github.com/geometryprocessing/penner-optimization/blob/main/LICENSE.MPL2) | with `PENNER_WITH_GPL` |
 | `src/uv/include/autodiff_jakob.h` | Wenzel Jakob | LGPL-2.1 | with `USE_UV_OPTIMIZATION` |
 | `cmake/eigen.cmake`, `cmake/boost.cmake` | Adobe | Apache-2.0 | build scripts |
 | `cmake/patches/*.patch` | changes to libigl and Directional | the patched project's | build scripts |
 
 `src/cid`, Conformal Ideal Delaunay, is MIT with its own copyright notice
-([`src/cid/LICENSE`](https://github.com/geometryprocessing/penner/blob/main/src/cid/LICENSE)).
+([`src/cid/LICENSE`](https://github.com/geometryprocessing/penner-optimization/blob/main/src/cid/LICENSE)).
 
 The dependencies the build downloads have their own licenses. The GPL ones are only built with
 [`PENNER_WITH_GPL`](../getting-started/installation.md#build-options) on: CoMISo, which every

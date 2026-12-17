@@ -31,8 +31,8 @@ geometry-central and, with `PENNER_WITH_GPL=ON`, CoMISo and SuiteSparse). It nee
 From a clone of the repository:
 
 ```bash
-git clone https://github.com/geometryprocessing/penner.git
-cd penner
+git clone https://github.com/geometryprocessing/penner-optimization.git
+cd penner-optimization
 pip install -Ccmake.define.PENNER_WITH_GPL=ON .
 ```
 

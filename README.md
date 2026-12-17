@@ -34,8 +34,8 @@ Two more modules build on these:
 The build downloads its dependencies (Eigen, libigl, spdlog, CLI11, pybind11, CoMISo, SuiteSparse, ...) with CMake. It needs a C++20 compiler and CMake 3.25 or newer. Two system libraries are optional: HDF5 with its C++ interface (for `.h5` meshes and the uv optimization) and MPFR with GMP (for the high precision fallback, see below).
 
 ```bash
-git clone https://github.com/geometryprocessing/penner.git
-cd penner
+git clone https://github.com/geometryprocessing/penner-optimization.git
+cd penner-optimization
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DPENNER_WITH_GPL=ON
 cmake --build build --parallel 8
 ```

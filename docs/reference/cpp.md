@@ -5,7 +5,7 @@ the Conformal Ideal Delaunay library (`src/cid`), is published with this site un
 
 <p><a class="md-button md-button--primary" href="../../api/">Open the C++ reference</a></p>
 
-(https://geometryprocessing.github.io/penner/api/ once the site is deployed.) Its main page lists
+(https://geometryprocessing.github.io/penner-optimization/api/ once the site is deployed.) Its main page lists
 where to start in each module ([modules](../concepts/modules.md)).
 
 To build it locally, from the repository root, with Doxygen installed:

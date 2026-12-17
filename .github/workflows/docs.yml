@@ -1,6 +1,6 @@
 name: Docs
 
-# The documentation site, https://geometryprocessing.github.io/penner/ (mkdocs.yml):
+# The documentation site, https://geometryprocessing.github.io/penner-optimization/ (mkdocs.yml):
 #
 # - check: the tools' and the bindings' reference pages match the code (gen_reference.py
 #   --check), every viewer on a page shows an example of docs/gallery/examples.yaml
@@ -13,13 +13,11 @@ name: Docs
 # - deploy, on main: the site, with the gallery and the Doxygen C++ reference under /api/, to the
 #   gh-pages branch.
 #
-# Manual runs only for now (Actions minutes are not available for this private repository). To
-# build on every change and deploy from main, add back:
-#   push:
-#     branches: [main]
-#   pull_request:
-# (the gallery and deploy jobs already skip pull requests).
+# Pull requests run check and gallery; deploy runs on main only.
 on:
+  push:
+    branches: [main]
+  pull_request:
   workflow_dispatch:
 
 concurrency:
@@ -56,7 +54,6 @@ jobs:
           retention-days: 7
 
   gallery:
-    if: github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4

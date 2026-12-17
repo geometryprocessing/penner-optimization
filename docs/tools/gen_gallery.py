@@ -11,7 +11,7 @@ import mkdocs_gen_files
 import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
-GITHUB = "https://github.com/geometryprocessing/penner/blob/main"
+GITHUB = "https://github.com/geometryprocessing/penner-optimization/blob/main"
 examples = yaml.safe_load((ROOT / "docs" / "gallery" / "examples.yaml").read_text())["examples"]
 
 GROUPS = {

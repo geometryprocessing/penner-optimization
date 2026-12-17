@@ -12,10 +12,10 @@
 # docs/tools/gen_gallery.py.
 
 site_name: Penner
-site_url: https://geometryprocessing.github.io/penner/
+site_url: https://geometryprocessing.github.io/penner-optimization/
 site_description: Seamless and feature-aligned parametrization of triangle meshes in Penner coordinates
-repo_name: geometryprocessing/penner
-repo_url: https://github.com/geometryprocessing/penner
+repo_name: geometryprocessing/penner-optimization
+repo_url: https://github.com/geometryprocessing/penner-optimization
 edit_uri: edit/main/docs/
 docs_dir: docs
 

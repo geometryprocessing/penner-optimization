@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[2]
 TOOLS_H = ROOT / "include" / "tools" / "tools" / "tools.h"
 TOOLS_CLI = ROOT / "apps" / "tools_cli.h"
 TOOLS_PYBIND = ROOT / "src" / "tools" / "pybind.cpp"
-GITHUB = "https://github.com/geometryprocessing/penner/blob/main"
+GITHUB = "https://github.com/geometryprocessing/penner-optimization/blob/main"
 
 
 # ---------------------------------------------------------------------------------------------
