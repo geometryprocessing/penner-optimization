@@ -14,39 +14,43 @@ This method generates an approximately isometric seamless parameterization of an
 
 ## Installation
 
-To install this project on a Unix-based system, use the following standard CMake build procedure:
+This code is now part of the [penner repository](../../README.md), together with the code of the other Penner coordinate papers. Build it from the repository root:
 
 ```bash
-git clone --recurse-submodules https://github.com/rjc8237/seamless-parametrization-penner.git
-cd seamless-parametrization-penner
-mkdir build
-cd build
-cmake -DCMAKE_BUILD_TYPE=Release ..
-make -j 4
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DPENNER_WITH_GPL=ON
+cmake --build build --parallel 8
 ```
+
+The executables below are in `build/bin`. `PENNER_WITH_GPL=ON` builds the cross field generation, which uses CoMISo (GPL); see the main README.
 
 ## Usage
 
-The core parameterization method is `bin/parametrize_seamless`. This executable takes the following arguments:
+The core parameterization method is `build/bin/parametrize_seamless`. Its main arguments:
 
 |flag | description| default|
 | --- | --- | --- |
-|`--mesh` | Mesh filepath| `none`|
-|`--field` | Cross field rotation form filepath| `none`|
-|`--cones` | Target cone filepath (optional) | `none`|
-|`--output` | Output directory| `./`|
-|`--remove_holonomy_constraints` | Only constrain cone angles (parametrization no longer seamless)| `false`|
-|`--max_itr` | Maximum number of iterations| `500`| 
-|`--error_eps` | Maximum allowed angle error| `1e-12`|
+|`--mesh` | Mesh filepath| required|
+|`--field` | Cross field: rotation form, `.ffield` or `.rosy` file| generated|
+|`--cones` | Target cone filepath | computed from the field|
+|`--output_dir` (`--output`, `-o`) | Output directory| `./`|
+|`--remove_loop_constraints` | Remove the holonomy constraints of the homology basis loops| `false`|
+|`--max_itr` | Maximum number of Newton iterations| `500`|
+|`--error_eps` | Error convergence threshold| `0`|
 |`--max_triangle_quality` | Regularize initial metric until quality measure below value (`0` for no regularization) | `0`|
-|`--use_delaunay` | Perform Newton in Delaunay connectivity | `true`|
+|`--use_delaunay` | Perform Newton in Delaunay connectivity | `false`|
 |`--fit_field` | Fit new cross field instead of using cones and field from file| `false`|
+|`--optimize` | Optimize the uv map for distortion and field alignment (needs the uv optimization, see the main README) | `false`|
+|`--output_suffix` | The output mesh is `<mesh><suffix>.obj` | `_param`|
 
-The input mesh must be a manifold surface with a single connected component. The input cone and field files can be generated with `bin/generate_frame_field`, or they can generated algorithmically at runtime with the `--fit_field` flag. `.ffield` and `.rosy` field formats are also supported. The output is a refined mesh with a parameterization and a file of metric coordinate values.
+`build/bin/parametrize_seamless --help` lists the others. The tool is also the Python function `penner.tools.parametrize_seamless`, with the same options as keyword arguments.
+
+The input mesh must be a manifold surface with a single connected component. The input cone and field files can be generated with `build/bin/generate_field --method nrosy`, or they can generated algorithmically at runtime with the `--fit_field` flag. `.ffield` and `.rosy` field formats are also supported. The output is a refined mesh with a parameterization and a file of metric coordinate values.
 
 ## Figure Reproduction
 
 Scripts to generate the figures of the paper are included in `figures`.
+
+These scripts come unchanged from the paper's repository and have not been run against this repository: paths to executables and Python modules may need adjusting.
 
 ![Some example figures](media/myles-examples.jpg)
 
@@ -68,7 +72,7 @@ Note that most bash scripts generate an output directory with a JSON file specif
 
 Penner coordinates are global coordinates on the space of metrics on meshes with a fixed vertex set and topology, but varying connectivity, making it homeomorphic to the Euclidean space of dimension equal to the number of edges in the mesh, without any additional constraints imposed.
 
-These coordinates underly the recent advances in parametrization with cone and holonomy angle constraints. To engender future work in this direction, we provide an independent library containing the data structures and methods for Penner coordinates at [geometryprocessing/penner-optimization](https://github.com/geometryprocessing/penner-optimization).
+These coordinates underly the recent advances in parametrization with cone and holonomy angle constraints. To engender future work in this direction, we provide an independent library containing the data structures and methods for Penner coordinates at the [penner repository](../../README.md).
 
 ## Citation
 

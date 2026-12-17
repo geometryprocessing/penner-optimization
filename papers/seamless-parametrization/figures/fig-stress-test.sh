@@ -1,7 +1,7 @@
 #! /bin/bash
 SCRIPT=$(realpath "$0")
 SCRIPTPATH=$(dirname "$SCRIPT")
-BINDIR=${SCRIPTPATH}/../build/bin/
+BINDIR=${SCRIPTPATH}/../../../build/bin/
 data_dir=${SCRIPTPATH}/../data/closed-Myles
 m=cup
 output_dir=${SCRIPTPATH}/../output/figures/stress_test
@@ -28,4 +28,4 @@ done
 
 # Render output
 cp ${SCRIPTPATH}/pipelines/stress_test.json ${output_dir}/_pipeline.json
-python3 ${SCRIPTPATH}/../scripts/holonomy_pipeline.py ${output_dir}/_pipeline.json
+python3 ${SCRIPTPATH}/../../../scripts/holonomy_pipeline.py ${output_dir}/_pipeline.json

@@ -14,35 +14,36 @@ This method generates an approximately isometric seamless parameterization of an
 
 ## Installation
 
-To install this project on a Unix-based system, use the following standard CMake build procedure:
+This code is now part of the [penner repository](../../README.md), together with the code of the other Penner coordinate papers. Build it from the repository root:
 
 ```bash
-git clone --recurse-submodules https://github.com/rjc8237/feature-aligned-penner.git
-cd feature-aligned-penner
-mkdir build
-cd build
-cmake -DCMAKE_BUILD_TYPE=Release ..
-make -j 4
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DPENNER_WITH_GPL=ON
+cmake --build build --parallel 8
 ```
+
+The executables below are in `build/bin`. `PENNER_WITH_GPL=ON` builds the cross field generation, which uses CoMISo (GPL); see the main README.
 
 ## Usage
 
-The core parameterization method is `bin/parametrize_aligned`. This executable takes the following arguments:
+The core parameterization method is `build/bin/parameterize_aligned`. Its main arguments:
 
 |flag | description| default|
 | --- | --- | --- |
-|`--name` | name of the mesh (without `.obj` suffix) | `none`|
-|`--input` | input directory with mesh | `./`|
-|`--output` | output directory for parameterized mesh | `./`|
-|`--show_parameterization` | open viewer to see parameterization | `false`|
+|`--name` | name of the mesh (without `.obj` suffix) | required|
+|`--input_dir` (`--input`, `-i`) | input directory with the mesh | required|
+|`--output_dir` (`--output`, `-o`) | output directory for the parameterized mesh | `./`|
+|`--use_existing_field` | use the field and features that `generate_aligned_field` wrote to the input directory, instead of generating them | `false`|
+|`--show_parameterization` | open a viewer with the parameterization (needs `-DENABLE_VISUALIZATION=ON`) | `false`|
 
-The input mesh must be at the input path `<input>/<name>.obj`, and it must be a manifold surface with a single connected component.
+`build/bin/parameterize_aligned --help` lists the others. The input mesh must be at `<input_dir>/<name>.obj`, and it must be a manifold surface with a single connected component.
+
+`build/bin/generate_aligned_field` runs the first step on its own: it finds the features, refines the mesh along them and generates a feature-aligned cross field. Both tools are also Python functions, `penner.tools.generate_aligned_field` and `penner.tools.parameterize_aligned`, with the same options as keyword arguments.
 
 ### Library
 
 Penner coordinates are global coordinates on the space of metrics on meshes with a fixed vertex set and topology, but varying connectivity, making it homeomorphic to the Euclidean space of dimension equal to the number of edges in the mesh, without any additional constraints imposed.
 
-These coordinates underly the recent advances in parametrization with cone and holonomy angle constraints. To engender future work in this direction, we provide an independent library containing the data structures and methods for Penner coordinates at [geometryprocessing/penner-optimization](https://github.com/geometryprocessing/penner-optimization).
+These coordinates underly the recent advances in parametrization with cone and holonomy angle constraints. To engender future work in this direction, we provide an independent library containing the data structures and methods for Penner coordinates at the [penner repository](../../README.md).
 
 ## Citation
 

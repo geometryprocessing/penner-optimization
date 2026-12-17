@@ -14,41 +14,40 @@ This method generates an approximately isometric parameterization of an input `o
 
 ## Installation
 
-To install this project on a Unix-based system, use the following standard CMake build procedure:
+This code is now part of the [penner repository](../../README.md), together with the code of the other Penner coordinate papers. Build it from the repository root:
 
 ```bash
-git clone --recurse-submodules https://github.com/rjc8237/metric-optimization-penner.git
-cd metric-optimization-penner
-mkdir build
-cd build
-cmake -DCMAKE_BUILD_TYPE=Release ..
-make -j 4
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DPENNER_WITH_GPL=ON
+cmake --build build --parallel 8
 ```
-**Warning**: Due to currently unresolved library compatibility issues, the cmake flag `-DCMAKE_POLICY_VERSION_MINIMUM=3.5` may be temporarily necessary.
+
+The executables below are in `build/bin`. `PENNER_WITH_GPL=ON` builds the cross field generation, which uses CoMISo (GPL); see the main README.
 
 ## Usage
 
-The core parameterization method is `bin/optimize_metric`. This executable takes the following arguments:
+The core parameterization method is `build/bin/optimize_metric`. This executable takes the following arguments:
 
 |flag | description|
 | --- | --- |
-|`mesh` | Mesh filepath|
-|`cones` | Target cone filepath|
-|`energy` | Energy to optimize|
-|`direction` | Direction to use for descent|
+|`--mesh` | Mesh filepath (required)|
+|`--cones` | Target cone filepath|
+|`--energy` | Energy to optimize|
+|`--direction` | Direction to use for descent|
 |`--num_iter` | Maximum number of iterations|
 |`--output` | Output directory|
-|`--show_parameterization` | Open polyscope viewer for the output|
+|`--show_parameterization` | Open polyscope viewer for the output (needs `-DENABLE_VISUALIZATION=ON`)|
 
-Supported parameter values for `energy` and `direction` are listed by `bin/optimize_metric --help`.
+Supported parameter values for `energy` and `direction` are listed by `build/bin/optimize_metric --help`.
 
 The input mesh must be a manifold surface with a single connected component. The cone file must be a list of newline separated target vertex cone angles satisfying the discrete Gauss-Bonnet condition. If no cones are provided, they will be inferred automatically through a smooth cross field. The output is a refined mesh with a parameterization and a file of metric coordinate values.
 
-We also provide the executable `bin/optimize_shear` for generating parameterizations using explicit shear coordinate optimization (see paper for details). The executable arguments and output are the same, but the allowed directions are different. This method is in practice much slower to converge than the metric optimization method, but it does have standard formal convergence guarantees.
+The paper's repository also provided the executable `bin/optimize_shear` for generating parameterizations using explicit shear coordinate optimization (see paper for details). Its source is kept in `apps/optimize_shear.cpp`, but it is not built at the moment (its target in `apps/CMakeLists.txt` is commented out). The executable arguments and output are the same, but the allowed directions are different. This method is in practice much slower to converge than the metric optimization method, but it does have standard formal convergence guarantees.
 
 ## Figure Reproduction
 
 Scripts to generate the figures of "Metric Optimization in Penner Coordinates" are included in `figures`.
+
+These scripts come unchanged from the paper's repository and have not been run against this repository: paths to executables and Python modules may need adjusting.
 
 ![Some example figures](media/examples.jpg)
 

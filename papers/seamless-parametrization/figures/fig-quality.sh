@@ -15,7 +15,7 @@ wait
 
 # render optimized output
 cp ${SCRIPTPATH}/pipelines/quality_final.json ${output_dir}/quality_final/_pipeline.json
-python3 ${SCRIPTPATH}/../scripts/holonomy_pipeline.py ${output_dir}/quality_final/_pipeline.json
+python3 ${SCRIPTPATH}/../../../scripts/holonomy_pipeline.py ${output_dir}/quality_final/_pipeline.json
 
 wait
 
