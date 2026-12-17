@@ -17,11 +17,6 @@ import pytest
 
 penner = pytest.importorskip("penner")
 
-# every field generator rounds its cross field with CoMISo (GPL), which builds
-# without PENNER_WITH_GPL leave out
-needs_comiso = pytest.mark.skipif(not penner.features["comiso"],
-                                  reason="built without CoMISo (PENNER_WITH_GPL=OFF)")
-
 ROOT = Path(__file__).resolve().parents[2]
 MESHES = {
     "knot1": ROOT / "src" / "optimization" / "tests" / "regression" / "knot1.obj",
@@ -136,7 +131,6 @@ def check_parametrization(path, num_boundary_edges):
     return len(L)
 
 
-@needs_comiso
 @pytest.mark.parametrize("mesh", MESHES)
 def test_feature_aligned(tmp_path, monkeypatch, mesh):
     """Both steps, which crashed on every mesh with boundary."""
