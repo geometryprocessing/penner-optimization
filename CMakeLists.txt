@@ -231,6 +231,8 @@ if(USE_COMISO)
   include(comiso)
 endif()
 include(json)
+# polysolve's mixed-integer solver (MIT): field generation; after eigen, spdlog and json
+include(polysolve)
 # HDF5: .h5 mesh input and output, and the UV optimization apps; optional
 find_package(HDF5 COMPONENTS CXX)
 if(HDF5_FOUND)
