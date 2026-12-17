@@ -14,11 +14,6 @@ import pytest
 
 penner = pytest.importorskip("penner")
 
-# every field generator rounds its cross field with CoMISo (GPL), which builds
-# without PENNER_WITH_GPL leave out
-needs_comiso = pytest.mark.skipif(not penner.features["comiso"],
-                                  reason="built without CoMISo (PENNER_WITH_GPL=OFF)")
-
 DATA = Path(__file__).resolve().parents[1] / "data" / "organic"
 MESHES = ["dino1", "shark"]
 # files that record timings or iteration logs, not results
@@ -79,7 +74,6 @@ def aligned_steps(run, cwd):
         use_existing_field=True)
 
 
-@needs_comiso
 @pytest.mark.parametrize("mesh", MESHES)
 @pytest.mark.parametrize("steps", [seamless_steps, aligned_steps])
 def test_cli_and_python_agree(tmp_path, mesh, steps):
@@ -114,22 +108,56 @@ def test_unknown_option_is_an_error():
         penner.tools.generate_field(mesh="x.obj", not_an_option=1)
 
 
+FIELD_SOLVERS = ["polysolve"] + (["comiso"] if penner.features["comiso"] else [])
+
+
+@pytest.mark.parametrize("field_solver", FIELD_SOLVERS)
+@pytest.mark.parametrize("method", ["intrinsic", "nrosy"])
+def test_field_solvers(tmp_path, method, field_solver):
+    """Every build generates fields with polysolve; builds with CoMISo also with CoMISo."""
+    shutil.copyfile(DATA / "dino1.obj", tmp_path / "mesh.obj")
+    run_python("generate_field", tmp_path, mesh="mesh.obj", input_dir="./", method=method,
+               field_solver=field_solver, log_level="warn")
+    output = "mesh.ffield" if method == "intrinsic" else "mesh_Th_hat"
+    assert (tmp_path / output).exists()
+
+
 @pytest.mark.skipif(penner.features["comiso"], reason="built with CoMISo")
 @pytest.mark.parametrize("method", ["intrinsic", "nrosy"])
-def test_field_without_comiso_is_a_clear_error(tmp_path, method):
+def test_comiso_field_solver_without_comiso_is_a_clear_error(tmp_path, method):
     shutil.copyfile(DATA / "dino1.obj", tmp_path / "mesh.obj")
     with pytest.raises(RuntimeError, match="PENNER_WITH_GPL"):
         run_python("generate_field", tmp_path, mesh="mesh.obj", input_dir="./",
-                   method=method)
+                   method=method, field_solver="comiso")
     result = subprocess.run([executable("generate_field"), "--mesh", "mesh.obj",
-                             "--input_dir", "./", "--method", method],
+                             "--input_dir", "./", "--method", method,
+                             "--field_solver", "comiso"],
                             cwd=tmp_path, capture_output=True, text=True)
     assert result.returncode != 0
     assert "PENNER_WITH_GPL" in result.stdout + result.stderr
+    assert not (tmp_path / "mesh.ffield").exists()
+
+
+def test_unknown_field_linear_solver_is_a_clear_error(tmp_path):
+    shutil.copyfile(DATA / "dino1.obj", tmp_path / "mesh.obj")
+    with pytest.raises(RuntimeError, match="not_a_solver.*Eigen::SimplicialLDLT"):
+        run_python("generate_field", tmp_path, mesh="mesh.obj", input_dir="./",
+                   field_linear_solver="not_a_solver")
+
+
+def test_field_solver_defaults():
+    assert penner.FieldParameters().mixed_integer_solver == "polysolve"
+    assert penner.FieldParameters().linear_solver == "Eigen::SimplicialLDLT"
+    for options in [penner.tools.GenerateFieldOptions, penner.tools.ParametrizeSeamlessOptions,
+                    penner.tools.GenerateAlignedFieldOptions,
+                    penner.tools.ParameterizeAlignedOptions]:
+        assert options().field_solver == "polysolve"
+        assert options().field_linear_solver == "Eigen::SimplicialLDLT"
 
 
 def test_features():
-    assert set(penner.features) == {"comiso", "suitesparse", "uv_optimization", "mpfr",
-                                    "hdf5", "gpl"}
+    assert set(penner.features) == {"field", "comiso", "suitesparse", "uv_optimization",
+                                    "mpfr", "hdf5", "gpl"}
+    assert penner.features["field"]  # polysolve rounds the fields in every build
     gpl_parts = ["comiso", "suitesparse", "uv_optimization", "mpfr"]
     assert penner.features["gpl"] == any(penner.features[name] for name in gpl_parts)

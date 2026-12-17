@@ -13,7 +13,7 @@ import pytest
 
 penner = pytest.importorskip("penner")
 
-from test_tools import DATA, assert_same_outputs, executable, needs_comiso, run_cli, run_python
+from test_tools import DATA, assert_same_outputs, executable, run_cli, run_python
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -46,7 +46,6 @@ def test_newton_solver_default_is_the_tools():
     assert penner.tools.ParameterizeAlignedOptions().solver == "ldlt"
 
 
-@needs_comiso
 def test_feature_aligned_with_default_parameters(tmp_path, monkeypatch):
     """With CHOLMOD as the default, 551 of the knob's 615 features were left misaligned."""
     monkeypatch.chdir(tmp_path)  # the Newton logs go to the working directory
@@ -61,7 +60,6 @@ def test_feature_aligned_with_default_parameters(tmp_path, monkeypatch):
     assert np.isfinite(np.asarray(uv_r)).all()
 
 
-@needs_comiso
 def test_generate_field_creates_its_output_directory(tmp_path):
     shutil.copyfile(DATA / "dino1.obj", tmp_path / "mesh.obj")
     for backend, run in [("cli", run_cli), ("python", run_python)]:
