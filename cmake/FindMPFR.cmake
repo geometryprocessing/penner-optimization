@@ -49,4 +49,4 @@ if ( MPFR_LIBRARIES AND GMP_LIBRARIES )
 endif()
 
 find_package_handle_standard_args(MPFR "DEFAULT_MSG" MPFR_LIBRARIES MPFR_INCLUDE_DIR)
-find_package_handle_standard_args(GMP "DEFAULT_MSG" GMP_LIBRARIES GMP_INCLUDE_DIR)
+find_package_handle_standard_args(GMP REQUIRED_VARS GMP_LIBRARIES GMP_INCLUDE_DIR NAME_MISMATCHED)

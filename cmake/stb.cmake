@@ -14,7 +14,7 @@ FetchContent_Declare(
     stb
     SYSTEM
     GIT_REPOSITORY https://github.com/nothings/stb.git
-    GIT_TAG f67165c2bb2af3060ecae7d20d6f731173485ad0
+    GIT_TAG 21866938dc8288aec83f31bb02e655a0d3847cd7
 )
 FetchContent_MakeAvailable(stb)
 

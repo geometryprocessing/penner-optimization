@@ -9,6 +9,10 @@ set(FieldSrc
   vector_field.cpp
   viewer.cpp
 )
+if(USE_COMISO)
+  # libigl's CoMISo N-RoSy field, which libigl 2.6 no longer ships
+  list(APPEND FieldSrc libigl/nrosy.cpp)
+endif()
 
 add_library(PennerFieldLib
   ${FieldSrc}

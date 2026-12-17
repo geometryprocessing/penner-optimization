@@ -21,9 +21,9 @@ set(OLD_CMAKE_POSITION_INDEPENDENT_CODE ${CMAKE_POSITION_INDEPENDENT_CODE})
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
 set(BOOST_URL 
-    "https://archives.boost.io/release/1.83.0/source/boost_1_83_0.tar.bz2"
+    "https://archives.boost.io/release/1.93.0/source/boost_1_93_0.tar.bz2"
     CACHE STRING "Boost download URL")
-set(BOOST_URL_SHA256 "6478edfe2f3305127cffe8caf73ea0176c53769f4bf1585be237eb30798c3b8e" CACHE STRING "Boost download URL SHA256 checksum")
+set(BOOST_URL_SHA256 "f398a9271c363c7a6bb51f57734db9226dd8a89be2bad6792ba906c9e5b0febb" CACHE STRING "Boost download URL SHA256 checksum")
 
 include(CPM)
 CPMAddPackage(

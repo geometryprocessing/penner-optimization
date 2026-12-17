@@ -1,19 +1,18 @@
- message("Checking for pybind11")
 if(TARGET pybind11::module)
   return()
 endif()
 
- message("Fetching pybind11")
+message(STATUS "Third-party: creating target 'pybind11::module'")
+
+# Use CMake's FindPython; Python_EXECUTABLE (or the interpreter running
+# pip / scikit-build-core) selects the Python the module is built for.
+set(PYBIND11_FINDPYTHON ON)
+
 include(FetchContent)
 FetchContent_Declare(
   pybind11
   SYSTEM
   GIT_REPOSITORY https://github.com/pybind/pybind11.git
+  GIT_TAG v3.1.0
 )
-FetchContent_GetProperties(pybind11)
-if(NOT pybind11_POPULATED)
-  message("Adding pybind11 source")
-  FetchContent_Populate(pybind11)
-  add_subdirectory(${pybind11_SOURCE_DIR} ${pybind11_BINARY_DIR})
-  include_directories(${pybind11_SOURCE_DIR}/include)
-endif()
+FetchContent_MakeAvailable(pybind11)

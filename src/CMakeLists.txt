@@ -41,6 +41,9 @@ add_library(PennerCoreLib
   ${ParametrizationSrc}
 )
 target_include_directories(PennerCoreLib PUBLIC ../include/util)
+if(HDF5_FOUND)
+  target_compile_definitions(PennerCoreLib PUBLIC PENNER_WITH_HDF5)
+endif()
 target_include_directories(PennerCoreLib PUBLIC ../include/metric)
 target_include_directories(PennerCoreLib PUBLIC ../include/parametrization)
 target_link_libraries(PennerCoreLib PUBLIC 
@@ -49,7 +52,7 @@ target_link_libraries(PennerCoreLib PUBLIC
   igl::predicates
   spdlog::spdlog
   conformal_cpp
-  HDF5::HDF5
+  ${PENNER_HDF5_LIBRARIES}
   CLI11::CLI11
   nlohmann_json::nlohmann_json
   #CoMISo
@@ -71,10 +74,11 @@ if ((NOT USE_MULTIPRECISION) AND (DEBUG_WARNINGS))
 endif()
 
 # Must stay in dependency order
-set(PENNER_ALL_LIBS Field Optimization Holonomy Feature Resolution)
+set(PENNER_ALL_LIBS Field Optimization Holonomy Feature Resolution Tools)
 set(PENNER_Holonomy_DEPS   Field Optimization)
 set(PENNER_Feature_DEPS    Field Optimization Holonomy)
 set(PENNER_Resolution_DEPS Field Optimization Holonomy Feature)
+set(PENNER_Tools_DEPS      Field Optimization Holonomy Feature)
 
 foreach(lib IN LISTS PENNER_LIBS)
   if(NOT lib IN_LIST PENNER_ALL_LIBS)
@@ -84,6 +88,11 @@ endforeach()
 
 # Add dependencies: walking in reverse order means one pass is enough
 set(PENNER_ENABLED_LIBS ${PENNER_LIBS})
+# the resolution module uses the UV optimization library (src/uv)
+if(("Resolution" IN_LIST PENNER_ENABLED_LIBS) AND (NOT USE_UV_OPTIMIZATION))
+  message(STATUS "USE_UV_OPTIMIZATION is off: not building the Resolution module")
+  list(REMOVE_ITEM PENNER_ENABLED_LIBS Resolution)
+endif()
 set(_reverse ${PENNER_ALL_LIBS})
 list(REVERSE _reverse)
 foreach(lib IN LISTS _reverse)
@@ -110,12 +119,12 @@ foreach(lib IN LISTS PENNER_ALL_LIBS)
 endforeach()
 
 if(USE_PYBIND)
-  add_library(penner MODULE
+  pybind11_add_module(penner MODULE NO_EXTRAS
     pybind.cpp
   )
 
   # Link libraries
-  target_link_libraries(penner PUBLIC
+  target_link_libraries(penner PRIVATE
     PennerLib
   )
 
@@ -127,11 +136,12 @@ if(USE_PYBIND)
     endif()
   endforeach()
 
-  # Set pybinding settings
-  set_target_properties(penner PROPERTIES LIBRARY_OUTPUT_DIRECTORY
-    ${PROJECT_SOURCE_DIR}/py
-  )
-  set_target_properties(penner PROPERTIES PREFIX
-    "${PYTHON_MODULE_PREFIX}"
-  )
+  if(SKBUILD)
+    # pip install: the module goes to site-packages
+    install(TARGETS penner LIBRARY DESTINATION . COMPONENT penner)
+  else()
+    # plain CMake builds: next to the helper packages in py/, which the scripts
+    # add to sys.path; the file name carries the Python ABI tag
+    set_target_properties(penner PROPERTIES LIBRARY_OUTPUT_DIRECTORY $<1:${PROJECT_SOURCE_DIR}/py>)
+  endif()
 endif()

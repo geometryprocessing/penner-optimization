@@ -1,8 +1,10 @@
-find_package(PkgConfig REQUIRED)
-
 # PNG I/O uses stb directly instead of igl::png, which would pull in
 # igl::opengl + a loader-less glad that breaks polyscope's gladLoadGL().
 include(stb)
+# pkg-config only finds the optional image formats (often absent on Windows)
+if(USE_JXL OR USE_EXR)
+  find_package(PkgConfig REQUIRED)
+endif()
 if(USE_JXL)
   pkg_check_modules(JXL REQUIRED IMPORTED_TARGET libjxl libjxl_threads)
 endif()

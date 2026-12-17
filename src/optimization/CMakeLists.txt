@@ -46,5 +46,7 @@ if(BUILD_CURVATURE_METRIC_TESTS)
   target_compile_definitions(penner_tests PRIVATE
     TEST_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests/regression"
   )
-  add_test(NAME penner_tests COMMAND penner_tests)
+  # one ctest test per Catch2 test case, listed when ctest runs
+  include(Catch)
+  catch_discover_tests(penner_tests DISCOVERY_MODE PRE_TEST)
 endif()
