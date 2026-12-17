@@ -16,8 +16,10 @@ penner = pytest.importorskip("penner")
 
 DATA = Path(__file__).resolve().parents[1] / "data" / "organic"
 MESHES = ["dino1", "shark"]
-# files that record timings or iteration logs, not results
-VOLATILE = {"iteration_timing_log.csv", "iteration_data_log.csv"}
+# files that record timings or iteration diagnostics, not results. The stability log's
+# residuals (around 1e-14) can differ in their last digits between two processes (seen
+# in one of three Windows CI runs).
+VOLATILE = {"iteration_timing_log.csv", "iteration_data_log.csv", "iteration_stability_log.csv"}
 
 
 def executable(tool):
@@ -54,8 +56,9 @@ def assert_same_outputs(a, b):
     names_a = {p.name for p in a.iterdir()} - VOLATILE
     names_b = {p.name for p in b.iterdir()} - VOLATILE
     assert names_a == names_b
-    for name in sorted(names_a):
-        assert filecmp.cmp(a / name, b / name, shallow=False), f"{name} differs"
+    different = [name for name in sorted(names_a)
+                 if not filecmp.cmp(a / name, b / name, shallow=False)]
+    assert not different, f"different files: {different}"
 
 
 def seamless_steps(run, cwd):
