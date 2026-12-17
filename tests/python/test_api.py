@@ -1,0 +1,137 @@
+"""The Python module's behaviour on its own: defaults that match the tools, errors raised as
+exceptions (never a process exit), outputs that are written or an error, and the bindings the
+module registers.
+"""
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+penner = pytest.importorskip("penner")
+
+from test_tools import DATA, assert_same_outputs, executable, needs_comiso, run_cli, run_python
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def read_obj(path):
+    """Positions (#V x 3) and triangles (#F x 3) of an OBJ file."""
+    V, F = [], []
+    for line in open(path):
+        if line.startswith("v "):
+            V.append([float(x) for x in line.split()[1:4]])
+        elif line.startswith("f "):
+            F.append([int(c.split("/")[0]) - 1 for c in line.split()[1:4]])
+    return np.array(V, dtype=np.float64), np.array(F, dtype=np.int32)
+
+
+def run_isolated(code, cwd):
+    """Runs Python code in a new interpreter with this penner module: a call that exits the
+    process cannot take pytest with it."""
+    env = dict(os.environ)
+    module_dir = str(Path(penner.__file__).resolve().parent)
+    env["PYTHONPATH"] = os.pathsep.join(filter(None, [module_dir, env.get("PYTHONPATH")]))
+    return subprocess.run([sys.executable, "-c", code], cwd=cwd, env=env, capture_output=True,
+                          text=True)
+
+
+def test_newton_solver_default_is_the_tools():
+    """ldlt in every build, as the tools: results do not depend on PENNER_WITH_GPL."""
+    assert penner.NewtonParameters().solver == "ldlt"
+    assert penner.tools.ParametrizeSeamlessOptions().solver == "ldlt"
+    assert penner.tools.ParameterizeAlignedOptions().solver == "ldlt"
+
+
+@needs_comiso
+def test_feature_aligned_with_default_parameters(tmp_path, monkeypatch):
+    """With CHOLMOD as the default, 551 of the knob's 615 features were left misaligned."""
+    monkeypatch.chdir(tmp_path)  # the Newton logs go to the working directory
+    V, F = read_obj(ROOT / "data" / "organic" / "knob.obj")
+    V, F, feature_edges, hard_feature_edges, reference_field, theta, kappa, period_jump = (
+        penner.generate_feature_aligned_frame_field(V, F, penner.FieldParameters()))
+    _, F_r, uv_r, _, aligned, misaligned, *_ = penner.generate_feature_aligned_parameterization(
+        V, F, feature_edges, hard_feature_edges, reference_field, theta, kappa, period_jump,
+        penner.NewtonParameters())
+    assert len(feature_edges) > 0
+    assert len(misaligned) == 0
+    assert np.isfinite(np.asarray(uv_r)).all()
+
+
+@needs_comiso
+def test_generate_field_creates_its_output_directory(tmp_path):
+    shutil.copyfile(DATA / "dino1.obj", tmp_path / "mesh.obj")
+    for backend, run in [("cli", run_cli), ("python", run_python)]:
+        run("generate_field", tmp_path, mesh="mesh.obj", input_dir="./",
+            output_dir=f"out/{backend}", method="nrosy", log_level="warn")
+    assert (tmp_path / "out" / "python" / "mesh_Th_hat").exists()
+    assert_same_outputs(tmp_path / "out" / "cli", tmp_path / "out" / "python")
+
+
+def test_unusable_output_directory_is_an_error(tmp_path):
+    shutil.copyfile(DATA / "dino1.obj", tmp_path / "mesh.obj")
+    (tmp_path / "taken").write_text("a file, not a directory\n")
+    for tool, options in [
+        ("generate_field", dict(mesh="mesh.obj", input_dir="./")),
+        ("parameterize_aligned", dict(name="mesh", input_dir="./")),
+    ]:
+        with pytest.raises(RuntimeError):
+            run_python(tool, tmp_path, output_dir="taken", **options)
+
+
+def test_missing_inputs_are_exceptions(tmp_path):
+    """The readers used to call exit(): a missing file ended the Python interpreter."""
+    shutil.copyfile(DATA / "dino1.obj", tmp_path / "mesh.obj")
+    code = "\n".join([
+        "import penner",
+        "calls = [",
+        "    lambda: penner.tools.parameterize_aligned(name='mesh', input_dir='./',",
+        "                                              output_dir='out', use_existing_field=True),",
+        "    lambda: penner.load_feature_edges('missing_features'),",
+        "    lambda: penner.load_mesh_edges('missing.obj', 'l'),",
+        "]",
+        "for call in calls:",
+        "    try:",
+        "        call()",
+        "        print('result: no error')",
+        "    except RuntimeError as error:",
+        "        print('result: RuntimeError:', error)",
+    ])
+    result = run_isolated(code, tmp_path)
+    assert result.returncode == 0, result.stderr
+    # the library logs to stdout too
+    lines = [line[len("result: "):] for line in result.stdout.splitlines()
+             if line.startswith("result: ")]
+    assert len(lines) == 3, result.stdout
+    assert all(line.startswith("RuntimeError:") for line in lines), result.stdout
+    assert "mesh_features" in lines[0]
+    assert "missing_features" in lines[1]
+    assert "missing.obj" in lines[2]
+
+    # the command line tool reports it too, with a failure status
+    command = [executable("parameterize_aligned"), "--name", "mesh", "--input_dir",
+               "./", "--output_dir", "out", "--use_existing_field=true"]
+    result = subprocess.run(command, cwd=tmp_path, capture_output=True, text=True)
+    assert result.returncode != 0
+    assert "mesh_features" in result.stdout + result.stderr
+
+
+def test_bindings_are_registered():
+    """The init functions of the holonomy, feature and resolution bindings that the module
+    did not call."""
+    names = [
+        "HomotopyBasisGenerator", "IntrinsicNRosyField", "compute_mesh_quality",  # holonomy
+        "IntrinsicRefinementMesh", "load_mesh_edges", "write_seams", "compute_feature_alignment",
+    ]
+    if penner.features["uv_optimization"]:  # the resolution module needs it (and HDF5)
+        names += ["compute_quad_lengths", "compute_quad_angles", "compute_scaled_jacobian"]
+    assert [name for name in names if not hasattr(penner, name)] == []
+
+
+def test_load_mesh_edges(tmp_path):
+    path = tmp_path / "edges.obj"
+    path.write_text("# the first line is skipped\nv 0 0 0\nv 1 0 0\nv 0 1 0\nl 1 2\nl 2 3\n")
+    assert [list(edge) for edge in penner.load_mesh_edges(str(path), "l")] == [[0, 1], [1, 2]]

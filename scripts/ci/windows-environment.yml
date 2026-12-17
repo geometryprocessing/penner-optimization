@@ -1,0 +1,22 @@
+# conda-forge packages for the Windows CI leg (the other platforms install
+# them with apt or brew): BLAS/LAPACK (OpenBLAS) for SuiteSparse, HDF5 for the
+# UV optimization and .h5 I/O, MPFR and GMP for the multiprecision overlay
+# fallback, and Python with the test dependencies.
+#
+#   micromamba create -f scripts/ci/windows-environment.yml -p <prefix>
+#
+# Configure with CMAKE_PREFIX_PATH=<prefix>\Library, and put <prefix> and
+# <prefix>\Library\bin first on PATH to run the executables and tests.
+name: penner-ci
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - numpy
+  - pytest
+  - hdf5
+  - mpfr
+  - gmp
+  - openblas
+  - libblas=*=*openblas
+  - liblapack=*=*openblas

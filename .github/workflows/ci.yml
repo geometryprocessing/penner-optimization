@@ -1,0 +1,124 @@
+name: CI
+
+# Manual runs only for now (Actions minutes are not available for this private
+# repository). To run on every change, add back:
+#   push:
+#     branches: [main]
+#   pull_request:
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # full builds, GPL parts included
+          - name: linux-x86_64
+            os: ubuntu-24.04
+            cmake_args: -DPENNER_WITH_GPL=ON
+          - name: linux-arm64
+            os: ubuntu-24.04-arm
+            cmake_args: -DPENNER_WITH_GPL=ON
+          - name: macos-arm64
+            os: macos-15
+            cmake_args: -DPENNER_WITH_GPL=ON
+          - name: windows-x86_64
+            os: windows-2025
+            cmake_args: -DPENNER_WITH_GPL=ON
+          # the default build: no GPL code
+          - name: linux-x86_64-no-gpl
+            os: ubuntu-24.04
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        if: runner.os != 'Windows'
+        with:
+          python-version: "3.12"
+
+      - name: Install system dependencies (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build libhdf5-dev libmpfr-dev libgmp-dev libopenblas-dev liblapack-dev
+
+      - name: Install system dependencies (macOS)
+        if: runner.os == 'macOS'
+        run: brew install ninja hdf5 mpfr
+
+      # Windows: OpenBLAS, HDF5, MPFR/GMP and Python (3.12, pytest, numpy) from
+      # conda-forge
+      - name: Install dependencies (Windows)
+        if: runner.os == 'Windows'
+        id: micromamba
+        uses: mamba-org/setup-micromamba@v3
+        with:
+          environment-file: scripts/ci/windows-environment.yml
+          cache-environment: true
+          init-shell: none
+
+      - name: Use the conda environment (Windows)
+        if: runner.os == 'Windows'
+        env:
+          PREFIX: ${{ steps.micromamba.outputs.environment-path }}
+        run: |
+          # CMake finds the libraries in Library; its python comes first on
+          # PATH, and Library\bin holds the DLLs the executables and the
+          # module load (conda-forge's python adds it to the module DLL path)
+          echo "CMAKE_PREFIX_PATH=$(cygpath -m "$PREFIX/Library")" >> "$GITHUB_ENV"
+          cygpath -w "$PREFIX/Library/bin" >> "$GITHUB_PATH"
+          cygpath -w "$PREFIX" >> "$GITHUB_PATH"
+
+      - name: Install Python test dependencies
+        if: runner.os != 'Windows'
+        run: python -m pip install pytest numpy
+
+      - name: Cache downloaded dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/CPM
+          key: cpm-${{ matrix.name }}-${{ hashFiles('cmake/*.cmake') }}
+          restore-keys: cpm-${{ matrix.name }}-
+
+      - name: Build and test
+        env:
+          CPM_SOURCE_CACHE: ~/.cache/CPM
+          PYTHON: python
+        run: scripts/ci/build_and_test.sh build ${{ matrix.cmake_args }}
+
+  package:
+    # pip install: the module and the command line tools from one build
+    name: pip-${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: linux-x86_64
+            os: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libhdf5-dev libmpfr-dev libgmp-dev libopenblas-dev liblapack-dev
+      - name: Install
+        run: python -m pip install -v -Ccmake.define.PENNER_WITH_GPL=ON . pytest
+      - name: Test the installed package
+        # run from outside the source tree so that the installed module is used
+        working-directory: ${{ runner.temp }}
+        run: python -m pytest -q ${{ github.workspace }}/tests/python
