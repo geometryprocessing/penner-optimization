@@ -200,8 +200,9 @@ void DirichletPennerConeMetric::write_status_log(std::ostream& stream, bool writ
     VectorX metric_constraint = compute_metric_constraint(*this, alpha);
     VectorX boundary_constraint = compute_boundary_constraint(*this);
     Scalar max_angle_error = metric_constraint.cwiseAbs().maxCoeff();
+    // (the boundary paths of a mesh boundary are not glued, so they have no constraint)
     Scalar max_boundary_error =
-        (n_boundary_paths() == 0) ? 0. : boundary_constraint.cwiseAbs().maxCoeff();
+        (boundary_constraint.size() == 0) ? 0. : boundary_constraint.cwiseAbs().maxCoeff();
     Scalar sq_norm_angle_error = metric_constraint.squaredNorm();
     Scalar sq_norm_boundary_error = boundary_constraint.squaredNorm();
 

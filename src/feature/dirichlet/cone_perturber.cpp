@@ -127,14 +127,25 @@ void ConePerturber::perturb_boundary_cones(
             vj = m.to[h0];
             int Vi = V_map[vtx_reindex[m.v_rep[vi]]];
             int Vj = V_map[vtx_reindex[m.v_rep[vj]]];
-            h1 = m.opp[vv2he.coeffRef(Vi, Vj) - 1];
+            int h_pair = vv2he.coeffRef(Vi, Vj) - 1;
+            h1 = (h_pair < 0) ? -1 : m.opp[h_pair];
         }
-        wi = m.to[h1];
-        wj = m.to[m.opp[h1]];
 
         // modify cones on target edge
         spdlog::debug("Decreasing cone {} at {}", m.Th_hat[m.v_rep[vj]], vj);
         perturb_cone(m, rotation_form, h0);
+
+        // an edge on the boundary of the glued mesh has no opposite edge to modify
+        if (h1 < 0) {
+            for (int v : {vi, vj}) {
+                if (m.Th_hat[m.v_rep[v]] < min_angle - 1e-6) {
+                    degenerate_cones.push(v);
+                }
+            }
+            continue;
+        }
+        wi = m.to[h1];
+        wj = m.to[m.opp[h1]];
 
         // modify cones on opposite edge if sufficient cone angle
         if (m.Th_hat[m.v_rep[wi]] > (2. * M_PI) - 1e-6) {
