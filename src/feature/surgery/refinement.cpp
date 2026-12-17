@@ -10,6 +10,9 @@
 #include "util/boundary.h"
 #include "util/vf_mesh.h"
 
+#include <array>
+#include <stdexcept>
+
 namespace Penner {
 namespace Feature {
 
@@ -222,11 +225,52 @@ int IntrinsicRefinementMesh::refine_halfedge(int halfedge_index)
         int vl = refine_single_halfedge(halfedge_index);
         return get_new_independent_vertex(vl);
     }
-    // TODO: double case
+    // handle doubled mesh by refining the edge and its reflection and fixing the symmetry structure
     else
     {
-        spdlog::error("Halfedge refinement for double mesh not implemented");
-        return -1;
+        // a boundary edge is its own reflection
+        int hij = halfedge_index;
+        int hji = m.opp[hij];
+        if (m.R[hij] == hji) {
+            throw std::runtime_error("Refinement of a boundary edge is not supported");
+        }
+
+        // refine the edge and its reflection (from Rj to Ri)
+        int Rhij = m.R[hij];
+        int Rhji = m.R[hji];
+        int vm = refine_single_halfedge(hij);
+        int Rvm = refine_single_halfedge(Rhij);
+
+        // get the halfedges of a refined edge: hij is now hi->m and hji is hm->i, and the new
+        // halfedges in the order hm->j, hj->m, hm->k, hk->m, hm->l, hl->m
+        auto get_refined_halfedges = [&m](int him, int hmi) {
+            int hmk = m.n[him];
+            int hkm = m.opp[hmk];
+            int hmj = m.n[hkm];
+            int hlm = m.n[m.n[hmi]];
+            return std::array<int, 8>{
+                him, hmi, hmj, m.opp[hmj], hmk, hkm, m.opp[hlm], hlm};
+        };
+        std::array<int, 8> h = get_refined_halfedges(hij, hji);
+        std::array<int, 8> Rh = get_refined_halfedges(Rhij, Rhji);
+
+        // the reflection reverses halfedges: hi->m maps to hRm->Ri, which is the new halfedge
+        // from the midpoint to the tip of the reflected edge, and so on
+        std::array<int, 8> reflection = {2, 3, 0, 1, 5, 4, 7, 6};
+        for (int i = 0; i < 8; ++i) {
+            m.R[h[i]] = Rh[reflection[i]];
+            m.R[Rh[reflection[i]]] = h[i];
+        }
+
+        // set the type of the new halfedges to that of their copy
+        for (int i = 2; i < 8; ++i) {
+            m.type[h[i]] = m.type[hij];
+            m.type_input[h[i]] = m.type_input[hij];
+            m.type[Rh[i]] = m.type[Rhij];
+            m.type_input[Rh[i]] = m.type_input[Rhij];
+        }
+
+        return get_new_independent_vertex(vm, Rvm);
     }
 }
 
@@ -390,6 +434,24 @@ std::tuple<Eigen::MatrixXd, Eigen::MatrixXi> IntrinsicRefinementMesh::generate_m
     return reindex_mesh(V_ref, F, vtx_reindex);
 }
 
+std::vector<int> IntrinsicRefinementMesh::get_face_parent() const
+{
+    // all faces of a closed mesh are in the VF mesh
+    const Mesh<Scalar>& m = get_mesh();
+    if (m.type[0] == 0) return m_face_parent;
+
+    // only the faces of the original copy of a doubled mesh are, in the order of generate_mesh
+    int num_ref_faces = m.n_faces();
+    std::vector<int> face_parent;
+    face_parent.reserve(num_ref_faces / 2);
+    for (int fijk = 0; fijk < num_ref_faces; ++fijk) {
+        if (m.type[m.h[fijk]] == 2) continue;
+        face_parent.push_back(m_face_parent[fijk]);
+    }
+
+    return face_parent;
+}
+
 void IntrinsicRefinementMesh::view_refined_mesh(
     const Eigen::MatrixXd& V,
     const std::vector<int>& vtx_reindex) const
@@ -540,12 +602,16 @@ std::tuple<Eigen::MatrixXd, Eigen::MatrixXi, std::vector<VertexEdge>, std::vecto
     // refine faces with two feature edges or in components with no interior vertices
     for (int fijk = 0; fijk < num_faces; ++fijk)
     {
-        // count number of feature vertices in face
-        int num_feature_edges = 0;
+        // a face of a doubled mesh is refined with its reflection, so skip the reflected copy
         int hij = m.h[fijk];
+        if (feature_finder.is_reflected_halfedge(hij)) continue;
+
+        // count number of feature edges in face, including boundary edges, which are also
+        // edges of the cut mesh boundary the field is aligned to
+        int num_feature_edges = 0;
         for (int h : {hij, m.n[hij], m.n[m.n[hij]]})
         {
-            if (feature_finder.is_feature_halfedge(h))
+            if ((feature_finder.is_feature_halfedge(h)) || (feature_finder.is_boundary_halfedge(h)))
             {
                 ++num_feature_edges;
             }
@@ -567,6 +633,7 @@ std::tuple<Eigen::MatrixXd, Eigen::MatrixXi, std::vector<VertexEdge>, std::vecto
     {
         int hji = m.opp[hij];
         if (hij < hji) continue;
+        if (feature_finder.is_reflected_halfedge(hij)) continue;
         if (!feature_finder.is_feature_halfedge(hij)) continue;
         int vi = get_refined_index(m.v_rep[m.to[hji]], vtx_reindex);
         int vj = get_refined_index(m.v_rep[m.to[hij]], vtx_reindex);
@@ -586,10 +653,12 @@ void make_minimal_forest(const Mesh<Scalar>& m, std::vector<bool>& is_spanning_h
     int num_halfedges = m.n_halfedges();
 
     // compute initial vertex degrees
+    // (a doubled mesh is processed in its original copy, and edges are removed with their reflection)
     std::vector<int> vertex_degrees(m.n_vertices(), 0);
     for (int hij = 0; hij < num_halfedges; ++hij)
     {
         if (!is_spanning_halfedge[hij]) continue;
+        if (m.type[hij] == 2) continue;
         int vj = m.v_rep[m.to[hij]];
         ++vertex_degrees[vj];
     }
@@ -597,6 +666,7 @@ void make_minimal_forest(const Mesh<Scalar>& m, std::vector<bool>& is_spanning_h
     for (int hij = 0; hij < num_halfedges; ++hij)
     {
         if (!is_spanning_halfedge[hij]) continue;
+        if (m.type[hij] == 2) continue;
 
         // get edge endpoints
         int hji = m.opp[hij];
@@ -608,6 +678,10 @@ void make_minimal_forest(const Mesh<Scalar>& m, std::vector<bool>& is_spanning_h
         {
             is_spanning_halfedge[hij] = false;
             is_spanning_halfedge[hji] = false;
+            if (m.type[hij] != 0) {
+                is_spanning_halfedge[m.R[hij]] = false;
+                is_spanning_halfedge[m.R[hji]] = false;
+            }
 
             // update vertex degrees
             --vertex_degrees[vi];
@@ -645,14 +719,15 @@ std::tuple<Eigen::MatrixXd, Eigen::MatrixXi, std::vector<VertexEdge>, std::vecto
         // only consider spanning halfedges
         if (!is_spanning_halfedge[hij]) continue;
 
-        // add spanning edge to list
+        // label component as seen
+        is_component_seen[feature_labels[hij]] = true;
+
+        // add spanning edge of the original mesh to list
+        if (feature_finder.is_reflected_halfedge(hij)) continue;
         int hji = m.opp[hij];
         int vi = get_refined_index(m.v_rep[m.to[hji]], vtx_reindex);
         int vj = get_refined_index(m.v_rep[m.to[hij]], vtx_reindex);
         spanning_edges.push_back({vi, vj});
-
-        // label component as seen
-        is_component_seen[feature_labels[hij]] = true;
     }
 
     // refine edge on components with no adjacent spanning tree edges
@@ -665,6 +740,7 @@ std::tuple<Eigen::MatrixXd, Eigen::MatrixXi, std::vector<VertexEdge>, std::vecto
         for (int h : components[ci])
         {
             if (!feature_finder.is_feature_halfedge(h)) continue; // skip nonfeature components
+            if (feature_finder.is_reflected_halfedge(h)) continue; // refined with its reflection
             spdlog::warn("No feature edge for component.");
 
             // refine arbitrary halfedge in feature
@@ -694,6 +770,7 @@ std::tuple<Eigen::MatrixXd, Eigen::MatrixXi, std::vector<VertexEdge>, std::vecto
         // only process each unrefined feature edge once
         int hji = m.opp[hij];
         if (hij < hji) continue;
+        if (feature_finder.is_reflected_halfedge(hij)) continue;
         if (!feature_finder.is_feature_halfedge(hij)) continue;
         if (is_refined_halfedge[hij]) continue;
 
