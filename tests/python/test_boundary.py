@@ -10,8 +10,10 @@ Meshes: knot1 of the optimization regression data (src/optimization/tests/regres
 boundary edges, unlike tests/data/organic/knot1.obj) and the aircraft of the conformal ideal
 Delaunay examples (40 boundary edges).
 """
+import os
 import re
 import shutil
+import subprocess
 from collections import Counter
 from pathlib import Path
 
@@ -164,32 +166,44 @@ def logged_energies(log):
     return [float(a) + 1e-3 * float(s) for s, a in zip(symmetric_dirichlet, alignment)]
 
 
+def executable(tool):
+    """The command line tool, from PENNER_BIN_DIR, else PATH (pip install puts it there)."""
+    bin_dir = os.environ.get("PENNER_BIN_DIR")
+    path = shutil.which(tool, path=bin_dir) if bin_dir else shutil.which(tool)
+    if not path:
+        pytest.skip(f"{tool} executable not found (set PENNER_BIN_DIR)")
+    return path
+
+
 @needs_uv_optimization
 @pytest.mark.parametrize("pipeline", ["seamless", "aligned"])
 @pytest.mark.parametrize("mesh", MESHES)
-def test_uv_optimization(tmp_path, monkeypatch, capfd, mesh, pipeline):
+def test_uv_optimization(tmp_path, monkeypatch, mesh, pipeline):
     """--optimize keeps the parametrization seamless, its boundary along the axes and its
-    features aligned, and lowers its energy; it crashed on every mesh with boundary."""
+    features aligned, and lowers its energy; it crashed on every mesh with boundary.
+
+    The command line tool optimizes, as the log of a separate process can be read on every
+    platform: on Windows, penner.tools logs to the console handle it got when imported, which
+    pytest does not capture."""
     monkeypatch.chdir(tmp_path)
     shutil.copyfile(MESHES[mesh], tmp_path / f"{mesh}.obj")
     if pipeline == "seamless":
+        command = [executable("parametrize_seamless"), "--mesh", f"{mesh}.obj",
+                   "--field", f"{mesh}.ffield"]
         penner.tools.generate_field(mesh=f"{mesh}.obj", input_dir=".", log_level="warn")
-        capfd.readouterr()
-        penner.tools.parametrize_seamless(mesh=f"{mesh}.obj", field=f"{mesh}.ffield",
-                                          optimize=True, log_level="info")
         output = tmp_path / f"{mesh}_param.obj"
     else:
+        command = [executable("parameterize_aligned"), "--name", mesh, "--input_dir", ".",
+                   "--output_dir", ".", "--use_existing_field"]
         penner.tools.generate_aligned_field(mesh=f"{mesh}.obj", output_dir=".",
                                             log_level="warn")
-        capfd.readouterr()
-        penner.tools.parameterize_aligned(name=mesh, input_dir=".", output_dir=".",
-                                          use_existing_field=True, optimize=True,
-                                          log_level="info")
         output = tmp_path / f"{mesh}_opt.obj"
-    out, err = capfd.readouterr()
+    result = subprocess.run(command + ["--optimize", "--log_level", "info"], cwd=tmp_path,
+                            capture_output=True, text=True)
+    assert result.returncode == 0, result.stdout[-2000:] + result.stderr[-2000:]
 
     # each step decreases the energy (Armijo line search)
-    energies = logged_energies(out + err)
+    energies = logged_energies(result.stdout + result.stderr)
     assert all(b <= a * (1 + 1e-12) for a, b in zip(energies, energies[1:]))
     assert energies[-1] < energies[0]
 
