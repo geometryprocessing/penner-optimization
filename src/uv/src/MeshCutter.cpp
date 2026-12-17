@@ -176,6 +176,7 @@ Eigen::MatrixXi MeshCutter::reindex_feature_edges(const Eigen::MatrixXi& FE) {
 		for (int p = 0; p < 3; ++p) {
 			int q = (p + 1) % 3;
 			int f_opp = TT(f, p);
+			if (f_opp < 0) continue; // mesh boundary edge: not a feature
 			//if (f > f_opp) continue;
 			assert(F(f, q) == F(f_opp, TTi(f, p)));
 			assert(F(f, p) == F(f_opp, (TTi(f, p) + 1) % 3));
