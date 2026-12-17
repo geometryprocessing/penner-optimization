@@ -193,7 +193,8 @@ nlohmann::json read_uv_optimization_config(const std::string& json_file)
 }
 #endif
 
-// Tag the corners of a parametrized mesh at uv cones, treating feature edges as boundary.
+// Tag the corners of a parametrized mesh at uv cones, treating feature edges as boundary (like
+// the edges of the mesh boundary).
 Eigen::MatrixXi tag_cone_corners(
     const Eigen::MatrixXd& V,
     const Eigen::MatrixXi& F,
@@ -218,8 +219,8 @@ Eigen::MatrixXi tag_cone_corners(
         for (int i = 0; i < 3; ++i) {
             int l = (i + 2) % 3;
 
-            // mark feature edges
-            if (is_feature(f, l)) {
+            // mark feature and boundary edges
+            if ((is_feature(f, l)) || (TT(f, i) < 0)) {
                 is_boundary(F(f, i)) = 1;
             }
             // union tips across edge otherwise
