@@ -1,10 +1,9 @@
-// This file is part of penner-optimization, a constrained parametrization library.
-// 
+// This file is part of penner, a constrained parametrization library.
+//
 // Copyright (C) 2026 Ryan Capouellez <rjcapouellez@gmail.com>
-// 
-// This Source Code Form is subject to the terms of the Mozilla Public License 
-// v. 2.0. If a copy of the MPL was not distributed with this file, You can 
-// obtain one at http://mozilla.org/MPL/2.0/.
+//
+// SPDX-License-Identifier: MIT
+// Licensed under the MIT License: see the LICENSE file at the root of the repository.
 
 #pragma once
 
@@ -146,6 +145,8 @@ std::tuple<Eigen::MatrixXd, Eigen::MatrixXi, std::vector<VertexEdge>, std::vecto
  * @param F_cut: cut mesh faces
  * @param V_map: vertex identifications in the cut mesh
  * @param collapse_cones: (optional) attempt to collapse nearby cones if true
+ * @param move_cones: (optional) move nearby cones apart before collapsing (and again after
+ * collapsing if collapse_cones is true)
  * @return base per-face reference tangent direction matrix
  * @return base offset angles of a representative cross field direction relative to the reference
  * @return base per-corner rotation angle of the reference direction field across the opposite edge
@@ -160,7 +161,8 @@ generate_refined_feature_field(
     const Eigen::MatrixXd& V_cut,
     const Eigen::MatrixXi& F_cut,
     const Eigen::VectorXi& V_map,
-    bool collapse_cones=false);
+    bool collapse_cones=false,
+    bool move_cones=false);
 
 
 /**

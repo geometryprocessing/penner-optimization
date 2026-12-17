@@ -1,10 +1,9 @@
-// This file is part of penner-optimization, a constrained parametrization library.
-// 
+// This file is part of penner, a constrained parametrization library.
+//
 // Copyright (C) 2026 Ryan Capouellez <rjcapouellez@gmail.com>
-// 
-// This Source Code Form is subject to the terms of the Mozilla Public License 
-// v. 2.0. If a copy of the MPL was not distributed with this file, You can 
-// obtain one at http://mozilla.org/MPL/2.0/.
+//
+// SPDX-License-Identifier: MIT
+// Licensed under the MIT License: see the LICENSE file at the root of the repository.
 
 #include "feature/feature/error.h"
 
@@ -16,7 +15,7 @@
 // constraint in component
 #include "holonomy/holonomy/constraint.h"
 
-#include <igl/predicates/predicates.h>
+#include <igl/predicates/orient2d.h>
 
 namespace Penner {
 namespace Feature {
@@ -290,7 +289,7 @@ int check_flip(const Eigen::MatrixXd& uv, const Eigen::MatrixXi& FT)
         Eigen::Matrix<double, 1, 2> a_db(uv(FT(i, 0), 0), uv(FT(i, 0), 1));
         Eigen::Matrix<double, 1, 2> b_db(uv(FT(i, 1), 0), uv(FT(i, 1), 1));
         Eigen::Matrix<double, 1, 2> c_db(uv(FT(i, 2), 0), uv(FT(i, 2), 1));
-        if (igl::predicates::orient2d(a_db, b_db, c_db) != igl::predicates::Orientation::POSITIVE) {
+        if (igl::predicates::orient2d(a_db, b_db, c_db) != igl::Orientation::POSITIVE) {
             fl++;
         }
     }

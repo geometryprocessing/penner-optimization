@@ -1,10 +1,9 @@
-// This file is part of penner-optimization, a constrained parametrization library.
-// 
+// This file is part of penner, a constrained parametrization library.
+//
 // Copyright (C) 2026 Ryan Capouellez <rjcapouellez@gmail.com>
-// 
-// This Source Code Form is subject to the terms of the Mozilla Public License 
-// v. 2.0. If a copy of the MPL was not distributed with this file, You can 
-// obtain one at http://mozilla.org/MPL/2.0/.
+//
+// SPDX-License-Identifier: MIT
+// Licensed under the MIT License: see the LICENSE file at the root of the repository.
 
 /**
  * @brief Typedefs and basic utility functions.
@@ -24,6 +23,21 @@
 
 #include "spdlog/spdlog.h"
 #include <spdlog/fmt/fmt.h>
+#include <spdlog/fmt/ostr.h>
+#include <spdlog/fmt/std.h>
+
+#ifdef WITH_MPFR
+#include "mpreal_fmt.h"
+#endif
+
+// fmt >= 10 (bundled with spdlog >= 1.11) only formats types that have a
+// formatter: log Eigen matrices and expressions through their operator<<, as
+// older fmt did.
+template <typename T>
+struct fmt::formatter<T, char, std::enable_if_t<std::is_base_of_v<Eigen::EigenBase<T>, T>>>
+    : fmt::ostream_formatter
+{
+};
 
 #ifdef ENABLE_VISUALIZATION
 #include "polyscope/surface_mesh.h"

@@ -1,10 +1,9 @@
-// This file is part of penner-optimization, a constrained parametrization library.
-// 
+// This file is part of penner, a constrained parametrization library.
+//
 // Copyright (C) 2026 Ryan Capouellez <rjcapouellez@gmail.com>
-// 
-// This Source Code Form is subject to the terms of the Mozilla Public License 
-// v. 2.0. If a copy of the MPL was not distributed with this file, You can 
-// obtain one at http://mozilla.org/MPL/2.0/.
+//
+// SPDX-License-Identifier: MIT
+// Licensed under the MIT License: see the LICENSE file at the root of the repository.
 
 #include "feature/pybind.h"
 
@@ -197,9 +196,6 @@ void init_additional_feature_pybind(pybind11::module& m)
     m.def("write_boundary", &write_boundary, default_call_guard);
     m.def("write_features", &write_features, default_call_guard);
     m.def("generate_connected_parameterization", &generate_connected_parameterization<double>, default_call_guard);
-#ifdef WITH_MPFR
-    m.def("generate_connected_parameterization_mpfr", &generate_connected_parameterization<mpfr::mpreal>, default_call_guard);
-#endif
     m.def("load_mesh_edges", &load_mesh_edges, default_call_guard);
 }
 

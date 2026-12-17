@@ -15,7 +15,7 @@
 //#include <omp.h>
 
 #include <igl/per_vertex_normals.h>
-#include <igl/predicates/predicates.h>
+#include <igl/predicates/orient2d.h>
 
 #ifdef USE_SUITESPARSE
 //#include <Eigen/src/CholmodSupport/CholmodSupport.h>
@@ -915,7 +915,7 @@ void SimplificationOverlayMesh::find_tutte_coordinates(OverlayStructure& overlay
         BaryCoords uvi = tip_face_coordinates(hki, Fijk, overlay);
         BaryCoords uvj = tip_face_coordinates(hij, Fijk, overlay);
         BaryCoords uvk = tip_face_coordinates(hjk, Fijk, overlay);
-        if (igl::predicates::orient2d(uvi, uvj, uvk) != igl::predicates::Orientation::POSITIVE)
+        if (igl::predicates::orient2d(uvi, uvj, uvk) != igl::Orientation::POSITIVE)
         {
             spdlog::error("flipped face {}", fijk);
             ++num_flipped_faces;

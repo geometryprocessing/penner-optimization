@@ -1,14 +1,15 @@
-// This file is part of penner-optimization, a constrained parametrization library.
-// 
+// This file is part of penner, a constrained parametrization library.
+//
 // Copyright (C) 2026 Ryan Capouellez <rjcapouellez@gmail.com>
-// 
-// This Source Code Form is subject to the terms of the Mozilla Public License 
-// v. 2.0. If a copy of the MPL was not distributed with this file, You can 
-// obtain one at http://mozilla.org/MPL/2.0/.
+//
+// SPDX-License-Identifier: MIT
+// Licensed under the MIT License: see the LICENSE file at the root of the repository.
 
 #include "feature/core/io.h"
 
 #include "util/vf_mesh.h"
+
+#include <stdexcept>
 
 namespace Penner {
 namespace Feature {
@@ -28,8 +29,7 @@ std::vector<VertexEdge> load_feature_edges(const std::string& fe_filename) {
     // try to open mesh
 	std::ifstream inf(fe_filename);
 	if (!inf) {
-		spdlog::error("Failed to load feature edges file\n");
-		exit(EXIT_FAILURE);
+		throw std::runtime_error("Failed to load feature edges file " + fe_filename);
 	}
 	
     // get count
@@ -51,8 +51,7 @@ std::vector<VertexEdge> load_mesh_edges(const std::string& fe_filename, std::str
     // try to open mesh
 	std::ifstream inf(fe_filename);
 	if (!inf) {
-		spdlog::error("Failed to load feature edges file\n");
-		exit(EXIT_FAILURE);
+		throw std::runtime_error("Failed to load feature edges file " + fe_filename);
 	}
 
     // get all edges

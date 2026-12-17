@@ -1,10 +1,9 @@
-// This file is part of penner-optimization, a constrained parametrization library.
-// 
+// This file is part of penner, a constrained parametrization library.
+//
 // Copyright (C) 2026 Ryan Capouellez <rjcapouellez@gmail.com>
-// 
-// This Source Code Form is subject to the terms of the Mozilla Public License 
-// v. 2.0. If a copy of the MPL was not distributed with this file, You can 
-// obtain one at http://mozilla.org/MPL/2.0/.
+//
+// SPDX-License-Identifier: MIT
+// Licensed under the MIT License: see the LICENSE file at the root of the repository.
 
 #include "feature/surgery/cut_mesh_layout.h"
 
@@ -107,7 +106,7 @@ parameterize_cut_mesh(
 
         // Generate overlay
         std::vector<bool> is_cut = {};
-        std::string component_layout_path = join_path(output_dir, "component_" + std::to_string(i) + ".obj");
+        std::string component_layout_path = join_path(output_dir, "component_" + std::to_string(i) + ".obj").string();
         auto vf_res = generate_VF_mesh_from_halfedge_metric<OverlayScalar>(
             V_component,
             embedding_component,

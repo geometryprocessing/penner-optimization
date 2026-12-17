@@ -1,10 +1,9 @@
-// This file is part of penner-optimization, a constrained parametrization library.
-// 
+// This file is part of penner, a constrained parametrization library.
+//
 // Copyright (C) 2026 Ryan Capouellez <rjcapouellez@gmail.com>
-// 
-// This Source Code Form is subject to the terms of the Mozilla Public License 
-// v. 2.0. If a copy of the MPL was not distributed with this file, You can 
-// obtain one at http://mozilla.org/MPL/2.0/.
+//
+// SPDX-License-Identifier: MIT
+// Licensed under the MIT License: see the LICENSE file at the root of the repository.
 
 #pragma once
 
@@ -214,7 +213,7 @@ bool check_uv(
 
     // Check length consistency
     Scalar uv_length_error = compute_uv_length_error(m, u, v);
-    if (!float_equal(uv_length_error, 0.0, 1e-6)) {
+    if (!float_equal<Scalar>(uv_length_error, Scalar(0.0), Scalar(1e-6))) {
         spdlog::warn("Inconsistent uv length error {} across edges", uv_length_error);
     }
 

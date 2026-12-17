@@ -1,10 +1,9 @@
-// This file is part of penner-optimization, a constrained parametrization library.
-// 
+// This file is part of penner, a constrained parametrization library.
+//
 // Copyright (C) 2026 Ryan Capouellez <rjcapouellez@gmail.com>
-// 
-// This Source Code Form is subject to the terms of the Mozilla Public License 
-// v. 2.0. If a copy of the MPL was not distributed with this file, You can 
-// obtain one at http://mozilla.org/MPL/2.0/.
+//
+// SPDX-License-Identifier: MIT
+// Licensed under the MIT License: see the LICENSE file at the root of the repository.
 
 #include "field/frame_field.h"
 #include "field/vector_field.h"
@@ -21,6 +20,7 @@
 #include <igl/triangle_triangle_adjacency.h>
 #include <igl/grad.h>
 #include <igl/doublearea.h>
+#include <stdexcept>
 
 namespace Penner {
 namespace Field {
@@ -475,8 +475,7 @@ load_combed_field(const std::string& ffield_file)
 {
     std::ifstream inf(ffield_file);
     if (!inf) {
-        spdlog::error("Failed to load frame field file\n");
-        exit(EXIT_FAILURE);
+        throw std::runtime_error("Failed to load frame field file " + ffield_file);
     }
     spdlog::info("aligning to frame field file\n");
     

@@ -1,10 +1,9 @@
-// This file is part of penner-optimization, a constrained parametrization library.
-// 
+// This file is part of penner, a constrained parametrization library.
+//
 // Copyright (C) 2026 Ryan Capouellez <rjcapouellez@gmail.com>
-// 
-// This Source Code Form is subject to the terms of the Mozilla Public License 
-// v. 2.0. If a copy of the MPL was not distributed with this file, You can 
-// obtain one at http://mozilla.org/MPL/2.0/.
+//
+// SPDX-License-Identifier: MIT
+// Licensed under the MIT License: see the LICENSE file at the root of the repository.
 
 #include "feature/interface.h"
 
@@ -34,6 +33,7 @@
 #include "feature/core/union_meshes.h"
 
 #include <igl/facet_components.h>
+#include <stdexcept>
 #include <igl/bounding_box_diagonal.h>
 
 namespace Penner {
@@ -382,7 +382,8 @@ generate_refined_feature_field(
     const Eigen::MatrixXd& V_cut,
     const Eigen::MatrixXi& F_cut,
     const Eigen::VectorXi& V_map,
-    bool collapse_cones)
+    bool collapse_cones,
+    bool move_cones)
 {
     int radius = 5;
     Scalar rel_anisotropy=0.9;
@@ -409,8 +410,8 @@ generate_refined_feature_field(
     cut_metric_generator.generate_fields(V_cut, F_cut, V_map, direction, is_fixed_direction);
     std::tie(reference_field, theta, kappa, period_jump) = cut_metric_generator.get_field();
 
-    // optionally collapse cones
-    if (collapse_cones)
+    // optionally move and collapse cones
+    if (collapse_cones || move_cones)
     {
         // generate initial metric to use for collapse
         MarkedPennerConeMetric marked_metric;
@@ -425,7 +426,11 @@ generate_refined_feature_field(
         Eigen::VectorXi reference_corner(reference_field.rows());
         field_generator.initialize(marked_metric);
         field_generator.set_field(marked_metric, vtx_reindex, F_cut, face_reindex, theta, kappa, period_jump);
-        field_generator.collapse_nearby_cones(marked_metric);
+        if (move_cones) field_generator.move_nearby_cones(marked_metric);
+        if (collapse_cones) {
+            field_generator.collapse_nearby_cones(marked_metric);
+            if (move_cones) field_generator.move_nearby_cones(marked_metric);
+        }
         field_generator.get_field(marked_metric, vtx_reindex, F_cut, face_reindex, reference_corner, theta, kappa, period_jump);
     }
 
@@ -581,7 +586,11 @@ void AlignedMetricGenerator::parameterize(bool use_high_precision, bool use_unif
 
     // parameterize the cut mesh in low precision
     if (use_high_precision) {
-#ifdef WITH_MPFR
+#ifndef WITH_MPFR
+        throw std::runtime_error(
+            "the double precision parametrization is not accurate enough and the high precision "
+            "fallback needs MPFR; build with USE_MULTIPRECISION_OVERLAY=ON");
+#else
         mpfr::mpreal::set_default_prec(100);
         std::tie(V_o, F_o, uv_o, FT_o, fn_to_f, endpoints) = parameterize_cut_mesh<mpfr::mpreal>(
             embedding_metric,
@@ -655,7 +664,7 @@ void AlignedMetricGenerator::parameterize(bool use_high_precision, bool use_unif
         if ((uv_length_error.maxCoeff() > 1e-10) || (uv_angle_error.maxCoeff() > 1e-10) || matrix_contains_nan(uv_r) || matrix_contains_nan(V_r))
         {
             spdlog::warn("Falling back to high precision");
-            return parameterize(true);
+            return parameterize(true, use_uniform_bc);
         }
     }
 

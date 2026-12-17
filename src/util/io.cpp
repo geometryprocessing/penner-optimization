@@ -1,16 +1,18 @@
-// This file is part of penner-optimization, a constrained parametrization library.
-// 
+// This file is part of penner, a constrained parametrization library.
+//
 // Copyright (C) 2026 Ryan Capouellez <rjcapouellez@gmail.com>
-// 
-// This Source Code Form is subject to the terms of the Mozilla Public License 
-// v. 2.0. If a copy of the MPL was not distributed with this file, You can 
-// obtain one at http://mozilla.org/MPL/2.0/.
+//
+// SPDX-License-Identifier: MIT
+// Licensed under the MIT License: see the LICENSE file at the root of the repository.
 
 #include "util/io.h"
 
 #include "spdlog/sinks/basic_file_sink.h"
 #include "spdlog/sinks/ostream_sink.h"
+#ifdef PENNER_WITH_HDF5
 #include <H5Cpp.h>
+#endif
+#include <stdexcept>
 
 #include <igl/readOBJ.h>
 #include <igl/writeOBJ.h>
@@ -20,6 +22,7 @@
 
 namespace Penner {
 
+#ifdef PENNER_WITH_HDF5
 namespace {
 
 H5::DSetCreatPropList create_matrix_props(hsize_t rows, hsize_t cols)
@@ -35,6 +38,7 @@ H5::DSetCreatPropList create_matrix_props(hsize_t rows, hsize_t cols)
 }
 
 }
+#endif
 
 void create_log(const std::filesystem::path& log_dir, const std::string& log_name)
 {
@@ -48,7 +52,7 @@ void create_log(const std::filesystem::path& log_dir, const std::string& log_nam
         std::filesystem::path log_dir_path(log_dir);
         std::filesystem::create_directories(log_dir_path);
         std::filesystem::path log_path = join_path(log_dir_path, log_name + ".log");
-        spdlog::basic_logger_mt(log_name, log_path);
+        spdlog::basic_logger_mt(log_name, log_path.string());
     }
 }
 
@@ -160,6 +164,7 @@ void write_obj_with_uv(
     igl::writeOBJ(filename, V, F, N, FN, uv, F_uv);
 }
 
+#ifdef PENNER_WITH_HDF5
 void write_hdf5_mesh(const std::string& path,
                 const Eigen::MatrixXd& V,   // Nx3
                 const Eigen::MatrixXi& F)   // Mx3
@@ -394,6 +399,61 @@ void read_hdf5_mesh_with_uv(const std::string& path,
     ft_set.read(FT_row_major.data(), H5::PredType::NATIVE_INT);
     FT = FT_row_major;
 }
+#else
+namespace {
+[[noreturn]] void no_hdf5(const std::string& path)
+{
+    throw std::runtime_error("Cannot access " + path + ": Penner was built without HDF5");
+}
+} // namespace
+
+void write_hdf5_mesh(const std::string& path, const Eigen::MatrixXd&, const Eigen::MatrixXi&)
+{
+    no_hdf5(path);
+}
+void write_hdf5_mesh_with_uv(
+    const std::string& path,
+    const Eigen::MatrixXd&,
+    const Eigen::MatrixXi&,
+    const Eigen::MatrixXd&,
+    const Eigen::MatrixXi&)
+{
+    no_hdf5(path);
+}
+void write_hdf5_scalar_field(const std::string& path, const std::string&, const Eigen::VectorXd&)
+{
+    no_hdf5(path);
+}
+void write_hdf5_vector_field(const std::string& path, const std::string&, const Eigen::MatrixXd&)
+{
+    no_hdf5(path);
+}
+void write_hdf5_integer_matrix(const std::string& path, const std::string&, const Eigen::MatrixXi&)
+{
+    no_hdf5(path);
+}
+Eigen::MatrixXd read_hdf5_vector_field(const std::string& path, const std::string&)
+{
+    no_hdf5(path);
+}
+Eigen::MatrixXi read_hdf5_integer_matrix(const std::string& path, const std::string&)
+{
+    no_hdf5(path);
+}
+void read_hdf5_mesh(const std::string& path, Eigen::MatrixXd&, Eigen::MatrixXi&)
+{
+    no_hdf5(path);
+}
+void read_hdf5_mesh_with_uv(
+    const std::string& path,
+    Eigen::MatrixXd&,
+    Eigen::MatrixXi&,
+    Eigen::MatrixXd&,
+    Eigen::MatrixXi&)
+{
+    no_hdf5(path);
+}
+#endif
 
 
 void read_mesh(
@@ -402,7 +462,7 @@ void read_mesh(
     Eigen::MatrixXi& F)
 {
     std::filesystem::path mesh_file = mesh_filename;
-    std::string file_format = mesh_file.extension();
+    std::string file_format = mesh_file.extension().string();
     if (file_format == ".obj")
     {
         Eigen::MatrixXd uv, N;
@@ -423,7 +483,7 @@ void read_mesh_with_uv(
     Eigen::MatrixXi& FT)
 {
     std::filesystem::path mesh_file = mesh_filename;
-    std::string file_format = mesh_file.extension();
+    std::string file_format = mesh_file.extension().string();
     if (file_format == ".obj")
     {
         Eigen::MatrixXd N;

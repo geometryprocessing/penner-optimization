@@ -12,6 +12,7 @@
 #include "parametrization/layout.h"
 #include "conformal_ideal_delaunay/ConformalIdealDelaunayMapping.hh"
 #include "conformal_ideal_delaunay/ConformalInterface.hh"
+#include <stdexcept>
 #include "metric/area.h"
 #include "conformal_ideal_delaunay/Layout.hh"
 
@@ -1338,8 +1339,7 @@ get_consistent_layout(Mesh<Scalar> &m_orig, OverlayMesh<Scalar> &m_o)
         } while (h0 != h1);
         if (m.to[m.opp[h0]] != m.to[h1])
         {
-            spdlog::error("h0 h1 picked wrong.");
-            exit(0);
+            throw std::runtime_error("h0 h1 picked wrong.");
         }
         m.l[h0] = sqrt(max(
             (u_o[h0] - u_o[h1]) * (u_o[h0] - u_o[h1]) + (v_o[h0] - v_o[h1]) * (v_o[h0] - v_o[h1]), 0.));
@@ -1602,7 +1602,7 @@ void VoronoiOverlayMesh::optimize_simplified_parameterization()
 
     if (output_dir != "")
     {
-        std::string output_filename = join_path(output_dir, name + "_initial_coarse_mesh.obj");
+        std::string output_filename = join_path(output_dir, name + "_initial_coarse_mesh.obj").string();
         write_obj_with_uv(output_filename, simplified_V, F_tri, uv_tri, FT_tri);
     }
 
@@ -1677,7 +1677,7 @@ void VoronoiOverlayMesh::optimize_simplified_parameterization()
             PD2_o[fi] = rotate_in_face_plane(*this, V_r, R, PD1_o[fi], fi);
         }
 
-        std::string field_filename = join_path(output_dir, name + "_coarse.cfield");
+        std::string field_filename = join_path(output_dir, name + "_coarse.cfield").string();
         spdlog::info("writing field to {}", field_filename);
         Field::write_combed_field(field_filename, extremeopt.PD1, extremeopt.PD2);
     }
@@ -1693,7 +1693,7 @@ void VoronoiOverlayMesh::optimize_simplified_parameterization()
     //Holonomy::view_seamless_parameterization(V_tri, FT_tri, uv_tri, FT_tri, "optimized");
     if (output_dir != "")
     {
-        std::string output_filename = join_path(output_dir, name + "_coarse.obj");
+        std::string output_filename = join_path(output_dir, name + "_coarse.obj").string();
         write_obj_with_uv(output_filename, simplified_V, F_tri, uv_tri, FT_tri);
     }
 

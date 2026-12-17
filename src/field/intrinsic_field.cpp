@@ -1,12 +1,15 @@
-// This file is part of penner-optimization, a constrained parametrization library.
-// 
+// This file is part of penner, a constrained parametrization library.
+//
 // Copyright (C) 2026 Ryan Capouellez <rjcapouellez@gmail.com>
-// 
-// This Source Code Form is subject to the terms of the Mozilla Public License 
-// v. 2.0. If a copy of the MPL was not distributed with this file, You can 
-// obtain one at http://mozilla.org/MPL/2.0/.
+//
+// SPDX-License-Identifier: MIT
+// Licensed under the MIT License: see the LICENSE file at the root of the repository.
 
 #include "field/intrinsic_field.h"
+
+#include <deque>
+#include <queue>
+#include <stdexcept>
 
 #if USE_COMISO
 #include <gmm/gmm.h>
@@ -1228,6 +1231,12 @@ std::vector<int> generate_min_cones(const Mesh<Scalar>& m, int min_cone)
 
 void IntrinsicNRosyField::solve(const Mesh<Scalar>& m)
 {
+#if !USE_COMISO
+    // the mixed-integer rounding needs CoMISo (GPL), which this build leaves out
+    throw std::runtime_error(
+        "Penner was built without CoMISo (PENNER_WITH_GPL or USE_COMISO off): "
+        "cannot round a cross field");
+#else
     int n = A.rows();
 
     gmm::col_matrix<gmm::wsvector<double>> gmm_A(n, n);
@@ -1279,7 +1288,6 @@ void IntrinsicNRosyField::solve(const Mesh<Scalar>& m)
     }
 
 
-#if USE_COMISO
     if (use_roundings)
     {
         spdlog::info("Enabling rounding to avoid small cones");
@@ -1292,10 +1300,6 @@ void IntrinsicNRosyField::solve(const Mesh<Scalar>& m)
         COMISO::MISolver cs;
         cs.solve(Acsc, x, gmm_b, var_edges);
     }
-#else
-    spdlog::error("cannot optimize field without CoMISo");
-    return;
-#endif
 
     // Copy the face angles
     int num_faces = m.n_faces();
@@ -1317,6 +1321,7 @@ void IntrinsicNRosyField::solve(const Mesh<Scalar>& m)
     }
     
     if (fix_cones) fix_cone_pair(m);
+#endif
 }
 
 std::vector<Scalar> generate_cones_from_rotation_form_FIXME(

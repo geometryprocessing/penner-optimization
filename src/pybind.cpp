@@ -1,10 +1,9 @@
-// This file is part of penner-optimization, a constrained parametrization library.
-// 
+// This file is part of penner, a constrained parametrization library.
+//
 // Copyright (C) 2026 Ryan Capouellez <rjcapouellez@gmail.com>
-// 
-// This Source Code Form is subject to the terms of the Mozilla Public License 
-// v. 2.0. If a copy of the MPL was not distributed with this file, You can 
-// obtain one at http://mozilla.org/MPL/2.0/.
+//
+// SPDX-License-Identifier: MIT
+// Licensed under the MIT License: see the LICENSE file at the root of the repository.
 
 #include "metric/cone_metric.h"
 #include "metric/interface.h"
@@ -33,6 +32,14 @@ using namespace Holonomy;
 #ifdef PENNER_WITH_FEATURE
 #include "feature/pybind.h"
 using namespace Feature;
+#endif
+
+#ifdef PENNER_WITH_RESOLUTION
+#include "resolution/pybind.h"
+#endif
+
+#ifdef PENNER_WITH_TOOLS
+#include "tools/pybind.h"
 #endif
 
 
@@ -163,6 +170,38 @@ void init_field_pybind(pybind11::module& m)
 PYBIND11_MODULE(penner, m)
 {
     m.doc() = "pybindings for penner methods";
+
+    // optional parts this build has (see PENNER_WITH_GPL in CMakeLists.txt)
+    pybind11::dict features;
+#ifdef USE_COMISO
+    features["comiso"] = true;
+#else
+    features["comiso"] = false;
+#endif
+#ifdef USE_SUITESPARSE
+    features["suitesparse"] = true;
+#else
+    features["suitesparse"] = false;
+#endif
+#ifdef USE_UV_OPTIMIZATION
+    features["uv_optimization"] = true;
+#else
+    features["uv_optimization"] = false;
+#endif
+#ifdef WITH_MPFR
+    features["mpfr"] = true;
+#else
+    features["mpfr"] = false;
+#endif
+#ifdef PENNER_WITH_HDF5
+    features["hdf5"] = true;
+#else
+    features["hdf5"] = false;
+#endif
+    features["gpl"] = features["comiso"].cast<bool>() || features["suitesparse"].cast<bool>() ||
+                      features["uv_optimization"].cast<bool>() || features["mpfr"].cast<bool>();
+    m.attr("features") = features;
+
     init_metric_pybind(m);
 
 #ifdef PENNER_WITH_FIELD
@@ -173,9 +212,17 @@ PYBIND11_MODULE(penner, m)
 #endif
 #ifdef PENNER_WITH_HOLONOMY
     init_holonomy_pybind(m);
+    init_additional_holonomy_pybind(m);
 #endif
 #ifdef PENNER_WITH_FEATURE
     init_feature_pybind(m);
+    init_additional_feature_pybind(m);
+#endif
+#ifdef PENNER_WITH_RESOLUTION
+    Resolution::init_resolution_pybind(m);
+#endif
+#ifdef PENNER_WITH_TOOLS
+    Tools::init_tools_pybind(m);
 #endif
 
 }

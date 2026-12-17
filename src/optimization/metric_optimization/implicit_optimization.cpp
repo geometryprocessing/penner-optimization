@@ -1,10 +1,9 @@
-// This file is part of penner-optimization, a constrained parametrization library.
-// 
+// This file is part of penner, a constrained parametrization library.
+//
 // Copyright (C) 2026 Ryan Capouellez <rjcapouellez@gmail.com>
-// 
-// This Source Code Form is subject to the terms of the Mozilla Public License 
-// v. 2.0. If a copy of the MPL was not distributed with this file, You can 
-// obtain one at http://mozilla.org/MPL/2.0/.
+//
+// SPDX-License-Identifier: MIT
+// Licensed under the MIT License: see the LICENSE file at the root of the repository.
 
 #include "optimization/metric_optimization/implicit_optimization.h"
 
@@ -630,7 +629,7 @@ std::unique_ptr<DifferentiableConeMetric> optimize_metric_log(
     // Create per iteration data log if an output directory is specified
     std::filesystem::path data_log_path;
     if (!output_dir.empty()) {
-        data_log_path = join_path(output_dir, "iteration_data_log.csv");
+        data_log_path = join_path(output_dir, "iteration_data_log.csv").string();
         initialize_data_log(data_log_path);
 
         // Clear other data logs

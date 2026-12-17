@@ -1,10 +1,9 @@
-// This file is part of penner-optimization, a constrained parametrization library.
-// 
+// This file is part of penner, a constrained parametrization library.
+//
 // Copyright (C) 2026 Ryan Capouellez <rjcapouellez@gmail.com>
-// 
-// This Source Code Form is subject to the terms of the Mozilla Public License 
-// v. 2.0. If a copy of the MPL was not distributed with this file, You can 
-// obtain one at http://mozilla.org/MPL/2.0/.
+//
+// SPDX-License-Identifier: MIT
+// Licensed under the MIT License: see the LICENSE file at the root of the repository.
 
 #include "parametrization/layout.h"
 
@@ -1056,7 +1055,7 @@ std::tuple<std::vector<Scalar>, std::vector<Scalar>, std::vector<bool>> compute_
     Mesh<Scalar>& m,
     const std::vector<Scalar>& u,
     std::vector<bool>& is_cut_h,
-    int start_h = -1);
+    int start_h);
 
 template
 std::vector<bool> pullback_cut_to_overlay(
@@ -1113,7 +1112,7 @@ std::tuple<std::vector<mpfr::mpreal>, std::vector<mpfr::mpreal>, std::vector<boo
     Mesh<mpfr::mpreal>& m,
     const std::vector<mpfr::mpreal>& u,
     std::vector<bool>& is_cut_h,
-    int start_h = -1);
+    int start_h);
 
 #endif
 #endif

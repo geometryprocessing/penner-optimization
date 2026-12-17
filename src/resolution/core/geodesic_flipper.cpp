@@ -697,7 +697,7 @@ void GeodesicFlipper::animate_flip_to_geodesics(VoronoiOverlayMesh& overlay_mesh
                 spdlog::info("saving screencap");
                 add_to_viewer(overlay_mesh);
 #ifdef ENABLE_VISUALIZATION
-                polyscope::screenshot("flip_"+std::to_string(count)+".png");
+                polyscope::screenshot("flip_"+std::to_string(count)+".png", polyscope::ScreenshotOptions());
 #endif
             }
             ++count;

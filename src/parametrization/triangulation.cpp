@@ -1,14 +1,13 @@
-// This file is part of penner-optimization, a constrained parametrization library.
-// 
+// This file is part of penner, a constrained parametrization library.
+//
 // Copyright (C) 2026 Ryan Capouellez <rjcapouellez@gmail.com>
-// 
-// This Source Code Form is subject to the terms of the Mozilla Public License 
-// v. 2.0. If a copy of the MPL was not distributed with this file, You can 
-// obtain one at http://mozilla.org/MPL/2.0/.
+//
+// SPDX-License-Identifier: MIT
+// Licensed under the MIT License: see the LICENSE file at the root of the repository.
 
 #include "parametrization/triangulation.h"
 
-#include <igl/predicates/predicates.h>
+#include <igl/predicates/orient2d.h>
 
 #include "util/io.h"
 #include "metric/area.h"
@@ -55,13 +54,13 @@ Scalar compute_min_face_angle(const std::array<Vector, 3>& vertices)
 
 bool is_inverted_triangle_fast(const std::array<Eigen::Vector2d, 3>& vertices)
 {
-    return (igl::predicates::orient2d(vertices[0], vertices[1], vertices[2]) != igl::predicates::Orientation::POSITIVE);
+    return (igl::predicates::orient2d(vertices[0], vertices[1], vertices[2]) != igl::Orientation::POSITIVE);
 }
 
 bool is_inverted_triangle(const std::array<Eigen::Vector2d, 3>& vertices, double threshold, bool use_angles)
 {
     // check robust predicate
-    if (igl::predicates::orient2d(vertices[0], vertices[1], vertices[2]) != igl::predicates::Orientation::POSITIVE) return true;
+    if (igl::predicates::orient2d(vertices[0], vertices[1], vertices[2]) != igl::Orientation::POSITIVE) return true;
 
     if (use_angles)
     {

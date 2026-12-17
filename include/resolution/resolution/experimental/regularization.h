@@ -154,7 +154,7 @@ protected:
         std::string data_log_path;
 
         // Open main logging file
-        data_log_path = join_path(alg_params.output_dir, "iteration_data_log.csv");
+        data_log_path = join_path(alg_params.output_dir, "iteration_data_log.csv").string();
         spdlog::info("Writing data to {}", data_log_path);
         log_file = std::ofstream(data_log_path, std::ios::out | std::ios::app);
         log_file << "num_iter,";

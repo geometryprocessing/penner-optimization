@@ -9,7 +9,7 @@
 #include <igl/doublearea.h>
 #include <igl/local_basis.h>
 #include <igl/avg_edge_length.h>
-#include <igl/predicates/predicates.h>
+#include <igl/predicates/orient2d.h>
 
 #include "conformal_ideal_delaunay/ConformalIdealDelaunayMapping.hh"
 #include "conformal_ideal_delaunay/ConformalInterface.hh"
@@ -22,6 +22,13 @@
 #include "MeshCutter.h"
 #include "energy.h"
 #include "main_helper.h"
+
+#include <spdlog/fmt/ostr.h>
+
+// fmt >= 10 only formats types that have a formatter: log json values through
+// their operator<<, as older fmt did
+template <>
+struct fmt::formatter<nlohmann::json> : fmt::ostream_formatter {};
 
 
 namespace Penner {
@@ -184,7 +191,7 @@ bool is_face_flipped(
     return (igl::predicates::orient2d(
         uv[hki],
         uv[hij],
-        uv[hjk]) != igl::predicates::Orientation::POSITIVE);
+        uv[hjk]) != igl::Orientation::POSITIVE);
 }
 
 // determine if any faces in the one ring of a vertex are flipped

@@ -1,18 +1,20 @@
-// This file is part of penner-optimization, a constrained parametrization library.
-// 
+// This file is part of penner, a constrained parametrization library.
+//
 // Copyright (C) 2026 Ryan Capouellez <rjcapouellez@gmail.com>
-// 
-// This Source Code Form is subject to the terms of the Mozilla Public License 
-// v. 2.0. If a copy of the MPL was not distributed with this file, You can 
-// obtain one at http://mozilla.org/MPL/2.0/.
+//
+// SPDX-License-Identifier: MIT
+// Licensed under the MIT License: see the LICENSE file at the root of the repository.
 
 #include "field/cross_field.h"
 
 #include "util/vf_mesh.h"
 #include "field/vector_field.h"
 
+#include <stdexcept>
+#include <string>
+
 #if USE_COMISO
-#include <igl/copyleft/comiso/nrosy.h>
+#include "libigl/nrosy.h"
 //#include <comiso/nrosy.h>
 #endif
 
@@ -323,12 +325,11 @@ std::tuple<Eigen::MatrixXd, std::vector<Scalar>> generate_rosy_field(
     int degree = 4;
     igl::copyleft::comiso::nrosy(V, F, b, bc, degree, frame_field, S);
 #else
-    int num_vertices = V.rows();
-    int num_faces = F.rows();
-    spdlog::error(
-        "Comiso solver not enabled for #V={}, #F={} mesh. Set USE_COMISO to use.",
-        num_vertices,
-        num_faces);
+    // the N-RoSy field needs CoMISo (GPL), which this build leaves out
+    throw std::runtime_error(
+        "Penner was built without CoMISo (PENNER_WITH_GPL or USE_COMISO off): "
+        "cannot compute an N-RoSy field for a mesh with " + std::to_string(V.rows()) +
+        " vertices and " + std::to_string(F.rows()) + " faces");
 #endif
 
     // Get the boundary vertices

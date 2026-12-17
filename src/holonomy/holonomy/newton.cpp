@@ -1,10 +1,9 @@
-// This file is part of penner-optimization, a constrained parametrization library.
-// 
+// This file is part of penner, a constrained parametrization library.
+//
 // Copyright (C) 2026 Ryan Capouellez <rjcapouellez@gmail.com>
-// 
-// This Source Code Form is subject to the terms of the Mozilla Public License 
-// v. 2.0. If a copy of the MPL was not distributed with this file, You can 
-// obtain one at http://mozilla.org/MPL/2.0/.
+//
+// SPDX-License-Identifier: MIT
+// Licensed under the MIT License: see the LICENSE file at the root of the repository.
 
 #include "holonomy/holonomy/newton.h"
 
@@ -53,7 +52,7 @@ void OptimizeNewton::initialize_metric_status_log(MarkedPennerConeMetric& marked
     if ((!alg_params.error_log) || (alg_params.output_dir.empty())) return;
 
     // Open main logging file
-    std::string data_log_path = join_path(alg_params.output_dir, "metric_status_log.csv");
+    std::string data_log_path = join_path(alg_params.output_dir, "metric_status_log.csv").string();
     spdlog::info("Writing data to {}", data_log_path);
     metric_status_file = std::ofstream(data_log_path, std::ios::out | std::ios::trunc);
     marked_metric.write_status_log(metric_status_file, true);
@@ -73,7 +72,7 @@ void OptimizeNewton::initialize_data_log()
     std::string data_log_path;
 
     // Open main logging file
-    data_log_path = join_path(alg_params.output_dir, "iteration_data_log.csv");
+    data_log_path = join_path(alg_params.output_dir, "iteration_data_log.csv").string();
     spdlog::info("Writing data to {}", data_log_path);
     log_file = std::ofstream(data_log_path, std::ios::out | std::ios::app);
     log_file << "num_iter,";
@@ -101,7 +100,7 @@ void OptimizeNewton::write_data_log_entry()
 void OptimizeNewton::initialize_timing_log()
 {
     // Open timing logging file
-    std::string data_log_path = join_path(alg_params.output_dir, "iteration_timing_log.csv");
+    std::string data_log_path = join_path(alg_params.output_dir, "iteration_timing_log.csv").string();
     spdlog::info("Writing timing data to {}", data_log_path);
     timing_file = std::ofstream(data_log_path, std::ios::out | std::ios::app);
     timing_file << "time,";
@@ -158,7 +157,7 @@ void OptimizeNewton::initialize_checkpoints()
     if (alg_params.checkpoint_frequency <= 0) return;
 
     // Create output directory for checkpoints
-    checkpoint_dir = join_path(alg_params.output_dir, "checkpoint");
+    checkpoint_dir = join_path(alg_params.output_dir, "checkpoint").string();
     std::filesystem::create_directory(checkpoint_dir);
 }
 
@@ -173,23 +172,23 @@ void OptimizeNewton::checkpoint_direction()
     std::string suffix = std::to_string(log.num_iter);
 
     // Write metric coordinates
-    checkpoint_path = join_path(checkpoint_dir, "metric_coords_" + suffix);
+    checkpoint_path = join_path(checkpoint_dir, "metric_coords_" + suffix).string();
     write_vector(reduced_metric_coords, checkpoint_path);
 
     // Write corner angles
-    checkpoint_path = join_path(checkpoint_dir, "angles_" + suffix);
+    checkpoint_path = join_path(checkpoint_dir, "angles_" + suffix).string();
     write_vector(alpha, checkpoint_path);
 
     // Write constraint vector
-    checkpoint_path = join_path(checkpoint_dir, "constraint_" + suffix);
+    checkpoint_path = join_path(checkpoint_dir, "constraint_" + suffix).string();
     write_vector(constraint, checkpoint_path);
 
     // Write descent direction
-    checkpoint_path = join_path(checkpoint_dir, "direction_" + suffix);
+    checkpoint_path = join_path(checkpoint_dir, "direction_" + suffix).string();
     write_vector(descent_direction, checkpoint_path);
 
     // Write Jacobian
-    checkpoint_path = join_path(checkpoint_dir, "jacobian_" + suffix);
+    checkpoint_path = join_path(checkpoint_dir, "jacobian_" + suffix).string();
     write_sparse_matrix(J, checkpoint_path);
 }
 
@@ -203,7 +202,7 @@ void OptimizeNewton::checkpoint_metric(const MarkedPennerConeMetric& marked_metr
     // Write best fit scale factors
     int num_halfedges = marked_metric.n_halfedges();
     VectorX scale_factors = best_fit_conformal(marked_metric, VectorX::Zero(num_halfedges));
-    checkpoint_path = join_path(checkpoint_dir, "scale_factors_" + suffix);
+    checkpoint_path = join_path(checkpoint_dir, "scale_factors_" + suffix).string();
     write_vector(scale_factors, checkpoint_path);
 
     // Write edge shears
@@ -214,13 +213,13 @@ void OptimizeNewton::checkpoint_metric(const MarkedPennerConeMetric& marked_metr
     compute_shear_dual_matrix(marked_metric, edges, shear_dual_matrix);
     VectorX metric_coords = marked_metric.get_metric_coordinates();
     VectorX shears = shear_dual_matrix.transpose() * metric_coords;
-    checkpoint_path = join_path(checkpoint_dir, "shears_" + suffix);
+    checkpoint_path = join_path(checkpoint_dir, "shears_" + suffix).string();
     write_vector(shears, checkpoint_path);
 
     // Write dual loop face sequences
     for (int i = 0; i < marked_metric.n_homology_basis_loops(); ++i) {
         std::string checkpoint_file = "dual_loop_" + std::to_string(i) + "_" + suffix;
-        checkpoint_path = join_path(checkpoint_dir, checkpoint_file);
+        checkpoint_path = join_path(checkpoint_dir, checkpoint_file).string();
         write_vector(
             marked_metric.get_homology_basis_loops()[i]->generate_face_sequence(marked_metric),
             checkpoint_path);
@@ -628,7 +627,7 @@ MarkedPennerConeMetric OptimizeNewton::run(
 
 void OptimizeHolonomyNewton::initialize_energy_log()
 {
-    std::string data_log_path = join_path(alg_params.output_dir, "iteration_energy_log.csv");
+    std::string data_log_path = join_path(alg_params.output_dir, "iteration_energy_log.csv").string();
     spdlog::info("Writing energy data to {}", data_log_path);
     energy_file = std::ofstream(data_log_path, std::ios::out | std::ios::app);
     energy_file << "l2_energy,";
@@ -655,7 +654,7 @@ void OptimizeHolonomyNewton::write_energy_log_entry()
 
 void OptimizeHolonomyNewton::initialize_stability_log()
 {
-    std::string data_log_path = join_path(alg_params.output_dir, "iteration_stability_log.csv");
+    std::string data_log_path = join_path(alg_params.output_dir, "iteration_stability_log.csv").string();
     spdlog::info("Writing stability data to {}", data_log_path);
     stability_file = std::ofstream(data_log_path, std::ios::out | std::ios::app);
     stability_file << "max_error,";
