@@ -1,7 +1,7 @@
 {
   "pipeline": "aligned",
   "mesh": "data/organic/knob.obj",
-  "seconds": 2.7,
+  "seconds": 1.8,
   "views": {
     "input": {
       "vertices": 7657,

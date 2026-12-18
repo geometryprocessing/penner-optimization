@@ -1,7 +1,7 @@
 {
   "pipeline": "aligned",
   "mesh": "data/organic/bigguy.obj",
-  "seconds": 16.7,
+  "seconds": 11.7,
   "views": {
     "input": {
       "vertices": 6804,
