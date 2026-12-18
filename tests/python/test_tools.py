@@ -16,10 +16,8 @@ penner = pytest.importorskip("penner")
 
 DATA = Path(__file__).resolve().parents[1] / "data" / "organic"
 MESHES = ["dino1", "shark"]
-# files that record timings or iteration diagnostics, not results. The stability log's
-# residuals (around 1e-14) can differ in their last digits between two processes (seen
-# in one of three Windows CI runs).
-VOLATILE = {"iteration_timing_log.csv", "iteration_data_log.csv", "iteration_stability_log.csv"}
+# files that record timings, not results (the data log has a time column)
+VOLATILE = {"iteration_timing_log.csv", "iteration_data_log.csv"}
 
 
 def executable(tool):
