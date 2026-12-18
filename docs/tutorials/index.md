@@ -9,9 +9,8 @@ scripts, which the [gallery](../gallery/index.md) also runs:
 | [Seamless parametrization](seamless.md) | `docs/examples/python/seamless.py` | `docs/examples/cli/seamless.sh` |
 | [Feature-aligned parametrization](feature-aligned.md) | `docs/examples/python/aligned.py` | `docs/examples/cli/aligned.sh` |
 
-Run them from the repository root, with the `penner` module and tools installed with
-`PENNER_WITH_GPL=ON` ([installation](../getting-started/installation.md)). Each takes a few
-seconds.
+Run them from the repository root, with the `penner` module and tools installed
+([installation](../getting-started/installation.md)). Each takes a few seconds.
 
 The [Python API](../python-api.md) shows the same pipelines on arrays in memory, without files.
 

@@ -5,7 +5,7 @@ code: each tool is also a Python function, `penner.tools.<tool>(**options)`, wit
 option names as keyword arguments, and writes the same files.
 
 1. **[Installation](installation.md)**: build with CMake, or install the module and the tools
-   with pip. For cross field generation, and so for the tutorials, turn on `PENNER_WITH_GPL`.
+   with pip. The default build runs the tutorials; `PENNER_WITH_GPL` adds the GPL parts.
 2. **[First run](first-run.md)**: parametrize a mesh of the repository, in Python or on the
    command line, and look at the result.
 3. **[Files](files.md)**: what the tools read and write.

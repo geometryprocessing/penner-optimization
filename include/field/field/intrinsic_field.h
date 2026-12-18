@@ -15,6 +15,8 @@
 
 #include "metric/cone_metric.h"
 
+#include <string>
+
 // TODO: This needs a lot of cleanup. To make it clean:
 //   - The rounder should be moved to another file, and the CoMISo changes made in a fork
 //   - The facet principal curvature should be in another file
@@ -37,7 +39,22 @@ struct FieldParameters
     Scalar min_cone_pair_distance = 0.; // minimum relative cone pair distance for fitting
     Scalar rel_anisotropy=0.9;
     Scalar abs_anisotropy=0.2;
+
+    // Mixed-integer solver that rounds the field: "polysolve" (polysolve::mixed_integer, MIT)
+    // or "comiso" (CoMISo, GPL, only in builds with PENNER_WITH_GPL=ON), for comparison
+    std::string mixed_integer_solver = "polysolve";
+    // Linear solver of the polysolve mixed-integer solver's full solves: any polysolve linear
+    // solver of the build (e.g. "Eigen::AccelerateLDLT" on macOS); unused with "comiso"
+    std::string linear_solver = "Eigen::SimplicialLDLT";
 };
+
+/**
+ * @brief Check that this build can use the solvers that field_params selects.
+ *
+ * @param field_params: field parameters
+ * @throw std::runtime_error naming the solvers available otherwise
+ */
+void check_field_solvers(const FieldParameters& field_params);
 
 class IntrinsicNRosyField
 {
@@ -49,7 +66,15 @@ public:
         min_cone = field_params.min_cone;
         use_roundings = field_params.use_roundings;
         fix_cones = field_params.fix_cone_pair;
+        set_solvers(field_params);
     };
+
+    // use the mixed-integer and linear solvers of field_params
+    void set_solvers(const FieldParameters& field_params)
+    {
+        mixed_integer_solver = field_params.mixed_integer_solver;
+        linear_solver = field_params.linear_solver;
+    }
     VectorX run(const Mesh<Scalar>& m);
     VectorX run_with_viewer(
         const Mesh<Scalar>& m,
@@ -149,6 +174,8 @@ public:
     int min_cone = 1;
     bool use_roundings = true;
     bool fix_cones = false;
+    std::string mixed_integer_solver = "polysolve"; // see FieldParameters
+    std::string linear_solver = "Eigen::SimplicialLDLT"; // see FieldParameters
 
     void move_cone(const Mesh<Scalar>& m, int origin_v, int destination_v, int size);
     void initialize(const Mesh<Scalar>& m);

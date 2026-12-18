@@ -2,6 +2,7 @@
 exceptions (never a process exit), outputs that are written or an error, and the bindings the
 module registers.
 """
+import json
 import os
 import shutil
 import subprocess
@@ -13,7 +14,7 @@ import pytest
 
 penner = pytest.importorskip("penner")
 
-from test_tools import DATA, assert_same_outputs, executable, needs_comiso, run_cli, run_python
+from test_tools import DATA, assert_same_outputs, executable, run_cli, run_python
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -46,7 +47,6 @@ def test_newton_solver_default_is_the_tools():
     assert penner.tools.ParameterizeAlignedOptions().solver == "ldlt"
 
 
-@needs_comiso
 def test_feature_aligned_with_default_parameters(tmp_path, monkeypatch):
     """With CHOLMOD as the default, 551 of the knob's 615 features were left misaligned."""
     monkeypatch.chdir(tmp_path)  # the Newton logs go to the working directory
@@ -61,7 +61,6 @@ def test_feature_aligned_with_default_parameters(tmp_path, monkeypatch):
     assert np.isfinite(np.asarray(uv_r)).all()
 
 
-@needs_comiso
 def test_generate_field_creates_its_output_directory(tmp_path):
     shutil.copyfile(DATA / "dino1.obj", tmp_path / "mesh.obj")
     for backend, run in [("cli", run_cli), ("python", run_python)]:
@@ -135,3 +134,64 @@ def test_load_mesh_edges(tmp_path):
     path = tmp_path / "edges.obj"
     path.write_text("# the first line is skipped\nv 0 0 0\nv 1 0 0\nv 0 1 0\nl 1 2\nl 2 3\n")
     assert [list(edge) for edge in penner.load_mesh_edges(str(path), "l")] == [[0, 1], [1, 2]]
+
+
+needs_uv_optimization = pytest.mark.skipif(
+    not penner.features["uv_optimization"], reason="needs the uv optimization (USE_UV_OPTIMIZATION)")
+
+
+@needs_uv_optimization
+def test_uv_optimization_defaults_are_the_tools():
+    """penner.SymDirParameters() has the settings of apps/symdir.json, which the tools use
+    without --json."""
+    params = penner.SymDirParameters()
+    config = json.loads((ROOT / "apps" / "symdir.json").read_text())
+    # settings in the file that the uv optimization does not read
+    unread = {"do_swap", "do_collapse", "do_split", "split_thresh", "use_envelope",
+              "global_upsample", "p_energy", "E_worst_2_target"}
+    assert {name for name in config if not hasattr(params, name)} == unread
+    different = {name: (getattr(params, name), value) for name, value in config.items()
+                 if name not in unread and getattr(params, name) != value}
+    assert different == {}
+
+
+@pytest.fixture
+def seamless_dino1(tmp_path, monkeypatch):
+    """The seamless parametrization of dino1 and its field directions, for the uv optimization."""
+    monkeypatch.chdir(tmp_path)  # the Newton logs go to the working directory
+    V, F = read_obj(DATA / "dino1.obj")
+    return penner.parametrize_seamless(V, F, penner.FieldParameters(), penner.NewtonParameters())
+
+
+def signed_areas(uv, FT):
+    a, b, c = uv[FT[:, 0]], uv[FT[:, 1]], uv[FT[:, 2]]
+    return 0.5 * ((b[:, 0] - a[:, 0]) * (c[:, 1] - a[:, 1]) - (b[:, 1] - a[:, 1]) * (c[:, 0] - a[:, 0]))
+
+
+@needs_uv_optimization
+def test_uv_optimization_with_default_parameters(seamless_dino1):
+    """The default settings optimize as apps/symdir.json does. They used to crash: do_newton was
+    off, and the Newton direction read an empty Hessian."""
+    V_r, F_r, uv_r, FT_r, Du, Dv = seamless_dino1
+    uv = penner.optimize_seamless_parameterization(
+        V_r, F_r, uv_r, FT_r, Du, Dv, penner.SymDirParameters())
+    uv_file = penner.optimize_seamless_parameterization(
+        V_r, F_r, uv_r, FT_r, Du, Dv, penner.load_parameters(str(ROOT / "apps" / "symdir.json")))
+    assert np.array_equal(uv, uv_file)
+    assert not np.allclose(uv, uv_r)
+    assert (signed_areas(uv, FT_r) > 0).all()
+
+
+@needs_uv_optimization
+def test_uv_optimization_without_newton(seamless_dino1):
+    """Without the Hessian, a Newton direction is an error (not a crash); the gradient works."""
+    V_r, F_r, uv_r, FT_r, Du, Dv = seamless_dino1
+    params = penner.SymDirParameters()
+    params.do_newton = False
+    with pytest.raises(ValueError, match="do_newton"):
+        penner.optimize_seamless_parameterization(V_r, F_r, uv_r, FT_r, Du, Dv, params)
+    params.solver_type = "gradient"
+    params.max_iters = 5
+    uv = penner.optimize_seamless_parameterization(V_r, F_r, uv_r, FT_r, Du, Dv, params)
+    assert not np.allclose(uv, uv_r)
+    assert (signed_areas(uv, FT_r) > 0).all()

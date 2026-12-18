@@ -9,7 +9,7 @@ to build; the ones they depend on come with them.
 | Module | Namespace | What it does | Paper |
 |---|---|---|---|
 | Core: Util, Metric, Parametrization | `Penner` | Halfedge meshes with intrinsic metrics in Penner coordinates, their angles and constraints, conformal projection, layout, overlay refinement. | Metric Optimization |
-| Field | `Penner::Field` | Cross fields: generation (with CoMISo) and file I/O. | Seamless |
+| Field | `Penner::Field` | Cross fields: generation (rounded with polysolve's mixed-integer solver, or CoMISo) and file I/O. | Seamless |
 | Optimization | `Penner::Optimization` | Metric optimization with cone constraints: energies, projection, the optimization loop; and the uv optimization's interface. | Metric Optimization |
 | Holonomy | `Penner::Holonomy` | Dual loops, homology bases, rotation forms, cones, holonomy constraints, the Newton solver: seamless parametrization. | Seamless |
 | Feature | `Penner::Feature` | Feature detection, refinement, aligned fields, alignment constraints and their relaxation. | Feature-Aligned |

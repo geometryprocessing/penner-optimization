@@ -12,9 +12,6 @@ import pytest
 
 penner = pytest.importorskip("penner")
 
-if not penner.features["comiso"]:
-    pytest.skip("built without CoMISo (PENNER_WITH_GPL=OFF)", allow_module_level=True)
-
 DATA = Path(__file__).resolve().parents[1] / "data" / "organic"
 MESHES = ["knot1", "genus3"]
 TOLERANCE = 1e-7

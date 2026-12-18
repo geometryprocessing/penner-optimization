@@ -9,13 +9,17 @@
 // Copied from libigl v2.4.0 (include/igl/copyleft/comiso/nrosy.h, nrosy.cpp):
 // libigl 2.6 dropped its CoMISo module. Changes: compiled as a regular source
 // file of PennerFieldLib (nrosy is no longer inline and the header does not
-// include the .cpp), includes of libigl headers point at <igl/...>.
+// include the .cpp), includes of libigl headers point at <igl/...>, and the
+// integer jumps are rounded by polysolve's mixed-integer solver (MIT) unless
+// mixed_integer_solver selects CoMISo, which only builds with CoMISo have.
 
 #ifndef IGL_COMISO_NROSY_H
 #define IGL_COMISO_NROSY_H
 
 #include <Eigen/Core>
 #include <Eigen/Sparse>
+
+#include <string>
 
 namespace igl
 {
@@ -37,6 +41,9 @@ namespace igl
     //   N       the degree of the N-RoSy vector field
     //   soft    the strength of the soft constraints w.r.t. smoothness
     //           (0 -> smoothness only, 1->constraints only)
+    //   mixed_integer_solver  "polysolve" (polysolve::mixed_integer) or "comiso"
+    //           (CoMISo, in builds with CoMISo only)
+    //   linear_solver  polysolve linear solver of polysolve's full solves
     // Outputs:
     //   R       #F by 3 the representative vectors of the interpolated field
     //   S       #V by 1 the singularity index for each vertex (0 = regular)
@@ -51,7 +58,9 @@ namespace igl
       int N,
       double soft,
       Eigen::MatrixXd& R,
-      Eigen::VectorXd& S
+      Eigen::VectorXd& S,
+      const std::string& mixed_integer_solver = "polysolve",
+      const std::string& linear_solver = "Eigen::SimplicialLDLT"
       );
     //wrapper for the case without soft constraints
     void nrosy(
@@ -61,7 +70,9 @@ namespace igl
      const Eigen::MatrixXd& bc,
      int N,
      Eigen::MatrixXd& R,
-     Eigen::VectorXd& S
+     Eigen::VectorXd& S,
+     const std::string& mixed_integer_solver = "polysolve",
+     const std::string& linear_solver = "Eigen::SimplicialLDLT"
       );
 
   }

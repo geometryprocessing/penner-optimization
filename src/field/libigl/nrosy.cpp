@@ -21,10 +21,15 @@
 #include <queue>
 #include <vector>
 
+#include <polysolve/mixed_integer/Solver.hpp>
+#include <spdlog/spdlog.h>
+
+#if USE_COMISO
 #include <gmm/gmm.h>
 #include <CoMISo/Solver/ConstrainedSolver.hh>
 #include <CoMISo/Solver/MISolver.hh>
 #include <CoMISo/Solver/GMM_Tools.hh>
+#endif
 
 namespace igl
 {
@@ -54,6 +59,10 @@ public:
   // w: weight of the soft constraint, clipped between 0 and 1
   // v: direction to fix (in 3d)
   IGL_INLINE void setConstraintSoft(int fid, double w, const Eigen::Vector3d& v);
+
+  // Select the mixed-integer solver: "polysolve" (default) or "comiso", and the linear
+  // solver of polysolve's full solves
+  IGL_INLINE void setMixedIntegerSolver(const std::string& mixed_integer_solver, const std::string& linear_solver);
 
   // Set the ratio between smoothness and soft constraints (0 -> smoothness only, 1 -> soft constr only)
   IGL_INLINE void setSoftAlpha(double alpha);
@@ -103,6 +112,10 @@ private:
   Eigen::VectorXd soft;
   Eigen::VectorXd wSoft;
   double softAlpha;
+
+  // Mixed-integer and linear solvers
+  std::string mixedIntegerSolver = "polysolve";
+  std::string linearSolver = "Eigen::SimplicialLDLT";
 
   // Face Topology
   Eigen::MatrixXi TT, TTi;
@@ -192,6 +205,23 @@ igl::copyleft::comiso::NRosyField::NRosyField(const Eigen::MatrixXd& _V, const E
   // Compute k, differences between reference frames
   computek();
   softAlpha = 0.5;
+}
+
+void igl::copyleft::comiso::NRosyField::setMixedIntegerSolver(
+  const std::string& mixed_integer_solver,
+  const std::string& linear_solver)
+{
+  if (mixed_integer_solver != "polysolve" && mixed_integer_solver != "comiso")
+    throw std::runtime_error(
+      "unknown mixed_integer_solver \"" + mixed_integer_solver + "\": use \"polysolve\" or \"comiso\"");
+#if !USE_COMISO
+  if (mixed_integer_solver == "comiso")
+    throw std::runtime_error(
+      "mixed_integer_solver \"comiso\" needs CoMISo, which this build leaves out "
+      "(PENNER_WITH_GPL=OFF): use \"polysolve\", or build with PENNER_WITH_GPL=ON");
+#endif
+  mixedIntegerSolver = mixed_integer_solver;
+  linearSolver = linear_solver;
 }
 
 void igl::copyleft::comiso::NRosyField::setSoftAlpha(double alpha)
@@ -364,21 +394,8 @@ void igl::copyleft::comiso::NRosyField::solveRoundings()
 {
   unsigned n = A.rows();
 
-  gmm::col_matrix< gmm::wsvector< double > > gmm_A(n, n);
-  std::vector<double> gmm_b(n);
   std::vector<int> ids_to_round;
   std::vector<double> x(n);
-
-  // Copy A
-  for (int k=0; k<A.outerSize(); ++k)
-    for (Eigen::SparseMatrix<double>::InnerIterator it(A, k); it; ++it)
-    {
-      gmm_A(it.row(),it.col()) += it.value();
-    }
-
-  // Copy b
-  for(unsigned int i = 0; i < n;++i)
-    gmm_b[i] = b[i];
 
   // Set variables to round
   ids_to_round.clear();
@@ -386,11 +403,42 @@ void igl::copyleft::comiso::NRosyField::solveRoundings()
     if(tag_p[i] != -1)
       ids_to_round.push_back(tag_p[i]);
 
-  // Empty constraints
-  gmm::row_matrix< gmm::wsvector< double > > gmm_C(0, n);
+  if (mixedIntegerSolver == "comiso")
+  {
+#if USE_COMISO
+    gmm::col_matrix< gmm::wsvector< double > > gmm_A(n, n);
+    std::vector<double> gmm_b(n);
 
-  COMISO::ConstrainedSolver cs;
-  cs.solve(gmm_C, gmm_A, x, gmm_b, ids_to_round, 0.0, false, true);
+    // Copy A
+    for (int k=0; k<A.outerSize(); ++k)
+      for (Eigen::SparseMatrix<double>::InnerIterator it(A, k); it; ++it)
+      {
+        gmm_A(it.row(),it.col()) += it.value();
+      }
+
+    // Copy b
+    for(unsigned int i = 0; i < n;++i)
+      gmm_b[i] = b[i];
+
+    // Empty constraints
+    gmm::row_matrix< gmm::wsvector< double > > gmm_C(0, n);
+
+    COMISO::ConstrainedSolver cs;
+    cs.solve(gmm_C, gmm_A, x, gmm_b, ids_to_round, 0.0, false, true);
+#endif
+  }
+  else
+  {
+    // polysolve's mixed-integer solver: minimizes 1/2 x^T A x - b^T x, the energy whose
+    // minimizer solves A x = b, rounding the jumps to the nearest integers
+    auto mi_solver = polysolve::mixed_integer::Solver::create(
+      polysolve::json::object(),
+      polysolve::json{{"solver", linearSolver}},
+      *spdlog::default_logger());
+    Eigen::VectorXd x_mi;
+    mi_solver->solve(A, b, ids_to_round, x_mi);
+    x.assign(x_mi.data(), x_mi.data() + n);
+  }
 
   // Copy the result back
   for(unsigned i=0; i<F.rows(); ++i)
@@ -727,11 +775,14 @@ void igl::copyleft::comiso::nrosy(
   const int N,
   const double soft,
   Eigen::MatrixXd& R,
-  Eigen::VectorXd& S
+  Eigen::VectorXd& S,
+  const std::string& mixed_integer_solver,
+  const std::string& linear_solver
   )
 {
   // Init solver
   igl::copyleft::comiso::NRosyField solver(V, F);
+  solver.setMixedIntegerSolver(mixed_integer_solver, linear_solver);
 
   // Add hard constraints
   for (unsigned i = 0; i < b.size(); ++i)
@@ -762,11 +813,14 @@ void igl::copyleft::comiso::nrosy(
                            const Eigen::MatrixXd& bc,
                            const int N,
                            Eigen::MatrixXd& R,
-                           Eigen::VectorXd& S
+                           Eigen::VectorXd& S,
+                           const std::string& mixed_integer_solver,
+                           const std::string& linear_solver
                            )
 {
   // Init solver
   igl::copyleft::comiso::NRosyField solver(V, F);
+  solver.setMixedIntegerSolver(mixed_integer_solver, linear_solver);
 
   // Add hard constraints
   for (unsigned i= 0; i < b.size(); ++i)

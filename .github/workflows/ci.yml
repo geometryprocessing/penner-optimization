@@ -95,6 +95,10 @@ jobs:
           PYTHON: python
         run: scripts/ci/build_and_test.sh build ${{ matrix.cmake_args }}
 
+      - name: Check that the default build has no GPL code
+        if: matrix.name == 'linux-x86_64-no-gpl'
+        run: scripts/ci/check_no_gpl.sh build
+
   package:
     # pip install: the module and the command line tools from one build
     name: pip-${{ matrix.name }}

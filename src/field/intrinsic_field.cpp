@@ -21,6 +21,7 @@
 #endif
 
 #include "field/vector_field.h"
+#include "mixed_integer.h"
 #include "util/spanning_tree.h"
 #include "util/boundary.h"
 #include "field/forms.h"
@@ -1231,33 +1232,17 @@ std::vector<int> generate_min_cones(const Mesh<Scalar>& m, int min_cone)
 
 void IntrinsicNRosyField::solve(const Mesh<Scalar>& m)
 {
-#if !USE_COMISO
-    // the mixed-integer rounding needs CoMISo (GPL), which this build leaves out
-    throw std::runtime_error(
-        "Penner was built without CoMISo (PENNER_WITH_GPL or USE_COMISO off): "
-        "cannot round a cross field");
-#else
-    int n = A.rows();
+    // fails for a solver this build does not have
+    FieldParameters solver_params;
+    solver_params.mixed_integer_solver = mixed_integer_solver;
+    solver_params.linear_solver = linear_solver;
+    check_field_solvers(solver_params);
 
-    gmm::col_matrix<gmm::wsvector<double>> gmm_A(n, n);
-    std::vector<double> gmm_b(n);
-    std::vector<int> var_edges;
+    int n = A.rows();
     std::vector<double> x(n);
 
-    // Copy A
-    for (int k = 0; k < A.outerSize(); ++k) {
-        for (MatrixX::InnerIterator it(A, k); it; ++it) {
-            gmm_A(it.row(), it.col()) += (double)(it.value());
-        }
-    }
-
-    // Copy b
-    for (int i = 0; i < n; ++i) {
-        gmm_b[i] = (double)(b[i]);
-    }
-
     // Set variables to round
-    var_edges.clear();
+    std::vector<int> var_edges;
     std::vector<int> var2he(x.size(), -1);
     for (int hij = 0; hij < m.n_halfedges(); ++hij) {
         int var_id = halfedge_var_id[hij];
@@ -1267,38 +1252,91 @@ void IntrinsicNRosyField::solve(const Mesh<Scalar>& m)
         }
     }
 
-    // Empty constraints
-    //int c = C.rows();
-    //gmm::row_matrix<gmm::wsvector<double>> gmm_C(c, n+1);
-    //for (int i = 0; i < C.rows(); ++i) {
-    //    for (int j = 0; j < C.cols(); ++j) {
-    //        gmm_C(i, j) += (double)(C(i, j));
-    //    }
-    //}
-
-    // Solve system
-    //COMISO::ConstrainedSolver cs;
-    //cs.solve(gmm_C, gmm_A, x, gmm_b, var_edges, 0.0, false, true);
-    gmm::csc_matrix< double > Acsc;
-    gmm::copy( gmm_A, Acsc);
     std::vector<int> base_cones = generate_base_cones(m);
     if (min_cones.empty())
     {
         min_cones = generate_min_cones(m, min_cone);
     }
-
-
     if (use_roundings)
     {
         spdlog::info("Enabling rounding to avoid small cones");
-        Rounder rounder(m, var2he, halfedge_var_id, base_cones, min_cones);
-        ConeMISolver cs;
-        cs.solve_cone_rounding(Acsc, x, gmm_b, var_edges, rounder);
+    }
+
+    if (mixed_integer_solver == "comiso")
+    {
+#if USE_COMISO
+        gmm::col_matrix<gmm::wsvector<double>> gmm_A(n, n);
+        std::vector<double> gmm_b(n);
+
+        // Copy A
+        for (int k = 0; k < A.outerSize(); ++k) {
+            for (MatrixX::InnerIterator it(A, k); it; ++it) {
+                gmm_A(it.row(), it.col()) += (double)(it.value());
+            }
+        }
+
+        // Copy b
+        for (int i = 0; i < n; ++i) {
+            gmm_b[i] = (double)(b[i]);
+        }
+
+        // Empty constraints
+        //int c = C.rows();
+        //gmm::row_matrix<gmm::wsvector<double>> gmm_C(c, n+1);
+        //for (int i = 0; i < C.rows(); ++i) {
+        //    for (int j = 0; j < C.cols(); ++j) {
+        //        gmm_C(i, j) += (double)(C(i, j));
+        //    }
+        //}
+
+        // Solve system
+        //COMISO::ConstrainedSolver cs;
+        //cs.solve(gmm_C, gmm_A, x, gmm_b, var_edges, 0.0, false, true);
+        gmm::csc_matrix< double > Acsc;
+        gmm::copy( gmm_A, Acsc);
+
+        if (use_roundings)
+        {
+            Rounder rounder(m, var2he, halfedge_var_id, base_cones, min_cones);
+            ConeMISolver cs;
+            cs.solve_cone_rounding(Acsc, x, gmm_b, var_edges, rounder);
+        }
+        else
+        {
+            COMISO::MISolver cs;
+            cs.solve(Acsc, x, gmm_b, var_edges);
+        }
+#endif
     }
     else
     {
-        COMISO::MISolver cs;
-        cs.solve(Acsc, x, gmm_b, var_edges);
+        // polysolve::mixed_integer, on the system in double precision
+        std::vector<Eigen::Triplet<double>> triplets;
+        triplets.reserve(A.nonZeros());
+        for (int k = 0; k < A.outerSize(); ++k) {
+            for (MatrixX::InnerIterator it(A, k); it; ++it) {
+                triplets.emplace_back(it.row(), it.col(), (double)(it.value()));
+            }
+        }
+        Eigen::SparseMatrix<double> A_double(n, n);
+        A_double.setFromTriplets(triplets.begin(), triplets.end());
+        Eigen::VectorXd b_double(n);
+        for (int i = 0; i < n; ++i) {
+            b_double[i] = (double)(b[i]);
+        }
+
+        Eigen::VectorXd x_double;
+        if (use_roundings)
+        {
+            Rounder rounder(m, var2he, halfedge_var_id, base_cones, min_cones);
+            ConeRoundingPolicy policy(rounder);
+            x_double = solve_mixed_integer(A_double, b_double, var_edges, linear_solver, &policy);
+        }
+        else
+        {
+            x_double = solve_mixed_integer(A_double, b_double, var_edges, linear_solver);
+        }
+        x.assign(x_double.data(), x_double.data() + n);
     }
 
     // Copy the face angles
@@ -1321,7 +1359,6 @@ void IntrinsicNRosyField::solve(const Mesh<Scalar>& m)
     }
     
     if (fix_cones) fix_cone_pair(m);
-#endif
 }
 
 std::vector<Scalar> generate_cones_from_rotation_form_FIXME(

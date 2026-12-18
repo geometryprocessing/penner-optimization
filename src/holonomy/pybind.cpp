@@ -75,7 +75,9 @@ void init_holonomy_pybind(pybind11::module& m)
         .def(pybind11::init<>())
         .def_readwrite("min_cone", &Field::FieldParameters::min_cone)
         .def_readwrite("fix_cone_pair", &Field::FieldParameters::fix_cone_pair)
-        .def_readwrite("use_principal_directions", &Field::FieldParameters::use_principal_directions);
+        .def_readwrite("use_principal_directions", &Field::FieldParameters::use_principal_directions)
+        .def_readwrite("mixed_integer_solver", &Field::FieldParameters::mixed_integer_solver)
+        .def_readwrite("linear_solver", &Field::FieldParameters::linear_solver);
 
 
     pybind11::class_<MarkedPennerConeMetric, PennerConeMetric>(m, "MarkedPennerConeMetric")

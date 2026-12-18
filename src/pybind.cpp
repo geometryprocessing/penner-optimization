@@ -198,6 +198,13 @@ PYBIND11_MODULE(penner, m)
 #else
     features["hdf5"] = false;
 #endif
+    // cross field generation: rounded by polysolve's mixed-integer solver (MIT), so in every
+    // build with the Field library
+#ifdef PENNER_WITH_FIELD
+    features["field"] = true;
+#else
+    features["field"] = false;
+#endif
     features["gpl"] = features["comiso"].cast<bool>() || features["suitesparse"].cast<bool>() ||
                       features["uv_optimization"].cast<bool>() || features["mpfr"].cast<bool>();
     m.attr("features") = features;

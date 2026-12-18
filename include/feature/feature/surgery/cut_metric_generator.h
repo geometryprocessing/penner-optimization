@@ -8,6 +8,7 @@
 #pragma once
 
 #include "feature/dirichlet/dirichlet_penner_cone_metric.h"
+#include "field/intrinsic_field.h"
 
 namespace Penner {
 namespace Feature {
@@ -44,13 +45,16 @@ public:
      * @param V_map: identification map from cut VF vertices to the glued mesh vertices
      * @param direction: per-face reference tangent direction matrix
      * @param is_fixed_direction: per-face mask for salient directions
+     * @param field_params: field parameters; only the solver choice (mixed_integer_solver and
+     * linear_solver) applies
      */
     void generate_fields(
         const Eigen::MatrixXd& V_cut,
         const Eigen::MatrixXi& F_cut,
         const Eigen::VectorXi& V_map,
         const Eigen::MatrixXd& direction,
-        const std::vector<bool>& is_fixed_direction);
+        const std::vector<bool>& is_fixed_direction,
+        const Field::FieldParameters& field_params = Field::FieldParameters());
 
     /**
      * @brief Set the metric fields from a given field.

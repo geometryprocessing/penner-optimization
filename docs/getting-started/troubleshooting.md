@@ -1,11 +1,18 @@
 # Troubleshooting
 
-## "Penner was built without CoMISo"
+## "mixed_integer_solver "comiso" needs CoMISo"
 
-The build has no field generation: `PENNER_WITH_GPL` was off. Rebuild with
-`-DPENNER_WITH_GPL=ON` (CMake) or `pip install -Ccmake.define.PENNER_WITH_GPL=ON .`, and check
-`penner.features["comiso"]` ([installation](installation.md#build-options)). A build without it
-can still parametrize with a field read from a file.
+`--field_solver comiso` (`field_solver="comiso"`, `FieldParameters.mixed_integer_solver`) selects
+CoMISo, which only the GPL build has: `PENNER_WITH_GPL` was off. Leave it at `polysolve`, the
+default, or rebuild with `-DPENNER_WITH_GPL=ON` (CMake) or
+`pip install -Ccmake.define.PENNER_WITH_GPL=ON .`, and check `penner.features["comiso"]`
+([installation](installation.md#build-options)).
+
+## "unknown linear_solver"
+
+`--field_linear_solver` (`field_linear_solver`, `FieldParameters.linear_solver`) names a polysolve
+linear solver this build does not have; the message lists those it has. Penner builds polysolve
+with Eigen's solvers, and Apple's Accelerate on Apple Silicon.
 
 ## "The cholmod solver needs a build with PENNER_WITH_GPL=ON"
 
@@ -38,7 +45,8 @@ A missing input file is an error (a `RuntimeError` in Python) that names it.
 ## Too much output
 
 `generate_field` logs at the `debug` level by default, the other tools at `info`: pass
-`--log_level warn` (`log_level="warn"`). CoMISo prints its solver statistics whatever the level.
+`--log_level warn` (`log_level="warn"`). CoMISo (`--field_solver comiso`) prints its solver
+statistics whatever the level.
 
 ## Warnings that are harmless
 

@@ -56,6 +56,7 @@ generate_frame_field(
     IntrinsicNRosyField field_generator;
     field_generator.min_cone = field_params.min_cone;
     field_generator.use_roundings= field_params.use_roundings;
+    field_generator.set_solvers(field_params);
     field_generator.initialize(m);
 
     // set initial field
