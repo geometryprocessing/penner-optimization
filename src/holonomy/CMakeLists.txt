@@ -5,17 +5,14 @@ set(HolonomyCoreSrc
   core/dual_loop.cpp
   core/dual_segment.cpp
   core/homology_basis.cpp
-  core/quality.cpp
   core/viewer.cpp
 )
 
 set(HolonomySrc
-  holonomy/cones.cpp
   holonomy/constraint.cpp
   holonomy/holonomy.cpp
   holonomy/marked_penner_cone_metric.cpp
   holonomy/newton.cpp
-  holonomy/rotation_form.cpp
 )
 
 set(SimilaritySrc
@@ -28,7 +25,6 @@ set(SimilaritySrc
 
 add_library(PennerHolonomyLib
   interface.cpp
-  pybind.cpp
   ${HolonomyCoreSrc}
   ${HolonomySrc}
   ${SimilaritySrc}
@@ -41,6 +37,7 @@ target_include_directories(PennerHolonomyLib PUBLIC
 target_link_libraries(PennerHolonomyLib PUBLIC
   PennerCoreLib
   PennerOptimizationLib
+  PennerFieldLib
   ${VISUALIZATION_LIBS}
 )
 target_link_libraries(PennerHolonomyLib PRIVATE

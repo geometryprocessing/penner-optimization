@@ -1,10 +1,9 @@
-// This file is part of penner-optimization, a constrained parametrization library.
-// 
+// This file is part of penner, a constrained parametrization library.
+//
 // Copyright (C) 2026 Ryan Capouellez <rjcapouellez@gmail.com>
-// 
-// This Source Code Form is subject to the terms of the Mozilla Public License 
-// v. 2.0. If a copy of the MPL was not distributed with this file, You can 
-// obtain one at http://mozilla.org/MPL/2.0/.
+//
+// SPDX-License-Identifier: MIT
+// Licensed under the MIT License: see the LICENSE file at the root of the repository.
 
 
 #include "metric/viewer.h"
@@ -14,17 +13,13 @@
 #include <igl/boundary_facets.h>
 #include <igl/doublearea.h>
 #include <igl/internal_angles.h>
-#include <igl/edge_flaps.h>
 #include <igl/facet_components.h>
-#include <igl/local_basis.h>
-#include <igl/rotate_vectors.h>
 #include <igl/flipped_triangles.h>
 
 #include <random>
 
 #include "util/vector.h"
 #include "util/map.h"
-#include "util/vf_mesh.h"
 
 #ifdef ENABLE_VISUALIZATION
 #include "polyscope/curve_network.h"

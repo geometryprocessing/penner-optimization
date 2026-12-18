@@ -1,0 +1,141 @@
+name: Docs
+
+# The documentation site, https://geometryprocessing.github.io/penner-optimization/ (mkdocs.yml):
+#
+# - check: the tools' and the bindings' reference pages match the code (gen_reference.py
+#   --check), every viewer on a page shows an example of docs/gallery/examples.yaml
+#   (build_gallery.py --check), and the site builds with --strict (no broken link or anchor).
+#   The built site is uploaded as an artifact, a preview of the docs.
+# - gallery: the gallery's examples run through the penner module, built with PENNER_WITH_GPL=ON
+#   (the field generation needs CoMISo). Their viewer assets and posters are cached by what they
+#   depend on (build_gallery.py --cache-key), so the module is built only when the code, the
+#   meshes or the examples changed.
+# - deploy, on main: the site, with the gallery and the Doxygen C++ reference under /api/, to the
+#   gh-pages branch.
+#
+# Pull requests run check and gallery; deploy runs on main only.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: docs-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install MkDocs
+        run: pip install -r docs/requirements.txt numpy
+
+      - name: Check the reference pages
+        run: python docs/tools/gen_reference.py --check
+
+      - name: Check the gallery's examples
+        run: python docs/tools/build_gallery.py --check
+
+      - name: Build the site
+        run: mkdocs build --strict --site-dir site
+
+      - name: Upload the preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: docs-preview
+          path: site/
+          retention-days: 7
+
+  gallery:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Cache key
+        id: key
+        run: |
+          pip install -r docs/tools/requirements.txt
+          echo "key=gallery-$(python docs/tools/build_gallery.py --cache-key)" >> "$GITHUB_OUTPUT"
+
+      - name: Restore the gallery
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: docs/gallery/assets
+          key: ${{ steps.key.outputs.key }}
+
+      - name: Build the penner module
+        if: steps.cache.outputs.cache-hit != 'true'
+        env:
+          CMAKE_BUILD_PARALLEL_LEVEL: 4
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build libhdf5-dev libmpfr-dev libgmp-dev libopenblas-dev liblapack-dev
+          # -DPENNER_WITH_GPL=ON: the examples generate cross fields (CoMISo)
+          pip install -Ccmake.define.PENNER_WITH_GPL=ON .
+          python -c "import penner; print(penner.features); assert penner.features['comiso']"
+
+      - name: Run the examples
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          playwright install --with-deps chromium
+          python docs/tools/build_gallery.py --posters
+
+      - name: Upload the gallery
+        uses: actions/upload-artifact@v4
+        with:
+          name: gallery
+          path: docs/gallery/assets/
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: [check, gallery]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Download the gallery
+        uses: actions/download-artifact@v4
+        with:
+          name: gallery
+          path: docs/gallery/assets/
+
+      - name: Build the C++ reference
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y doxygen
+          mkdir -p build/docs_doxygen
+          sed -e "s|@PROJECT_SOURCE_DIR@|$PWD|g" -e "s|@DOXYGEN_OUTPUT_DIR@|$PWD/build/docs_doxygen|g" \
+            docs/Doxyfile.in > build/Doxyfile
+          doxygen build/Doxyfile
+
+      - name: Build the site
+        run: |
+          pip install -r docs/requirements.txt
+          mkdocs build --strict --site-dir site
+          cp -r build/docs_doxygen/html site/api
+          touch site/.nojekyll
+
+      - name: Deploy
+        uses: JamesIves/github-pages-deploy-action@v4
+        with:
+          branch: gh-pages
+          folder: site/
+          clean: true

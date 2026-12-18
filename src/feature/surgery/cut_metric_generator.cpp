@@ -1,23 +1,28 @@
-// This file is part of penner-optimization, a constrained parametrization library.
-// 
+// This file is part of penner, a constrained parametrization library.
+//
 // Copyright (C) 2026 Ryan Capouellez <rjcapouellez@gmail.com>
-// 
-// This Source Code Form is subject to the terms of the Mozilla Public License 
-// v. 2.0. If a copy of the MPL was not distributed with this file, You can 
-// obtain one at http://mozilla.org/MPL/2.0/.
+//
+// SPDX-License-Identifier: MIT
+// Licensed under the MIT License: see the LICENSE file at the root of the repository.
 
 #include "feature/surgery/cut_metric_generator.h"
 
-#include "field/cross_field.h"
-#include "field/frame_field.h"
+#include "util/boundary.h"
 #include "field/intrinsic_field.h"
-#include "holonomy/holonomy/cones.h"
-
-#include "feature/core/component_mesh.h"
-#include "feature/core/union_meshes.h"
 #include "feature/core/vf_corners.h"
-#include "feature/dirichlet/cone_perturber.h"
+#include "feature/core/union_meshes.h"
+#include "feature/core/component_mesh.h"
+
+// frame field optimization
+#include "field/frame_field.h"
+#include "field/cross_field.h"
+
+// get glued cones
 #include "feature/feature/gluing.h"
+
+// fix invalid or poor cones
+#include "field/cones.h"
+#include "feature/dirichlet/cone_perturber.h"
 
 #include <igl/per_face_normals.h>
 #include <igl/facet_components.h>
@@ -74,7 +79,7 @@ CutMetricGenerator::CutMetricGenerator(
         m.fixed_dof = std::vector<bool>(m.n_ind_vertices(), false);
         bool fixed_dof = false;
         for (int vi = 0; vi < m.n_vertices(); ++vi) {
-            if (Holonomy::is_interior(m, vi)) {
+            if (is_interior(m, vi)) {
                 m.fixed_dof[m.v_rep[vi]] = true;
                 fixed_dof = true;
                 break;
@@ -252,7 +257,7 @@ void CutMetricGenerator::generate_fields(
         rotation_forms.push_back(field_generator.compute_rotation_form(m));
         field_generator.get_field(m, vtx_reindex, F_cut, face_map, reference_corner, theta, kappa, period_jump);
         field_generator.get_fixed_faces(m, face_map, is_fixed_face);
-        m.Th_hat = Holonomy::generate_cones_from_rotation_form(m, rotation_forms.back());
+        m.Th_hat = Field::generate_cones_from_rotation_form(m, rotation_forms.back());
 
         // check Guass Bonnet
         GaussBonnetCheck(m);
@@ -293,7 +298,7 @@ void CutMetricGenerator::set_fields(
 
         // extract the rotation form and cone angles
         rotation_forms.push_back(field_generator.compute_rotation_form(m));
-        m.Th_hat = Holonomy::generate_cones_from_rotation_form(m, rotation_forms.back());
+        m.Th_hat = Field::generate_cones_from_rotation_form(m, rotation_forms.back());
 
         // check Guass Bonnet
         GaussBonnetCheck(m);
@@ -410,8 +415,8 @@ void fix_cones(
         spdlog::info("Resolving cone pair with split");
 
         int num_vertices = dirichlet_metric.n_ind_vertices();
-        add_random_cone_pair(dirichlet_metric, true, num_vertices / 3);
-        add_random_cone_pair(dirichlet_metric, true, 2 * num_vertices / 3);
+        Field::add_random_cone_pair(dirichlet_metric, true, num_vertices / 3);
+        Field::add_random_cone_pair(dirichlet_metric, true, 2 * num_vertices / 3);
         std::tie(num_neg_cones, num_pos_cones) = count_glued_cones(dirichlet_metric, vtx_reindex, V_map);
     }
 

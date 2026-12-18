@@ -1,0 +1,29 @@
+[build-system]
+requires = ["scikit-build-core>=0.10"]
+build-backend = "scikit_build_core.build"
+
+[project]
+name = "penner"
+version = "0.1.0"
+description = "Parametrization in Penner coordinates: metric optimization, seamless and feature-aligned parametrization"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = ["numpy"]
+
+[tool.scikit-build]
+cmake.version = ">=3.25"
+cmake.build-type = "Release"
+build-dir = "build/{wheel_tag}"
+# build the module and the command line tools; skip viewers and tests
+build.targets = []
+# only Penner's module and tools; dependencies' install rules (SuiteSparse,
+# Eigen, geometry-central, ...) would otherwise land in site-packages
+install.components = ["penner"]
+install.strip = true
+sdist.exclude = ["build*", "papers/*/figures", "papers/*/media", "media"]
+
+[tool.scikit-build.cmake.define]
+USE_PYBIND = "ON"
+ENABLE_VISUALIZATION = "OFF"
+BUILD_CURVATURE_METRIC_TESTS = "OFF"
+CHECK_VALIDITY = "OFF"

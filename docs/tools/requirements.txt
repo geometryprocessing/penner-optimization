@@ -1,0 +1,7 @@
+# The gallery and the figures (docs/tools/build_gallery.py, docs/tools/figures.py), next to a
+# penner module built with PENNER_WITH_GPL=ON. Posters also need a browser:
+# python -m playwright install chromium (or PENNER_GALLERY_BROWSER=chrome).
+numpy==2.5.5
+matplotlib==3.10.8
+PyYAML==6.0.5
+playwright==1.66.0

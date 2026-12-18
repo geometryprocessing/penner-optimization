@@ -6,7 +6,7 @@ include(FetchContent)
 FetchContent_Declare(
     polyscope
     SYSTEM
-    GIT_REPOSITORY https://github.com/rjc8237/polyscope.git
+    GIT_REPOSITORY https://github.com/nmwsharp/polyscope.git
+    GIT_TAG v2.6.1
 )
-#    GIT_REPOSITORY https://github.com/nmwsharp/polyscope.git
 FetchContent_MakeAvailable(polyscope)

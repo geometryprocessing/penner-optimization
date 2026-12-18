@@ -1,22 +1,26 @@
-// This file is part of penner-optimization, a constrained parametrization library.
-// 
+// This file is part of penner, a constrained parametrization library.
+//
 // Copyright (C) 2026 Ryan Capouellez <rjcapouellez@gmail.com>
-// 
-// This Source Code Form is subject to the terms of the Mozilla Public License 
-// v. 2.0. If a copy of the MPL was not distributed with this file, You can 
-// obtain one at http://mozilla.org/MPL/2.0/.
+//
+// SPDX-License-Identifier: MIT
+// Licensed under the MIT License: see the LICENSE file at the root of the repository.
 
 
 #include "feature/core/component_mesh.h"
 
-#include "holonomy/core/dual_lengths.h"
-#include "holonomy/holonomy/cones.h"
+#include "util/boundary.h"
+#include "util/vector.h"
+#include "util/union_find.h"
+
+// mesh unioning
+#include "feature/core/union_meshes.h"
+
+// check for interior vertices
+#include "field/cones.h"
 
 #include <igl/is_edge_manifold.h>
 #include <igl/is_vertex_manifold.h>
 #include <igl/remove_unreferenced.h>
-
-#include "util/vector.h"
 
 namespace Penner {
 namespace Feature {
@@ -478,12 +482,12 @@ void add_component_cone_pair(Mesh<Scalar>& m, Eigen::VectorXi vertex_component, 
         // check if vertex is valid
         int Vi = m.v_rep[vi];
         if (m.Th_hat[Vi] < 2. * angle_delta) continue;
-        if ((only_interior) && (!Holonomy::is_interior(m, vi))) continue;
+        if ((only_interior) && (!is_interior(m, vi))) continue;
 
         // check if adjacent vertex is valid
         int vj = m.to[m.out[vi]];
         int Vj = m.v_rep[vj];
-        if ((only_interior) && (!Holonomy::is_interior(m, vj))) continue;
+        if ((only_interior) && (!is_interior(m, vj))) continue;
 
         // add cones
         spdlog::debug("Adding negative cone at {} with angle {}", Vi, m.Th_hat[Vi]);

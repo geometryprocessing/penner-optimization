@@ -1,27 +1,34 @@
-// This file is part of penner-optimization, a constrained parametrization library.
-// 
+// This file is part of penner, a constrained parametrization library.
+//
 // Copyright (C) 2026 Ryan Capouellez <rjcapouellez@gmail.com>
-// 
-// This Source Code Form is subject to the terms of the Mozilla Public License 
-// v. 2.0. If a copy of the MPL was not distributed with this file, You can 
-// obtain one at http://mozilla.org/MPL/2.0/.
+//
+// SPDX-License-Identifier: MIT
+// Licensed under the MIT License: see the LICENSE file at the root of the repository.
 
 #include "feature/core/viewer.h"
 
-#include "feature/core/vf_corners.h"
-#include "feature/feature/error.h"
-#include "feature/feature/features.h"
-#include "feature/feature/gluing.h"
-#include "field/facet_field.h"
-#include "field/frame_field.h"
-#include "field/cross_field.h"
-#include "feature/core/quads.h"
-#include "metric/projection.h"
-#include "field/intrinsic_field.h"
+#include "util/vector.h"
+#include "util/vf_mesh.h"
+
 #include "metric/viewer.h"
 
-#include "holonomy/core/viewer.h"
-#include "util/vf_mesh.h"
+// used to generate initial mesh
+#include "optimization/interface.h"
+
+// frame field from reference
+#include "field/frame_field.h"
+
+// cone angle defects for glued mesh
+#include "feature/feature/gluing.h"
+
+// conformal scale factors
+#include "metric/projection.h"
+
+// uv alignment error
+#include "feature/feature/error.h"
+
+// quad valences
+#include "util/quads.h"
 
 #include <igl/principal_curvature.h>
 #include <igl/per_vertex_normals.h>
@@ -194,7 +201,7 @@ void view_cross_field(
     }
 
     // generate frame field geometry from cross field
-    Eigen::MatrixXd frame_field = Field::generate_frame_field(V, F, reference_field, theta);
+    Eigen::MatrixXd frame_field = Field::generate_vector_field(V, F, reference_field, theta);
     int num_faces = F.rows();
 
     // transfer kappa and period jump to viewer halfedge indexing
@@ -558,7 +565,7 @@ void view_feature_cross_field(
     }
 
     // generate frame field geometry from cross field
-    Eigen::MatrixXd frame_field = Field::generate_frame_field(V, F, reference_field, theta);
+    Eigen::MatrixXd frame_field = Field::generate_vector_field(V, F, reference_field, theta);
     int num_faces = F.rows();
 
     // transfer kappa and period jump to viewer halfedge indexing
@@ -578,7 +585,7 @@ void view_feature_cross_field(
     Eigen::MatrixXd V_disp = displace_cut_faces(V, F, displacement);
 
     // get cone angles
-    std::vector<Scalar> Th_hat = Field::compute_cone_angle(V, F, kappa, period_jump);
+    std::vector<Scalar> Th_hat = Field::compute_frame_field_cones(V, F, kappa, period_jump);
     auto [cone_positions, cone_values] = generate_cone_vertices(V_disp, Th_hat);
 
 

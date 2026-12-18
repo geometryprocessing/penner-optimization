@@ -1,19 +1,16 @@
-// This file is part of penner-optimization, a constrained parametrization library.
-// 
+// This file is part of penner, a constrained parametrization library.
+//
 // Copyright (C) 2026 Ryan Capouellez <rjcapouellez@gmail.com>
-// 
-// This Source Code Form is subject to the terms of the Mozilla Public License 
-// v. 2.0. If a copy of the MPL was not distributed with this file, You can 
-// obtain one at http://mozilla.org/MPL/2.0/.
+//
+// SPDX-License-Identifier: MIT
+// Licensed under the MIT License: see the LICENSE file at the root of the repository.
 
 
 #pragma once
 
-#include "feature/core/common.h"
-
-#include "feature/util/union_find.h"
+#include "util/union_find.h"
 #include "feature/core/vf_corners.h"
-#include "holonomy/holonomy/marked_penner_cone_metric.h"
+//#include "holonomy/holonomy/marked_penner_cone_metric.h"
 
 /**
  * @brief Method to find feature edges on a surface and hard feature constraint subsets.

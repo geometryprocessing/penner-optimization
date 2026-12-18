@@ -1,0 +1,12 @@
+diff --git a/include/directional/IntrinsicFaceTangentBundle.h b/include/directional/IntrinsicFaceTangentBundle.h
+index a5eba20..a66ca8d 100644
+--- a/include/directional/IntrinsicFaceTangentBundle.h
++++ b/include/directional/IntrinsicFaceTangentBundle.h
+@@ -13,7 +13,6 @@
+ #include <Eigen/Sparse>
+ #include <igl/boundary_loop.h>
+ #include <igl/doublearea.h>
+-#include <igl/diag.h>
+ #include <directional/dual_cycles.h>
+ #include <directional/TriMesh.h>
+ #include <directional/TangentBundle.h>

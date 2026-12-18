@@ -1,16 +1,20 @@
-// This file is part of penner-optimization, a constrained parametrization library.
-// 
+// This file is part of penner, a constrained parametrization library.
+//
 // Copyright (C) 2026 Ryan Capouellez <rjcapouellez@gmail.com>
-// 
-// This Source Code Form is subject to the terms of the Mozilla Public License 
-// v. 2.0. If a copy of the MPL was not distributed with this file, You can 
-// obtain one at http://mozilla.org/MPL/2.0/.
+//
+// SPDX-License-Identifier: MIT
+// Licensed under the MIT License: see the LICENSE file at the root of the repository.
 
 #pragma once
 
 #include "util/common.h"
-#include "util/vector.h"
-#include "util/map.h"
+#include "conformal_ideal_delaunay/OverlayMesh.hh"
+
+/**
+ * @brief Methods to find and navigate the boundary elements of a halfedge mesh.
+ * 
+ */
+
 
 namespace Penner {
 
@@ -75,5 +79,8 @@ std::vector<int> find_boundary_components(const Mesh<Scalar>& m);
  * @return list of primal halfedges on the boundary
  */
 std::vector<int> build_boundary_component(const Mesh<Scalar>& m, int halfedge_index);
+
+bool is_interior(const Mesh<Scalar>& m, int vi);
+void make_interior_free(Mesh<Scalar>& m);
 
 } // namespace Penner

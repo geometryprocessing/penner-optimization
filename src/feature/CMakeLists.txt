@@ -4,7 +4,6 @@ set(FeatureCoreSrc
   core/component_mesh.cpp
   core/io.cpp
   core/union_meshes.cpp
-  core/quads.cpp
   core/viewer.cpp
   core/vf_corners.cpp
 )
@@ -30,31 +29,12 @@ set(SurgerySrc
   surgery/stitching.cpp
 )
 
-set(FeatureUtilSrc
-  util/union_find.cpp
-)
-
-set(FeatureExperimentalSrc
-  experimental/boundary_constraint_generator.cpp
-  experimental/boundary_constraint_validator.cpp
-  #experimental/newton.cpp
-  experimental/patches.cpp
-  experimental/transfer.cpp
-  experimental/energy.cpp
-  experimental/junctions.cpp
-  experimental/polygon_cones.cpp
-  experimental/marked_refinement.cpp
-)
-
 add_library(PennerFeatureLib
   interface.cpp
-  pybind.cpp
   ${FeatureCoreSrc}
   ${DirichletSrc}
   ${FeatureSrc}
   ${SurgerySrc}
-  ${FeatureUtilSrc}
-  ${FeatureExperimentalSrc}
 )
 target_include_directories(PennerFeatureLib PUBLIC ../../include/feature)
 target_link_libraries(PennerFeatureLib PUBLIC
@@ -78,20 +58,4 @@ if ((NOT USE_MULTIPRECISION) AND (USE_WARNINGS))
     )
 endif()
 
-if(USE_PYBIND)
-  add_library(feature_py MODULE
-    pybind.cpp
-  )
-
-  # Link libraries
-  target_link_libraries(feature_py PUBLIC
-    PennerFeatureLib
-    pybind11::module
-  )
-
-  # Set pybinding settings
-  set_target_properties(feature_py PROPERTIES PREFIX
-    "${PYTHON_MODULE_PREFIX}"
-  )
-endif()
 

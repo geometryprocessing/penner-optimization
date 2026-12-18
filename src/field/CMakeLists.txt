@@ -1,11 +1,18 @@
 set(FieldSrc
-  field.cpp
   frame_field.cpp
+  cones.cpp
   cross_field.cpp
   facet_field.cpp
   forms.cpp
   intrinsic_field.cpp
+  rotation_form.cpp
+  vector_field.cpp
+  viewer.cpp
 )
+if(USE_COMISO)
+  # libigl's CoMISo N-RoSy field, which libigl 2.6 no longer ships
+  list(APPEND FieldSrc libigl/nrosy.cpp)
+endif()
 
 add_library(PennerFieldLib
   ${FieldSrc}

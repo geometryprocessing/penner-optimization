@@ -1,0 +1,91 @@
+# The gallery: each example runs a pipeline of docs/gallery/pipelines.py, which calls the
+# tutorials' example functions (docs/examples/python) through the penner module, on a mesh of the
+# repository. docs/tools/build_gallery.py writes the assets to docs/gallery/assets/<id>/ (not
+# committed; CI generates them), and a page shows one with
+# <penner-viewer example="<id>"></penner-viewer>. The gallery page lists them all, by group.
+#
+#   id          the directory of the assets, and how pages refer to the example
+#   title       the gallery's heading for it
+#   group       tutorials or organic: the gallery page's sections
+#   tutorial    the page that explains it, relative to docs/
+#   pipeline    seamless or aligned (docs/gallery/pipelines.py)
+#   mesh        the input, relative to the repository (data/README.md lists the sources)
+#   options     more keyword arguments of the pipeline's example function
+#   labels      the views' titles (default "Input|Output"); the input is on the left
+#   layout      3d (input and output), 3d-uv (the output and its uv layout) or uv: the
+#               viewer's layout at first
+#   hide        layers hidden at first: checker, cones, seams, features, field
+#   camera      the direction the camera looks from, [x, y, z] (default [0.3, 0.35, 1])
+#   zoom        how much closer than the default the cameras start, in 3D and in the plane
+#               (default 1)
+#   checker_squares   the checkerboard's density: squares across the diagonal (default 40)
+#   max_triangles     the views' budget: the build fails when a view has more triangles
+
+examples:
+  # The tutorials' runs.
+  - id: knot1_seamless
+    title: Seamless parametrization of a knot
+    group: tutorials
+    tutorial: tutorials/seamless.md
+    pipeline: seamless
+    mesh: tests/data/organic/knot1.obj
+    labels: Cross field|Seamless parametrization
+
+  - id: knob_aligned
+    title: Feature-aligned parametrization of a knob
+    group: tutorials
+    tutorial: tutorials/feature-aligned.md
+    pipeline: aligned
+    mesh: data/organic/knob.obj
+    labels: Features and aligned field|Feature-aligned parametrization
+
+  # More of the organic30 models.
+  - id: genus3_seamless
+    title: Seamless parametrization of a genus 3 surface
+    group: organic
+    tutorial: tutorials/seamless.md
+    pipeline: seamless
+    mesh: tests/data/organic/genus3.obj
+    labels: Cross field|Seamless parametrization
+
+  - id: bigguy_seamless
+    title: Seamless parametrization of Big Guy
+    group: organic
+    tutorial: tutorials/seamless.md
+    pipeline: seamless
+    mesh: data/organic/bigguy.obj
+    labels: Cross field|Seamless parametrization
+
+  - id: bigguy_aligned
+    title: Feature-aligned parametrization of Big Guy
+    group: organic
+    tutorial: tutorials/feature-aligned.md
+    pipeline: aligned
+    mesh: data/organic/bigguy.obj
+    labels: Features and aligned field|Feature-aligned parametrization
+
+  - id: teapot_aligned
+    title: Feature-aligned parametrization of a teapot
+    group: organic
+    tutorial: tutorials/feature-aligned.md
+    pipeline: aligned
+    mesh: data/organic/teapot.obj
+    labels: Features and aligned field|Feature-aligned parametrization
+
+  - id: dino1_aligned
+    title: Feature-aligned parametrization of dino1
+    group: organic
+    tutorial: tutorials/feature-aligned.md
+    pipeline: aligned
+    mesh: tests/data/organic/dino1.obj
+    labels: Features and aligned field|Feature-aligned parametrization
+    checker_squares: 25
+
+  - id: shark_aligned
+    title: Feature-aligned parametrization of a shark
+    group: organic
+    tutorial: tutorials/feature-aligned.md
+    pipeline: aligned
+    mesh: tests/data/organic/shark.obj
+    labels: Features and aligned field|Feature-aligned parametrization
+    checker_squares: 30

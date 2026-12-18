@@ -1,0 +1,13 @@
+{
+  "name": "penner-viewer",
+  "private": true,
+  "description": "The documentation's parametrization viewer: src/penner-viewer.js bundled with three.js into docs/assets/viewer/penner-viewer.min.js",
+  "license": "MIT",
+  "scripts": {
+    "build": "esbuild src/penner-viewer.js --bundle --minify --format=esm --target=es2020 --legal-comments=linked --outfile=../assets/viewer/penner-viewer.min.js"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "three": "0.186.1"
+  }
+}

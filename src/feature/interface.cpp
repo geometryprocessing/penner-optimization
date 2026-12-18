@@ -1,10 +1,9 @@
-// This file is part of penner-optimization, a constrained parametrization library.
-// 
+// This file is part of penner, a constrained parametrization library.
+//
 // Copyright (C) 2026 Ryan Capouellez <rjcapouellez@gmail.com>
-// 
-// This Source Code Form is subject to the terms of the Mozilla Public License 
-// v. 2.0. If a copy of the MPL was not distributed with this file, You can 
-// obtain one at http://mozilla.org/MPL/2.0/.
+//
+// SPDX-License-Identifier: MIT
+// Licensed under the MIT License: see the LICENSE file at the root of the repository.
 
 #include "feature/interface.h"
 
@@ -16,7 +15,6 @@
 #include "util/boundary.h"
 
 #include "parametrization/refinement.h"
-#include "metric/common.h"
 
 #include "holonomy/interface.h"
 #include "field/frame_field.h"
@@ -24,7 +22,6 @@
 
 #include "feature/feature/gluing.h"
 #include "feature/core/component_mesh.h"
-#include "holonomy/core/viewer.h"
 #include "feature/dirichlet/angle_constraint_relaxer.h"
 #include "feature/core/vf_corners.h"
 #include "feature/feature/error.h"
@@ -33,11 +30,165 @@
 #include "feature/surgery/cut_mesh_layout.h"
 #include "feature/surgery/refinement.h"
 #include "feature/surgery/stitching.h"
+#include "feature/core/union_meshes.h"
 
 #include <igl/facet_components.h>
+#include <stdexcept>
+#include <igl/bounding_box_diagonal.h>
 
 namespace Penner {
 namespace Feature {
+
+std::tuple<
+    Eigen::MatrixXd,
+    Eigen::MatrixXi,
+    std::vector<VertexEdge>,
+    std::vector<VertexEdge>,
+    Eigen::MatrixXd,
+    Eigen::VectorXd,
+    Eigen::MatrixXd,
+    Eigen::MatrixXi>
+generate_feature_aligned_frame_field(
+    const Eigen::MatrixXd& V,
+    const Eigen::MatrixXi& F,
+    Field::FieldParameters field_params)
+{ 
+    // refine input mesh
+    [[maybe_unused]] auto [V_ref, F_ref, feature_edges, hard_feature_edges, face_parent] = generate_refined_feature_mesh(V, F, false);
+
+    spdlog::info("optimizing field");
+    FeatureFinder feature_finder(V_ref, F_ref);
+    feature_finder.mark_features(feature_edges);
+    auto [V_cut, F_cut, V_map, F_is_feature] = feature_finder.generate_feature_cut_mesh();
+    auto [reference_field, theta, kappa, period_jump] = generate_refined_feature_field(V_cut, F_cut, V_map);
+
+    return std::make_tuple(V_ref, F_ref, feature_edges, hard_feature_edges, reference_field, theta, kappa, period_jump);
+}
+
+std::tuple<
+    Eigen::MatrixXd,
+    Eigen::MatrixXi,
+    Eigen::MatrixXd,
+    Eigen::MatrixXi,
+    std::vector<VertexEdge>,
+    std::vector<VertexEdge>,
+    Eigen::MatrixXd,
+    Eigen::VectorXd,
+    Eigen::MatrixXd,
+    Eigen::MatrixXi>
+generate_feature_aligned_parameterization(
+    const Eigen::MatrixXd& V,
+    const Eigen::MatrixXi& F,
+    const std::vector<VertexEdge>& feature_edges,
+    const std::vector<VertexEdge>& hard_feature_edges,
+    const Eigen::MatrixXd& reference_field,
+    const Eigen::VectorXd& theta,
+    const Eigen::MatrixXd& kappa,
+    const Eigen::MatrixXi& period_jump,
+    NewtonParameters alg_params)
+{
+    // use utility class
+    MarkedMetricParameters marked_metric_params;
+    AlignedMetricGenerator aligned_metric_generator(
+        V,
+        F,
+        feature_edges,
+        hard_feature_edges,
+        reference_field,
+        theta,
+        kappa,
+        period_jump,
+        marked_metric_params);
+
+    int max_itr = alg_params.max_itr;
+    alg_params.max_itr = 50;
+    aligned_metric_generator.optimize_full(alg_params);
+
+    alg_params.max_itr = max_itr;
+    aligned_metric_generator.optimize_relaxed(alg_params);
+    
+    auto [V_r, F_r, uv_r, FT_r, fn_to_f_r, endpoints_r] = aligned_metric_generator.get_parameterization();
+    auto [feature_face_edges, misaligned_edges] = aligned_metric_generator.get_refined_features();
+    auto feature_edges_r = compute_face_edge_endpoints(feature_face_edges, F_r);
+    auto misaligned_edges_r = compute_face_edge_endpoints(misaligned_edges, F_r);
+    auto [reference_field_r, theta_r, kappa_r, period_jump_r] = aligned_metric_generator.get_refined_field();
+
+    return std::make_tuple(
+        V_r, 
+        F_r,
+        uv_r,
+        FT_r,
+        feature_edges_r,
+        misaligned_edges_r,
+        reference_field_r,
+        theta_r,
+        kappa_r,
+        period_jump_r);
+}
+
+std::tuple<
+    Eigen::MatrixXd,
+    Eigen::MatrixXi,
+    Eigen::MatrixXd,
+    Eigen::MatrixXi,
+    Eigen::MatrixXi,
+    Eigen::MatrixXi,
+    Eigen::MatrixXd,
+    Eigen::MatrixXd>
+parametrize_aligned(
+    const Eigen::MatrixXd& V,
+    const Eigen::MatrixXi& F,
+    Field::FieldParameters field_params,
+    NewtonParameters alg_params)
+{
+    // find feature edges and refine mesh to allow for a well defined cross field
+    auto [V_ref, F_ref, feature_edges, hard_feature_edges, reference_field, theta, kappa, period_jump] = generate_feature_aligned_frame_field(V, F, field_params);
+
+    // parametrize with feature alignment constraints
+    auto param_data = generate_feature_aligned_parameterization(
+        V_ref,
+        F_ref,
+        feature_edges,
+        hard_feature_edges,
+        reference_field,
+        theta,
+        kappa,
+        period_jump,
+        alg_params);
+    auto V_r = std::get<0>(param_data);
+    auto F_r = std::get<1>(param_data);
+    auto uv_r = std::get<2>(param_data);
+    auto FT_r = std::get<3>(param_data);
+    auto feature_edges_r = std::get<4>(param_data);
+    auto misaligned_edges_r = std::get<5>(param_data);
+    auto reference_field_r = std::get<6>(param_data);
+    auto theta_r = std::get<7>(param_data);
+    auto kappa_r = std::get<8>(param_data);
+    auto period_jump_r = std::get<9>(param_data);
+
+    // get feature edges
+    int num_features = feature_edges_r.size();
+    Eigen::MatrixXi FE(num_features, 2);
+    for (int eij = 0; eij < num_features; ++eij)
+    {
+        FE(eij, 0) = feature_edges_r[eij][0];
+        FE(eij, 1) = feature_edges_r[eij][1];
+    }
+
+    // get misaliged edges
+    int num_misaligned = misaligned_edges_r.size();
+    Eigen::MatrixXi ME(num_misaligned, 2);
+    for (int eij = 0; eij < num_misaligned; ++eij)
+    {
+        ME(eij, 0) = misaligned_edges_r[eij][0];
+        ME(eij, 1) = misaligned_edges_r[eij][1];
+    }
+
+    // comb frame field
+    auto [PD1, PD2] = Field::comb_frame_field(V_r, F_r, uv_r, FT_r, reference_field_r, theta_r, period_jump_r);
+
+    return std::make_tuple(V_r, F_r, uv_r, FT_r, FE, ME, PD1, PD2);
+}
 
 std::tuple<DirichletPennerConeMetric, std::vector<int>> generate_dirichlet_metric(
     const Eigen::MatrixXd& V,
@@ -199,24 +350,91 @@ std::tuple<std::vector<Mesh<Scalar>>, std::vector<Eigen::VectorXi>> generate_com
 }
 
 
-std::tuple<Eigen::MatrixXd, Eigen::MatrixXi, std::vector<VertexEdge>, std::vector<VertexEdge>> generate_refined_feature_mesh(
+std::tuple<Eigen::MatrixXd, Eigen::MatrixXi, std::vector<VertexEdge>, std::vector<VertexEdge>, std::vector<int>> generate_refined_feature_mesh(
     const Eigen::MatrixXd& V,
     const Eigen::MatrixXi& F,
-    bool use_minimal_forest)
+    bool use_minimal_forest,
+    Scalar target_angle)
 {
     // generate default features
     FeatureFinder feature_finder(V, F);
-    feature_finder.mark_dihedral_angle_features(60.);
+    feature_finder.mark_dihedral_angle_features(target_angle);
     feature_finder.prune_small_components(4);
     feature_finder.prune_small_features(5);
 
     // refine faces to avoid faces with two boundary edges
-    auto [V_ref_f, F_ref_f, feature_edges_f] = refine_corner_feature_faces(feature_finder);
+    auto [V_ref_f, F_ref_f, feature_edges_f, fn_to_f_f] = refine_corner_feature_faces(feature_finder);
 
     // refine edges to avoid feature components without a forest edge
     feature_finder = FeatureFinder(V_ref_f, F_ref_f);
     feature_finder.mark_features(feature_edges_f);
-    return refine_feature_components(feature_finder, use_minimal_forest);
+    auto [V_ref_e, F_ref_e, feature_edges_e, spanning_edges_e, fn_to_f_e] = refine_feature_components(feature_finder, use_minimal_forest);
+    auto fn_to_f = vector_compose(fn_to_f_f, fn_to_f_e);
+    return std::make_tuple(V_ref_e, F_ref_e, feature_edges_e, spanning_edges_e, fn_to_f);
+}
+
+std::tuple<
+    Eigen::MatrixXd,
+    Eigen::VectorXd,
+    Eigen::MatrixXd,
+    Eigen::MatrixXi>
+generate_refined_feature_field(
+    const Eigen::MatrixXd& V_cut,
+    const Eigen::MatrixXi& F_cut,
+    const Eigen::VectorXi& V_map,
+    bool collapse_cones,
+    bool move_cones)
+{
+    int radius = 5;
+    Scalar rel_anisotropy=0.9;
+    Scalar abs_anisotropy=0.2;
+    Scalar bb_diag = igl::bounding_box_diagonal(V_cut);
+    auto [direction, is_fixed_direction] = Penner::Field::compute_field_direction(
+        V_cut,
+        F_cut,
+        radius,
+        abs_anisotropy / bb_diag,
+        rel_anisotropy);
+
+    MarkedMetricParameters marked_metric_params;
+    marked_metric_params.remove_trivial_torus = false; // FIXME
+    marked_metric_params.use_log_length = true;
+    marked_metric_params.use_initial_zero = false;
+
+    // generate fields
+    Eigen::MatrixXd reference_field;
+    Eigen::VectorXd theta;
+    Eigen::MatrixXd kappa;
+    Eigen::MatrixXi period_jump;
+    CutMetricGenerator cut_metric_generator(V_cut, F_cut, marked_metric_params, {});
+    cut_metric_generator.generate_fields(V_cut, F_cut, V_map, direction, is_fixed_direction);
+    std::tie(reference_field, theta, kappa, period_jump) = cut_metric_generator.get_field();
+
+    // optionally move and collapse cones
+    if (collapse_cones || move_cones)
+    {
+        // generate initial metric to use for collapse
+        MarkedPennerConeMetric marked_metric;
+        std::vector<int> vtx_reindex;
+        std::vector<int> face_reindex;
+        VectorX rotation_form;
+        std::vector<Scalar> Th_hat;
+        std::tie(marked_metric, vtx_reindex, face_reindex, rotation_form, Th_hat) = cut_metric_generator.get_union_metric( marked_metric_params);
+
+        // do collapse and get fixed field
+        Penner::Field::IntrinsicNRosyField field_generator;
+        Eigen::VectorXi reference_corner(reference_field.rows());
+        field_generator.initialize(marked_metric);
+        field_generator.set_field(marked_metric, vtx_reindex, F_cut, face_reindex, theta, kappa, period_jump);
+        if (move_cones) field_generator.move_nearby_cones(marked_metric);
+        if (collapse_cones) {
+            field_generator.collapse_nearby_cones(marked_metric);
+            if (move_cones) field_generator.move_nearby_cones(marked_metric);
+        }
+        field_generator.get_field(marked_metric, vtx_reindex, F_cut, face_reindex, reference_corner, theta, kappa, period_jump);
+    }
+
+    return std::make_tuple(reference_field, theta, kappa, period_jump);
 }
 
 AlignedMetricGenerator::AlignedMetricGenerator(
@@ -275,8 +493,12 @@ AlignedMetricGenerator::AlignedMetricGenerator(
 
     // build an initial metric with Penner coordinates
     dirichlet_metric = embedding_metric;
-    VectorX metric_coords = generate_penner_coordinates(embedding_metric);
-    dirichlet_metric.change_metric(embedding_metric, metric_coords, true, false);
+    VectorX metric_coords = dirichlet_metric.get_metric_coordinates();
+    if (!marked_metric_params.use_log_length)
+    {
+        metric_coords = generate_penner_coordinates(embedding_metric);
+        dirichlet_metric.change_metric(embedding_metric, metric_coords, true, false);
+    }
 
     // build the relaxed constraints
     std::vector<std::pair<int, int>> relaxed_edges = compute_relaxed_edges(relaxed_corners, dirichlet_metric, vtx_reindex, V_map, F_cut);
@@ -364,7 +586,11 @@ void AlignedMetricGenerator::parameterize(bool use_high_precision, bool use_unif
 
     // parameterize the cut mesh in low precision
     if (use_high_precision) {
-#ifdef WITH_MPFR
+#ifndef WITH_MPFR
+        throw std::runtime_error(
+            "the double precision parametrization is not accurate enough and the high precision "
+            "fallback needs MPFR; build with USE_MULTIPRECISION_OVERLAY=ON");
+#else
         mpfr::mpreal::set_default_prec(100);
         std::tie(V_o, F_o, uv_o, FT_o, fn_to_f, endpoints) = parameterize_cut_mesh<mpfr::mpreal>(
             embedding_metric,
@@ -438,7 +664,7 @@ void AlignedMetricGenerator::parameterize(bool use_high_precision, bool use_unif
         if ((uv_length_error.maxCoeff() > 1e-10) || (uv_angle_error.maxCoeff() > 1e-10) || matrix_contains_nan(uv_r) || matrix_contains_nan(V_r))
         {
             spdlog::warn("Falling back to high precision");
-            return parameterize(true);
+            return parameterize(true, use_uniform_bc);
         }
     }
 
@@ -536,41 +762,6 @@ Eigen::MatrixXd generate_feature_aligned_metric(
     aligned_metric_generator.optimize_relaxed(alg_params);
     
     return aligned_metric_generator.get_metric();
-}
-
-std::tuple<
-    Eigen::MatrixXd,
-    Eigen::MatrixXi,
-    Eigen::MatrixXd,
-    Eigen::MatrixXi,
-    std::vector<int>,
-    std::vector<std::pair<int, int>>>
-generate_feature_aligned_parameterization(
-    const Eigen::MatrixXd& V,
-    const Eigen::MatrixXi& F,
-    const std::vector<VertexEdge>& feature_edges,
-    const std::vector<VertexEdge>& hard_feature_edges,
-    const Eigen::MatrixXd& reference_field,
-    const Eigen::VectorXd& theta,
-    const Eigen::MatrixXd& kappa,
-    const Eigen::MatrixXi& period_jump,
-    const NewtonParameters& alg_params)
-{
-    // use utility class
-    MarkedMetricParameters marked_metric_params;
-    AlignedMetricGenerator aligned_metric_generator(
-        V,
-        F,
-        feature_edges,
-        hard_feature_edges,
-        reference_field,
-        theta,
-        kappa,
-        period_jump,
-        marked_metric_params);
-    aligned_metric_generator.optimize_relaxed(alg_params);
-    
-    return aligned_metric_generator.get_parameterization();
 }
 
 

@@ -4,7 +4,7 @@ FetchContent_Declare(
     gmm
     SYSTEM
     GIT_REPOSITORY https://github.com/rjc8237/CoMISo.git
-    GIT_TAG        master   # or a specific commit hash
+    GIT_TAG        93b2dde67a2345793b0d6928e6c2ea04cf4aa5e7 # master, 2026-02-24
 )
 FetchContent_MakeAvailable(gmm)
 

@@ -1,27 +1,19 @@
-// This file is part of penner-optimization, a constrained parametrization library.
-// 
+// This file is part of penner, a constrained parametrization library.
+//
 // Copyright (C) 2026 Ryan Capouellez <rjcapouellez@gmail.com>
-// 
-// This Source Code Form is subject to the terms of the Mozilla Public License 
-// v. 2.0. If a copy of the MPL was not distributed with this file, You can 
-// obtain one at http://mozilla.org/MPL/2.0/.
+//
+// SPDX-License-Identifier: MIT
+// Licensed under the MIT License: see the LICENSE file at the root of the repository.
 
 #include "feature/surgery/stitching.h"
 
-#include "holonomy/core/viewer.h"
-#include "parametrization/refinement.h"
-#include "parametrization/layout.h"
-#include "util/io.h"
 #include "util/vector.h"
 #include "util/vf_mesh.h"
 
-#include "igl/remove_unreferenced.h"
-#include "igl/boundary_loop.h"
+#include "parametrization/layout.h"
+#include "parametrization/refinement.h"
 
-#ifdef ENABLE_VISUALIZATION
-#include "polyscope/point_cloud.h"
-#include "polyscope/surface_mesh.h"
-#endif
+#include <igl/boundary_loop.h>
 
 namespace Penner {
 namespace Feature {

@@ -1,14 +1,12 @@
-// This file is part of penner-optimization, a constrained parametrization library.
-// 
+// This file is part of penner, a constrained parametrization library.
+//
 // Copyright (C) 2026 Ryan Capouellez <rjcapouellez@gmail.com>
-// 
-// This Source Code Form is subject to the terms of the Mozilla Public License 
-// v. 2.0. If a copy of the MPL was not distributed with this file, You can 
-// obtain one at http://mozilla.org/MPL/2.0/.
+//
+// SPDX-License-Identifier: MIT
+// Licensed under the MIT License: see the LICENSE file at the root of the repository.
 
 #include "holonomy/holonomy/marked_penner_cone_metric.h"
 
-#include "util/vector.h"
 #include "holonomy/core/viewer.h"
 #include "holonomy/holonomy/constraint.h"
 #include "holonomy/holonomy/holonomy.h"
@@ -16,8 +14,6 @@
 
 #include "metric/constraint.h"
 #include "metric/projection.h"
-
-#include "conformal_ideal_delaunay/ConformalInterface.hh"
 
 #ifdef ENABLE_VISUALIZATION
 #include "polyscope/surface_mesh.h"
@@ -127,24 +123,26 @@ MarkedPennerConeMetric::MarkedPennerConeMetric(
     const VectorX& metric_coords,
     const std::vector<std::unique_ptr<DualLoop>>& homology_basis_loops,
     const std::vector<Scalar>& kappa)
-    : PennerConeMetric(m, metric_coords)
-    , kappa_hat(kappa)
-    , m_dual_loop_manager(m.n_edges())
+    : MarkedPennerConeMetric(
+        PennerConeMetric(m, metric_coords),
+        homology_basis_loops,
+        kappa)
 {
-    assert(is_valid_mesh(m));
+}
 
+MarkedPennerConeMetric::MarkedPennerConeMetric(
+    const PennerConeMetric& cone_metric,
+    const std::vector<std::unique_ptr<DualLoop>>& homology_basis_loops,
+    const std::vector<Scalar>& kappa)
+    : PennerConeMetric(cone_metric)
+    , kappa_hat(kappa)
+    , m_dual_loop_manager(cone_metric.n_edges())
+{
     int num_basis_loops = homology_basis_loops.size();
     m_homology_basis_loops.reserve(num_basis_loops);
     for (int i = 0; i < num_basis_loops; ++i) {
         m_homology_basis_loops.push_back(homology_basis_loops[i]->clone());
-        m_dual_loop_manager.register_loop_edges(i, m, *homology_basis_loops[i]);
-    }
-
-    // TODO
-    int num_halfedges = m.n_halfedges();
-    original_coords.resize(num_halfedges);
-    for (int h = 0; h < num_halfedges; ++h) {
-        original_coords[h] = 2. * log(l[h]);
+        m_dual_loop_manager.register_loop_edges(i, cone_metric, *homology_basis_loops[i]);
     }
 }
 
@@ -212,37 +210,6 @@ void MarkedPennerConeMetric::operator=(const MarkedPennerConeMetric& m)
     copy_holonomy(m);
 }
 
-
-void MarkedPennerConeMetric::reset_connectivity(const MarkedPennerConeMetric& m)
-{
-    // Halfedge arrays
-    int num_halfedges = n_halfedges();
-    for (int h = 0; h < num_halfedges; ++h) {
-        n[h] = m.n[h];
-        to[h] = m.to[h];
-        f[h] = m.f[h];
-        l[h] = m.l[h];
-        type[h] = m.type[h];
-        R[h] = m.R[h];
-
-        // opp, he2e, e2he do not change
-    }
-
-    // Vertex arrays
-    int num_vertices = n_vertices();
-    for (int v = 0; v < num_vertices; ++v) {
-        out[v] = m.out[v];
-
-        // v_rep, Th_hat, fixed_dof do not change
-    }
-
-    // Face arrays
-    int num_faces = n_faces();
-    for (int f = 0; f < num_faces; ++f) {
-        h[f] = m.h[f];
-    }
-}
-
 void MarkedPennerConeMetric::reset_markings(const MarkedPennerConeMetric& m)
 {
     // Loop data
@@ -264,7 +231,7 @@ void MarkedPennerConeMetric::reset_marked_metric(const MarkedPennerConeMetric& m
     // Clear flip data
     m_is_discrete_metric = false;
     m_flip_seq.clear();
-    PennerConeMetric::reset();
+    reset_flip_sequence();
 }
 
 void MarkedPennerConeMetric::change_metric(
@@ -273,34 +240,11 @@ void MarkedPennerConeMetric::change_metric(
     bool need_jacobian,
     bool do_repeat_flips)
 {
-    // Restore connectivity to that of m
-    reset_connectivity(m);
+    // Change metric in base class
+    PennerConeMetric::change_metric(m, metric_coords, need_jacobian, do_repeat_flips);
 
-    // Change metric coordinates
-    PennerConeMetric::expand_metric_coordinates(metric_coords);
-    std::vector<int> flip_seq = m_flip_seq;
-    spdlog::debug("Repeating {} flips", m_flip_seq.size());
-    m_flip_seq.clear();
-    m_is_discrete_metric = false;
-    m_need_jacobian = need_jacobian;
-    PennerConeMetric::reset();
-
-    // TODO
-    int num_halfedges = m.n_halfedges();
-    original_coords.resize(num_halfedges);
-    for (int h = 0; h < num_halfedges; ++h) {
-        original_coords[h] = 2. * log(l[h]);
-    }
-
-    // Flip back to current connectivity if flag set
-    if (do_repeat_flips) {
-        for (int h : flip_seq) {
-            PennerConeMetric::flip_ccw(h);
-        }
-        spdlog::debug("{} flips performed", m_flip_seq.size());
-    }
-    // Reset markings if using original connectivity
-    else {
+    // If not repeating flips, restore markings
+    if (!do_repeat_flips) {
         reset_markings(m);
     }
 }
@@ -325,16 +269,6 @@ bool MarkedPennerConeMetric::constraint(
         need_jacobian,
         only_free_vertices);
     return true;
-}
-
-Scalar MarkedPennerConeMetric::max_constraint_error() const
-{
-    VectorX cons;
-    MatrixX J_constraint;
-    bool need_jacobian = false;
-    bool only_free_vertices = true;
-    constraint(cons, J_constraint, need_jacobian, only_free_vertices);
-    return cons.cwiseAbs().maxCoeff();
 }
 
 VectorX MarkedPennerConeMetric::constraint(const VectorX& angles)

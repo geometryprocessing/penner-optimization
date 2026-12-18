@@ -1,18 +1,14 @@
-// This file is part of penner-optimization, a constrained parametrization library.
-// 
+// This file is part of penner, a constrained parametrization library.
+//
 // Copyright (C) 2026 Ryan Capouellez <rjcapouellez@gmail.com>
-// 
-// This Source Code Form is subject to the terms of the Mozilla Public License 
-// v. 2.0. If a copy of the MPL was not distributed with this file, You can 
-// obtain one at http://mozilla.org/MPL/2.0/.
+//
+// SPDX-License-Identifier: MIT
+// Licensed under the MIT License: see the LICENSE file at the root of the repository.
 
 #pragma once
 
-#include "feature/core/boundary_path.h"
-#include "feature/core/common.h"
 #include "feature/dirichlet/dirichlet_penner_cone_metric.h"
 #include "feature/feature/features.h"
-#include "holonomy/holonomy/marked_penner_cone_metric.h"
 
 /**
  * @brief Data structure with limited support to refine the faces and edges of a mesh for feature alignment.
@@ -95,6 +91,8 @@ public:
     Mesh<Scalar>& get_mesh() { return m_mesh; }
     const Mesh<Scalar>& get_mesh() const { return m_mesh; }
 
+    const std::vector<int>& get_face_parent() const { return m_face_parent; }
+
 protected:
     int get_new_face();
     int get_new_vertex();
@@ -104,6 +102,7 @@ protected:
 
     Mesh<Scalar> m_mesh;
     std::map<int, std::pair<int, int>> m_endpoints;
+    std::vector<int> m_face_parent;
 
 private:
     virtual int refine_single_face(int face_index);
@@ -117,8 +116,9 @@ private:
  * @return refined vertex positions
  * @return refined face indices
  * @return refined feature edges
+ * @return map from refined faces to parent faces
  */
-std::tuple<Eigen::MatrixXd, Eigen::MatrixXi, std::vector<VertexEdge>> refine_corner_feature_faces(
+std::tuple<Eigen::MatrixXd, Eigen::MatrixXi, std::vector<VertexEdge>, std::vector<int>> refine_corner_feature_faces(
     const FeatureFinder& feature_finder);
 
 /**
@@ -131,8 +131,9 @@ std::tuple<Eigen::MatrixXd, Eigen::MatrixXi, std::vector<VertexEdge>> refine_cor
  * @return refined face indices
  * @return refined feature edges
  * @return refined feature forest edges (spanning or minimal)
+ * @return map from refined faces to parent faces
  */
-std::tuple<Eigen::MatrixXd, Eigen::MatrixXi, std::vector<VertexEdge>, std::vector<VertexEdge>>
+std::tuple<Eigen::MatrixXd, Eigen::MatrixXi, std::vector<VertexEdge>, std::vector<VertexEdge>, std::vector<int>>
 refine_feature_components(const FeatureFinder& feature_finder, bool use_minimal_forest = false);
 
 } // namespace Feature

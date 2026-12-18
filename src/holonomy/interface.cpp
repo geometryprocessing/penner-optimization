@@ -1,33 +1,37 @@
-// This file is part of penner-optimization, a constrained parametrization library.
-// 
+// This file is part of penner, a constrained parametrization library.
+//
 // Copyright (C) 2026 Ryan Capouellez <rjcapouellez@gmail.com>
-// 
-// This Source Code Form is subject to the terms of the Mozilla Public License 
-// v. 2.0. If a copy of the MPL was not distributed with this file, You can 
-// obtain one at http://mozilla.org/MPL/2.0/.
+//
+// SPDX-License-Identifier: MIT
+// Licensed under the MIT License: see the LICENSE file at the root of the repository.
 
 #include "holonomy/interface.h"
 
+#include "metric/interface.h"
 #include "holonomy/core/boundary_basis.h"
 #include "holonomy/core/homology_basis.h"
 #include "field/intrinsic_field.h"
-#include "holonomy/core/quality.h"
-#include "holonomy/holonomy/cones.h"
+#include "field/cross_field.h"
+#include "metric/quality.h"
+#include "field/cones.h"
+#include "field/frame_field.h"
 #include "holonomy/holonomy/holonomy.h"
-#include "holonomy/holonomy/rotation_form.h"
+#include "holonomy/holonomy/constraint.h"
+#include "field/rotation_form.h"
 #include "holonomy/similarity/energy.h"
 #include "util/boundary.h"
 
 #include "metric/cone_metric.h"
 #include "metric/constraint.h"
+#include "optimization/interface.h"
 #include "parametrization/interpolation.h"
+#include "parametrization/parametrize.h"
 #include "parametrization/refinement.h"
 #include "util/io.h"
 #include "util/vector.h"
 
 #include <igl/facet_components.h>
 
-#include "conformal_ideal_delaunay/ConformalIdealDelaunayMapping.hh"
 #include "conformal_ideal_delaunay/ConformalInterface.hh"
 
 #include "geometrycentral/surface/integer_coordinates_intrinsic_triangulation.h"
@@ -74,7 +78,7 @@ std::tuple<MarkedPennerConeMetric, std::vector<int>> generate_marked_metric(
     // Check for invalid cones
     if (!validate_cones(m)) {
         spdlog::info("Fixing invalid cones");
-        fix_cones(m);
+        Field::fix_cones(m);
     }
 
     // Use halfedge mesh method
@@ -126,66 +130,13 @@ generate_metric_from_field(
     // build cones
     bool has_boundary = bnd_loops.size() >= 1;
     std::vector<Scalar> Th_hat =
-        Holonomy::generate_cones_from_rotation_form(m, vtx_reindex, rotation_form, has_boundary);
+        Field::generate_cones_from_rotation_form(m, vtx_reindex, rotation_form, has_boundary);
 
     // build marked metric
-    m.Th_hat = Holonomy::generate_cones_from_rotation_form(m, rotation_form);
+    m.Th_hat = Field::generate_cones_from_rotation_form(m, rotation_form);
     MarkedPennerConeMetric marked_metric = generate_marked_metric_from_mesh(m, rotation_form, marked_metric_params);
 
     return std::make_tuple(marked_metric, vtx_reindex, rotation_form, Th_hat);
-}
-
-VectorX generate_log_edge_lengths(const Mesh<Scalar>& m)
-{
-    // Make copy of mesh delaunay
-    // Get metric coordinates from copy
-    int num_halfedges = m.n_halfedges();
-    VectorX metric_coords(num_halfedges);
-    for (int h = 0; h < num_halfedges; ++h) {
-        metric_coords[h] = 2.0 * log(m.l[h]);
-        if (isnan(metric_coords[h])) spdlog::warn("generating NaN Penner coordinate");
-    }
-
-    return metric_coords;
-}
-
-VectorX generate_penner_coordinates(const Mesh<Scalar>& m)
-{
-    // Make copy of mesh delaunay
-    Mesh<Scalar> m_copy = m;
-    VectorX scale_factors;
-    scale_factors.setZero(m.n_ind_vertices());
-    bool use_ptolemy_flip = false;
-    DelaunayStats del_stats;
-    SolveStats<Scalar> solve_stats;
-    ConformalIdealDelaunay<Scalar>::MakeDelaunay(
-        m_copy,
-        scale_factors,
-        del_stats,
-        solve_stats,
-        use_ptolemy_flip);
-
-    // Get flip sequence
-    const auto& flip_sequence = del_stats.flip_seq;
-    for (auto iter = flip_sequence.rbegin(); iter != flip_sequence.rend(); ++iter) {
-        int flip_index = *iter;
-        if (flip_index < 0) {
-            flip_index = -flip_index - 1;
-        }
-        m_copy.flip_ccw(flip_index);
-        m_copy.flip_ccw(flip_index);
-        m_copy.flip_ccw(flip_index);
-    }
-
-    // Get metric coordinates from copy
-    int num_halfedges = m.n_halfedges();
-    VectorX metric_coords(num_halfedges);
-    for (int h = 0; h < num_halfedges; ++h) {
-        metric_coords[h] = 2.0 * log(m_copy.l[h]);
-        if (isnan(metric_coords[h])) spdlog::warn("generating NaN Penner coordinate");
-    }
-
-    return metric_coords;
 }
 
 void generate_basis_loops(
@@ -197,13 +148,13 @@ void generate_basis_loops(
     // (optionally) generate dual loops on the surface
     // If the mesh is a trivial torus, don't add constraints
     int num_basis_loops = 0;
-    if (is_trivial_torus(m))
+    if (Field::is_trivial_torus(m))
     {
         spdlog::warn("Trivial torus seen");
     }
     if (marked_metric_params.remove_loop_constraints) return;
-    if ((marked_metric_params.remove_trivial_torus) && (is_trivial_torus(m))) return;
-    if (is_trivial_torus(m))
+    if ((marked_metric_params.remove_trivial_torus) && (Field::is_trivial_torus(m))) return;
+    if (Field::is_trivial_torus(m))
     {
         spdlog::warn("Adding constraints for trivial torus");
     }
@@ -264,19 +215,6 @@ void generate_basis_loops(
     }
 }
 
-DiscreteMetric generate_discrete_metric(const Mesh<Scalar>& m) {
-    // Build initial metric and target metric from edge lengths
-    VectorX scale_factors;
-    scale_factors.setZero(m.n_ind_vertices());
-    bool is_hyperbolic = false;
-    InterpolationMesh<Scalar> interpolation_mesh(m, scale_factors, is_hyperbolic);
-
-    // Get initial log length coordinates
-    VectorX log_length_coords = interpolation_mesh.get_halfedge_metric_coordinates();
-    return DiscreteMetric(m, log_length_coords);
-}
-
-
 std::vector<Scalar> compute_kappa(
     const Mesh<Scalar>& discrete_metric,
     const VectorX& rotation_form,
@@ -302,90 +240,23 @@ std::vector<Scalar> compute_kappa(
     return kappa;
 }
 
-void make_free_interior(Mesh<Scalar>& m) {
-    m.fixed_dof = std::vector<bool>(m.n_ind_vertices(), true);
-    auto bd_vertices = find_boundary_vertices(m);
-    for (int vi : bd_vertices) {
-        m.fixed_dof[m.v_rep[vi]] = false;
-    }
-
-    // handle trivial interior case
-    int num_bd_vertices = bd_vertices.size();
-    if (num_bd_vertices == m.n_ind_vertices()) {
-        m.fixed_dof[0] = true;
-    }
-}
-
-void remove_symmetry(const Mesh<Scalar>& _m, Mesh<Scalar>& m) {
-    m.Th_hat = std::vector<Scalar>(m.n_vertices(), 0.);
-    m.fixed_dof = std::vector<bool>(m.n_vertices(), false);
-    arange(m.n_vertices(), m.v_rep);
-    int num_halfedges = m.n_halfedges();
-    for (int hij = 0; hij < num_halfedges; ++hij) {
-        m.type[hij] = 0;
-        // m.R[hij] = 0;
-
-        // split interior cones
-        m.Th_hat[m.v_rep[m.to[hij]]] = _m.Th_hat[_m.v_rep[_m.to[hij]]] / 2.;
-        if (_m.type[hij] == 2) {
-            m.fixed_dof[m.v_rep[m.to[hij]]] = true;
-        } else {
-            m.fixed_dof[m.v_rep[m.to[hij]]] = _m.fixed_dof[_m.v_rep[_m.to[hij]]];
-        }
-    }
-
-    std::vector<int> bd_vertices = find_boundary_vertices(_m);
-    for (int vi : bd_vertices) {
-        m.Th_hat[m.v_rep[vi]] = _m.Th_hat[_m.v_rep[vi]];
-        m.fixed_dof[m.v_rep[vi]] = _m.fixed_dof[_m.v_rep[vi]];
-    }
-}
-
 MarkedPennerConeMetric generate_marked_metric_from_mesh(
     const Mesh<Scalar>& _m,
     const VectorX& rotation_form,
     MarkedMetricParameters marked_metric_params,
     std::vector<int> marked_halfedges)
 {
-    // Optionally remove symmetry structure
-    // TODO: Need to remake cone angles with half values
-    Mesh<Scalar> m = _m;
+    PennerConeMetric cone_metric = generate_cone_metric_from_mesh(_m, marked_metric_params);
 
     // Get initial log length coordinates
-    DiscreteMetric discrete_metric = generate_discrete_metric(m);
-    VectorX log_length_coords = discrete_metric.get_metric_coordinates();
+    DiscreteMetric discrete_metric = generate_discrete_metric(_m);
 
     // compute basis loops
     std::vector<std::unique_ptr<DualLoop>> basis_loops;
-    generate_basis_loops(m, basis_loops, marked_metric_params, marked_halfedges);
+    generate_basis_loops(_m, basis_loops, marked_metric_params, marked_halfedges);
     std::vector<Scalar> kappa = compute_kappa(discrete_metric, rotation_form, basis_loops);
 
-    // optional modifications
-    if (marked_metric_params.free_interior) make_free_interior(m);
-    if (marked_metric_params.remove_symmetry) remove_symmetry(_m, m);
-
-    // if set to free cones, instead mark all free cones
-    if (marked_metric_params.use_free_cones)
-    {
-        std::vector<int> cones = enumerate_cone_vertices(m);
-        if (!cones.empty())
-        {
-            convert_index_vector_to_boolean_array(cones, m.n_ind_vertices(), m.fixed_dof);
-        }
-    }
-
-    // Build initial metric coordinates
-    VectorX metric_coords;
-    if (marked_metric_params.use_initial_zero) {
-        int num_halfedges = m.n_halfedges();
-        metric_coords = VectorX::Zero(num_halfedges);
-    } else if (marked_metric_params.use_log_length) {
-        metric_coords = log_length_coords;
-    } else {
-        metric_coords = generate_penner_coordinates(m);
-    }
-
-    return MarkedPennerConeMetric(m, metric_coords, basis_loops, kappa);
+    return MarkedPennerConeMetric(cone_metric, basis_loops, kappa);
 }
 
 std::tuple<Mesh<Scalar>, std::vector<int>> generate_mesh(
@@ -430,7 +301,7 @@ infer_marked_metric(
     bool use_intrinsic,
     MarkedMetricParameters marked_metric_params)
 {
-    auto [frame_field, field_Th_hat] = Field::generate_cross_field(V, F);
+    auto [frame_field, field_Th_hat] = Field::generate_rosy_field(V, F);
 
     // Convert VF mesh to halfedge
     std::vector<int> vtx_reindex_mesh, indep_vtx, dep_vtx, v_rep, bnd_loops;
@@ -457,11 +328,11 @@ infer_marked_metric(
         rotation_form = generate_intrinsic_rotation_form(m, field_params);
     } else {
         rotation_form =
-            generate_rotation_form_from_cross_field(m, vtx_reindex_mesh, V, F, frame_field);
+            Field::generate_rotation_form_from_cross_field(m, vtx_reindex_mesh, V, F, frame_field);
     }
     bool has_boundary = bnd_loops.size() >= 1;
     std::vector<Scalar> Th_hat =
-        generate_cones_from_rotation_form(m, vtx_reindex_mesh, rotation_form, has_boundary);
+        Field::generate_cones_from_rotation_form(m, vtx_reindex_mesh, rotation_form, has_boundary);
 
     // Generate marked mesh
     auto [marked_metric, vtx_reindex] =
@@ -501,7 +372,7 @@ std::tuple<VectorX, std::vector<Scalar>> generate_intrinsic_rotation_form(
 
     // generate cones from the rotation form
     bool has_bd = (cone_metric->type[0] != 0);
-    Th_hat = generate_cones_from_rotation_form(*cone_metric, vtx_reindex, rotation_form, has_bd);
+    Th_hat = Field::generate_cones_from_rotation_form(*cone_metric, vtx_reindex, rotation_form, has_bd);
 
     return std::make_tuple(rotation_form, Th_hat);
 }
@@ -573,13 +444,13 @@ std::tuple<MarkedPennerConeMetric, VectorX, std::vector<Scalar>> generate_refine
     // Get rotation form and corresponding cones
     Field::FieldParameters field_params;
     VectorX rotation_form = generate_intrinsic_rotation_form(m, field_params);
-    std::vector<Scalar> Th_hat = generate_cones_from_rotation_form(m, rotation_form);
+    std::vector<Scalar> Th_hat = Field::generate_cones_from_rotation_form(m, rotation_form);
     m.Th_hat = Th_hat;
 
     // Check for invalid cones
     if (!validate_cones(m)) {
         spdlog::info("Fixing invalid cones");
-        fix_cones(m);
+        Field::fix_cones(m);
     }
 
     // Set cones and check Guass Bonnet
@@ -717,6 +588,133 @@ void optimize_triangle_quality(MarkedPennerConeMetric& marked_metric, double max
             marked_metric.flip_ccw(h, true);
         }
     }
+}
+
+std::tuple<int, int> get_constraint_outliers(
+    MarkedPennerConeMetric& marked_metric,
+    bool use_interior_vertices,
+    bool use_flat_vertices)
+{
+    bool is_symmetric = (marked_metric.type[0] != 0);
+    int num_vertices = marked_metric.n_vertices();
+    int num_ind_vertices = marked_metric.n_ind_vertices();
+    std::vector<int> bd_vertices = find_boundary_vertices(marked_metric);
+    std::vector<bool> is_bd_vertex(num_ind_vertices, false);
+    for (int vi : bd_vertices) {
+        is_bd_vertex[marked_metric.v_rep[vi]] = true;
+    }
+
+    // get constraint errors
+    VectorX constraint;
+    MatrixX J_constraint;
+    bool need_jacobian = false;
+    bool only_free_vertices = false;
+    marked_metric.constraint(constraint, J_constraint, need_jacobian, only_free_vertices);
+
+    // get cone indices with minimum and maximum defect
+    int i = 0;
+    int j = 0;
+    Scalar flat_angle = (is_symmetric) ? 4. * M_PI : 2. * M_PI;
+    for (int k = 0; k < num_vertices; ++k) {
+        int vi = marked_metric.v_rep[i];
+        int vj = marked_metric.v_rep[j];
+        int vk = marked_metric.v_rep[k];
+
+        // only add (optionally) interior cone pairs at flat vertices
+        if ((use_interior_vertices) && (is_symmetric) && (is_bd_vertex[vk])) continue;
+        if ((use_flat_vertices) && (!float_equal(marked_metric.Th_hat[vk], flat_angle))) continue;
+
+        if (constraint[vk] < constraint[vi]) i = k;
+        if (constraint[vk] > constraint[vj]) j = k;
+    }
+
+    return std::make_tuple(i, j);
+}
+
+std::tuple<int, int> add_optimal_cone_pair(MarkedPennerConeMetric& marked_metric)
+{
+    auto [i, j] = get_constraint_outliers(marked_metric, true, true);
+    spdlog::debug("Adding positive cone at {}", i);
+    spdlog::debug("Adding negative cone at {}", j);
+    bool is_symmetric = (marked_metric.type[0] != 0);
+    Scalar angle_delta = (is_symmetric) ? M_PI : (M_PI / 2.);
+    marked_metric.Th_hat[marked_metric.v_rep[i]] += angle_delta;
+    marked_metric.Th_hat[marked_metric.v_rep[j]] -= angle_delta;
+
+    return std::make_tuple(i, j);
+}
+
+std::tuple<Eigen::MatrixXd, Eigen::MatrixXi, Eigen::MatrixXd, Eigen::MatrixXi, std::vector<int>, std::vector<std::pair<int, int>>>
+parametrize_seamless_metric(
+    const Eigen::MatrixXd& V,
+    const Eigen::MatrixXi& F,
+    const MarkedPennerConeMetric& marked_metric,
+    NewtonParameters alg_params)
+{
+    // Optimize metric
+    auto opt_marked_metric = optimize_metric_angles(marked_metric, alg_params);
+
+    VectorX opt_metric_coords = opt_marked_metric.get_metric_coordinates();
+    return parametrize_metric(V, F, marked_metric, opt_metric_coords);
+}
+
+std::tuple<Eigen::MatrixXd, Eigen::MatrixXi, Eigen::MatrixXd, Eigen::MatrixXi, Eigen::MatrixXd, Eigen::MatrixXd>
+parametrize_seamless(
+    const Eigen::MatrixXd& V,
+    const Eigen::MatrixXi& F,
+    Field::FieldParameters field_params,
+    NewtonParameters alg_params)
+{
+    MarkedMetricParameters marked_metric_params;
+    auto [reference_field, theta, kappa, period_jump] = generate_frame_field(V, F, field_params);
+    auto [V_r, F_r, uv_r, FT_r, reference_field_r, theta_r, kappa_r, period_jump_r] = generate_seamless_parametrization(
+        V,
+        F,
+        reference_field,
+        theta,
+        kappa,
+        period_jump,
+        alg_params);
+    auto [PD1, PD2] = Field::comb_frame_field(V_r, F_r, uv_r, FT_r, reference_field_r, theta_r, period_jump_r);
+    return std::make_tuple(V_r, F_r, uv_r, FT_r, PD1, PD2);
+
+}
+
+std::tuple<
+    Eigen::MatrixXd,
+    Eigen::MatrixXi,
+    Eigen::MatrixXd,
+    Eigen::MatrixXi,
+    Eigen::MatrixXd,
+    Eigen::VectorXd,
+    Eigen::MatrixXd,
+    Eigen::MatrixXi>
+generate_seamless_parametrization(
+    const Eigen::MatrixXd& V,
+    const Eigen::MatrixXi& F,
+    const Eigen::MatrixXd& reference_field,
+    const Eigen::VectorXd& theta,
+    const Eigen::MatrixXd& kappa,
+    const Eigen::MatrixXi& period_jump,
+    NewtonParameters alg_params)
+{
+    MarkedMetricParameters marked_metric_params;
+    auto [marked_metric, vtx_reindex, rotation_form, Th_hat] = generate_metric_from_field(V, F, theta, kappa, period_jump, marked_metric_params);
+    auto [V_r, F_r, uv_r, FT_r, fn_to_f_r, endpoints_r] = parametrize_seamless_metric(V, F, marked_metric, alg_params);
+
+    auto [reference_field_r, theta_r, kappa_r, period_jump_r] = Field::refine_frame_field(
+        F_r,
+        FT_r,
+        fn_to_f_r,
+        endpoints_r,
+        F,
+        reference_field,
+        theta,
+        kappa,
+        period_jump);
+
+    return std::make_tuple(V_r, F_r, uv_r, FT_r, reference_field_r, theta_r, kappa_r, period_jump_r);
+
 }
 
 } // namespace Holonomy

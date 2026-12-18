@@ -1,18 +1,19 @@
-// This file is part of penner-optimization, a constrained parametrization library.
-// 
+// This file is part of penner, a constrained parametrization library.
+//
 // Copyright (C) 2026 Ryan Capouellez <rjcapouellez@gmail.com>
-// 
-// This Source Code Form is subject to the terms of the Mozilla Public License 
-// v. 2.0. If a copy of the MPL was not distributed with this file, You can 
-// obtain one at http://mozilla.org/MPL/2.0/.
+//
+// SPDX-License-Identifier: MIT
+// Licensed under the MIT License: see the LICENSE file at the root of the repository.
 
 #pragma once
 
 #include "holonomy/core/common.h"
-#include "field/field.h"
-#include "holonomy/holonomy/rotation_form.h"
+#include "field/vector_field.h"
+#include "field/rotation_form.h"
 #include "holonomy/holonomy/marked_penner_cone_metric.h"
+#include "holonomy/holonomy/newton.h"
 #include "holonomy/similarity/similarity_penner_cone_metric.h"
+#include "metric/interface.h"
 
 namespace Penner {
 namespace Holonomy {
@@ -21,23 +22,90 @@ namespace Holonomy {
  * @brief Parameters for marked metric construction
  *
  */
-struct MarkedMetricParameters
+struct MarkedMetricParameters : ConeMetricParameters
 {
     typedef HomotopyBasisGenerator::Weighting Weighting;
 
-    bool use_initial_zero = false; // use initial zero Penner coordinates
-    bool use_log_length = false; // use initial log length coordinates instead of Penner
     bool remove_loop_constraints = false; // don't set dual loop holonomy constraints if true
     int max_loop_constraints = -1; // set maximum number of loop constraints if positive
     int max_boundary_constraints = -1; // set maximum number of boundary constraints if positive
     Weighting weighting = Weighting::minimal_homotopy; // weighting for tree-cotree
-    bool remove_symmetry = false; // remove symmetry structure from doubled mesh
-    bool free_interior = false; // remove interior cone constraints
-    // TODO Implement for meshes without features
-    bool use_free_cones = false; // use free cones instead of seamless constraints
     bool remove_trivial_torus = true; // remove loop constraints from trivial torus to make independent
     bool use_connectivity = true; // use connectivity structure for markings
 };
+
+/**
+ * @brief Generate a parametrization satisfying seamless constraints inferred from
+ * a smooth cross-field, optimized with a MIQ method 
+ * 
+ * The parametrization algorithm is based on a modified newton's method.
+ * 
+ * @param V: mesh vertices
+ * @param F: mesh faces
+ * @param field_params: (optional) parameters for field generation
+ * @param alg_params: (optional) parameters for modified Newton method
+ * @return parametrized VF mesh with uv coordinates
+ * @return cross field direction for u coordinate gradient
+ * @return cross field direction for v coordinate gradient
+ */
+std::tuple<Eigen::MatrixXd, Eigen::MatrixXi, Eigen::MatrixXd, Eigen::MatrixXi, Eigen::MatrixXd, Eigen::MatrixXd>
+parametrize_seamless(
+    const Eigen::MatrixXd& V,
+    const Eigen::MatrixXi& F,
+    Field::FieldParameters field_params=Field::FieldParameters(),
+    NewtonParameters alg_params=NewtonParameters());
+
+/**
+ * @brief Generate a parametrization for the metric with given seamless constraints
+ * 
+ * The parametrization algorithm is based on a modified newton's method.
+ * 
+ * @param V: mesh vertices
+ * @param F: mesh faces
+ * @param marked_metric: metric with differentiable seamless constraints
+ * @param alg_params: (optional) parameters for modified Newton method
+ * @return parametrized VF mesh with uv coordinates
+ * @return map from refined faces to original faces
+ * @return map from refined edge vertices to edge endpoints 
+ */
+std::tuple<Eigen::MatrixXd, Eigen::MatrixXi, Eigen::MatrixXd, Eigen::MatrixXi, std::vector<int>, std::vector<std::pair<int, int>>>
+parametrize_seamless_metric(
+    const Eigen::MatrixXd& V,
+    const Eigen::MatrixXi& F,
+    const MarkedPennerConeMetric& marked_metric,
+    NewtonParameters alg_params=NewtonParameters());
+
+/**
+ * @brief Generate a parametrization satisfying seamless constraints inferred from the given cross field.
+ * 
+ * Since the mesh is refined by the parametrization, the cross field also needs to be refined.
+ * 
+ * @param V: mesh vertices
+ * @param F: mesh faces
+ * @param theta: field angles relative to the reference directions
+ * @param kappa: angles across edges between reference directions
+ * @param period_jump: jump in period across edges
+ * @return parametrized VF mesh with uv coordinates
+ * @return refined cross field
+ * 
+ */
+std::tuple<
+    Eigen::MatrixXd,
+    Eigen::MatrixXi,
+    Eigen::MatrixXd,
+    Eigen::MatrixXi,
+    Eigen::MatrixXd,
+    Eigen::VectorXd,
+    Eigen::MatrixXd,
+    Eigen::MatrixXi>
+generate_seamless_parametrization(
+    const Eigen::MatrixXd& V,
+    const Eigen::MatrixXi& F,
+    const Eigen::MatrixXd& reference_field,
+    const Eigen::VectorXd& theta,
+    const Eigen::MatrixXd& kappa,
+    const Eigen::MatrixXi& period_jump,
+    NewtonParameters alg_params=NewtonParameters());
 
 /**
  * @brief Generate a mesh with metric from a VF mesh and cones.
@@ -216,9 +284,6 @@ void regularize_metric(MarkedPennerConeMetric& marked_metric, double max_triangl
  */
 void optimize_triangle_quality(MarkedPennerConeMetric& marked_metric, double max_triangle_quality = 50);
 
-VectorX generate_log_edge_lengths(const Mesh<Scalar>& m);
-VectorX generate_penner_coordinates(const Mesh<Scalar>& m);
-
 void generate_basis_loops(
     const Mesh<Scalar>& m,
     std::vector<std::unique_ptr<DualLoop>>& basis_loops,
@@ -240,7 +305,11 @@ std::vector<Scalar> compute_kappa(
     const VectorX& rotation_form,
     const std::vector<std::unique_ptr<DualLoop>>& basis_loops);
 
-DiscreteMetric generate_discrete_metric(const Mesh<Scalar>& m);
+std::tuple<int, int> get_constraint_outliers(
+    MarkedPennerConeMetric& marked_metric,
+    bool use_interior_vertices=true,
+    bool use_flat_vertices=true);
+std::tuple<int, int> add_optimal_cone_pair(MarkedPennerConeMetric& marked_metric);
 
 } // namespace Holonomy
 } // namespace Penner

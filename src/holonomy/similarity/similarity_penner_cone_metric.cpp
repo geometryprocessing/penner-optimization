@@ -1,10 +1,9 @@
-// This file is part of penner-optimization, a constrained parametrization library.
-// 
+// This file is part of penner, a constrained parametrization library.
+//
 // Copyright (C) 2026 Ryan Capouellez <rjcapouellez@gmail.com>
-// 
-// This Source Code Form is subject to the terms of the Mozilla Public License 
-// v. 2.0. If a copy of the MPL was not distributed with this file, You can 
-// obtain one at http://mozilla.org/MPL/2.0/.
+//
+// SPDX-License-Identifier: MIT
+// Licensed under the MIT License: see the LICENSE file at the root of the repository.
 
 #include "holonomy/similarity/similarity_penner_cone_metric.h"
 
@@ -14,6 +13,7 @@
 #include "holonomy/holonomy/holonomy.h"
 
 #include <set>
+#include <stdexcept>
 
 #include "metric/area.h"
 #include "metric/constraint.h"
@@ -118,7 +118,7 @@ bool NonDelaunay(SimilarityPennerConeMetric& m, int e, SolveStats<Scalar>& solve
                   << xi[hij] + xi[hjk] + xi[hki] << std::endl;
         std::cerr << xi[hji] << ", " << xi[him] << ", " << xi[hmj] << ", "
                   << xi[hji] + xi[him] + xi[hmj] << std::endl;
-        exit(0);
+        throw std::runtime_error("similarity metric: one form is not closed");
     }
 
     Scalar ui = 0;

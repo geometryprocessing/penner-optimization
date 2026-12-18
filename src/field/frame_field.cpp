@@ -1,18 +1,17 @@
-// This file is part of penner-optimization, a constrained parametrization library.
-// 
+// This file is part of penner, a constrained parametrization library.
+//
 // Copyright (C) 2026 Ryan Capouellez <rjcapouellez@gmail.com>
-// 
-// This Source Code Form is subject to the terms of the Mozilla Public License 
-// v. 2.0. If a copy of the MPL was not distributed with this file, You can 
-// obtain one at http://mozilla.org/MPL/2.0/.
+//
+// SPDX-License-Identifier: MIT
+// Licensed under the MIT License: see the LICENSE file at the root of the repository.
 
 #include "field/frame_field.h"
+#include "field/vector_field.h"
 #include "parametrization/refinement.h"
 #include "util/vf_mesh.h"
-#include "util/vector.h"
-#include "util/linear_algebra.h"
 #include "util/map.h"
 
+#include <igl/facet_components.h>
 #include <igl/per_face_normals.h>
 #include <igl/local_basis.h>
 #include <igl/rotate_vectors.h>
@@ -21,163 +20,11 @@
 #include <igl/triangle_triangle_adjacency.h>
 #include <igl/grad.h>
 #include <igl/doublearea.h>
-
-// TODO: Cleaning pass
+#include <stdexcept>
 
 namespace Penner {
 namespace Field {
 
-Eigen::Vector3d generate_reference_direction(
-    const Eigen::MatrixXd& V,
-    const Eigen::MatrixXi& F,
-    int fijk,
-    int local_index)
-{
-    int i = local_index;
-    int j = (i + 1) % 3;
-    int k = (j + 1) % 3;
-    int vj = F(fijk, j);
-    int vk = F(fijk, k);
-    return (V.row(vk) - V.row(vj)).normalized();
-}
-
-Eigen::MatrixXd generate_reference_field(
-    const Eigen::MatrixXd& V,
-    const Eigen::MatrixXi& F)
-{
-    int num_faces = F.rows();
-    int local_index = 1;
-    Eigen::MatrixXd reference_field(num_faces, 3);
-    for (int fijk = 0; fijk < num_faces; ++fijk) {
-        reference_field.row(fijk) = generate_reference_direction(V, F, fijk, local_index);
-    }
-
-    return reference_field;
-}
-
-Eigen::MatrixXd generate_reference_field(
-    const Eigen::MatrixXd& V,
-    const Eigen::MatrixXi& F,
-    const Eigen::VectorXi& reference_corner)
-{
-    int num_faces = F.rows();
-    Eigen::MatrixXd reference_field(num_faces, 3);
-    for (int fijk = 0; fijk < num_faces; ++fijk)
-    {
-        int local_index = reference_corner[fijk];
-        reference_field.row(fijk) = generate_reference_direction(V, F, fijk, local_index);
-    }
-
-    return reference_field;
-}
-
-Eigen::MatrixXd generate_frame_field(
-    const Eigen::MatrixXd& V,
-    const Eigen::MatrixXi& F,
-    const Eigen::MatrixXd& reference_field,
-    const Eigen::VectorXd& theta)
-{
-    Eigen::MatrixXd B1, B2, B3;
-    igl::local_basis(V, F, B1, B2, B3);
-    return igl::rotate_vectors(reference_field, theta, B1, B2);
-}
-
-void write_rosy_field(
-    const std::string& output_filename,
-    const Eigen::MatrixXd& V,
-    const Eigen::MatrixXi& F,
-    const Eigen::MatrixXd& reference_field,
-    const Eigen::VectorXd& theta)
-{
-    Eigen::MatrixXd rosy_field = generate_frame_field(V, F, reference_field, theta);
-
-    std::ofstream field_file(output_filename, std::ios::out | std::ios::trunc);
-    field_file << F.rows() << std::endl;
-    field_file << "4" << std::endl;
-    for (int f = 0; f < F.rows(); ++f)
-    {
-        for (int j : {0 , 1, 2})
-        {
-            field_file << std::fixed << std::setprecision(17) << rosy_field(f, j) << " ";
-        }
-
-        field_file << std::endl;
-    }
-
-    field_file.close();
-}
-
-// difference of principal curvatures relative to their total magnitude
-Scalar compute_relative_anisotropy(Scalar max_val, Scalar min_val)
-{
-    return abs(max_val - min_val) / (abs(max_val) + abs(min_val));
-}
-
-
-// absolute difference of principal curvatures
-Scalar compute_absolute_anisotropy(Scalar max_val, Scalar min_val)
-{
-    return abs(max_val - min_val);
-}
-
-
-// mean of two principal curvatures
-Scalar compute_mean_anisotropy(Scalar max_val, Scalar min_val)
-{
-    return (max_val + min_val) / 2.;
-}
-
-
-// this measurement is near 0 for parabolic regions and near 1 for highly anisotropic regions
-Scalar compute_parabolic_anisotropy(Scalar max_val, Scalar min_val)
-{
-    return abs(abs(max_val) - abs(min_val)) / max(abs(max_val), abs(min_val));
-}
-
-std::tuple<Eigen::MatrixXd, std::vector<bool>> compute_field_direction(
-    const Eigen::MatrixXd& V,
-    const Eigen::MatrixXi& F,
-    int radius,
-    Scalar abs_threshold,
-    Scalar rel_threshold,
-    Scalar sample_rate)
-{
-    //auto[max_direction, min_direction, _max_curvature, _min_curvature] = compute_facet_principal_curvature(V, F, radius);
-    //auto[_max_direction, _min_direction, max_curvature, min_curvature] = compute_facet_principal_curvature(V, F, 3);
-    auto[max_direction, min_direction, max_curvature, min_curvature] = compute_facet_principal_curvature(V, F, radius);
-    int num_faces = F.rows();
-    std::vector<bool> is_fixed_direction(num_faces, false);
-    for (int fijk = 0; fijk < num_faces; ++fijk)
-    {
-        Scalar kmax = max_curvature[fijk];
-        Scalar kmin = min_curvature[fijk];
-        if (compute_mean_anisotropy(kmax, kmin) < abs_threshold) continue;
-        if (compute_parabolic_anisotropy(kmax, kmin) < rel_threshold) continue;
-        is_fixed_direction[fijk] = true;
-    }
-
-    if (sample_rate < 1)
-    {
-        // shuffle directions
-        std::vector<int> fixed_directions;
-        convert_boolean_array_to_index_vector(is_fixed_direction, fixed_directions);
-        std::vector<int> shuffled_directions = shuffle_map_image(fixed_directions);
-
-        // compute number of sampled directions
-        int num_fixed_directions = fixed_directions.size();
-        int num_sampled_directions = sample_rate * num_fixed_directions;
-        num_sampled_directions = std::min<int>(num_sampled_directions, num_fixed_directions);
-
-        // get first n shuffled directions
-        is_fixed_direction = std::vector<bool>(num_faces, false);
-        for (int i = 0; i < num_sampled_directions; ++i)
-        {
-            is_fixed_direction[shuffled_directions[i]] = true;
-        }
-    }
-
-    return std::make_tuple(max_direction, is_fixed_direction);
-}
 
 std::tuple<Eigen::MatrixXd, Eigen::VectorXd, Eigen::MatrixXd, Eigen::MatrixXi>
 generate_frame_field(
@@ -232,7 +79,8 @@ generate_frame_field(
             radius,
             field_params.abs_anisotropy / bb_diag,
             field_params.rel_anisotropy,
-            0.05);
+            0.1);
+            //0.05);
 
         // compute normals for angle computations
         Eigen::MatrixXd N;
@@ -320,47 +168,6 @@ void write_frame_field(
     field_file.close();
 }
 
-Eigen::MatrixXd load_rosy_field(const std::string& input_filename)
-{
-    // Open file
-    spdlog::debug("opening field at {}", input_filename);
-    std::ifstream input_file(input_filename);
-    if (!input_file) return {};
-
-    // get number of faces
-    std::string line;
-    std::getline(input_file, line);
-    std::istringstream iss(line);
-    int num_faces;
-    iss >> num_faces;
-    spdlog::debug("{} faces", num_faces);
-    std::getline(input_file, line); // skip start line
-
-    // initialize vectors
-    Eigen::MatrixXd frame_field(num_faces, 3);
-
-    // Read file one face at a time
-    int f = 0;
-    while ((f < num_faces) && (std::getline(input_file, line))) {
-        std::istringstream iss(line);
-        for (int i : {0 , 1, 2})
-        {
-            iss >> frame_field(f, i);
-        }
-
-        ++f;
-    }
-
-    if (num_faces != f)
-    {
-        spdlog::error("Number of faces inconsistent with number of lines");
-    }
-
-    // Close file
-    input_file.close();
-    return frame_field;
-}
-
 Eigen::VectorXd rotate_vector(
                     const Eigen::VectorXd& vec,
                     double angle,
@@ -379,8 +186,51 @@ Eigen::VectorXd rotate_vector(
     return norm*cos(a) * B1 + norm*sin(a) * B2;
 }
 
-std::tuple<int, int>
+std::tuple<std::vector<int>, std::vector<int>>
 find_u_aligned_edges(
+    const Eigen::MatrixXd& uv,
+    const Eigen::MatrixXi& FT)
+{
+    Eigen::MatrixXi TT, TTi;
+    igl::triangle_triangle_adjacency(FT, TT, TTi);
+    Eigen::ArrayXX<bool> is_boundary_edge = (TT.array() < 0);
+
+    // get face components
+    int N = uv.rows();
+    Eigen::VectorXi C;
+    int num_components = igl::facet_components(FT, C);
+    spdlog::info("combing field on {} components", num_components);
+    std::vector<double> min_v_diffs(num_components, 1e10);
+    std::vector<int> min_faces(num_components, -1);
+    std::vector<int> min_edges(num_components, -1);
+
+    for (int fijk = 0; fijk < FT.rows(); ++fijk)
+    {
+        for (int i = 0; i < 3; ++i)
+        {
+            if (!is_boundary_edge(fijk, i)) continue;
+            int ci = C[fijk];
+
+            int vi = FT(fijk, (i + 0) % 3);
+            int vj = FT(fijk, (i + 1) % 3);
+            double signed_u_diff = uv(vj, 0) - uv(vi, 0);
+            if (signed_u_diff < 0.) continue;
+
+            double v_diff = abs(uv(vj, 1) - uv(vi, 1));
+            if (v_diff < min_v_diffs[ci]) {
+                min_v_diffs[ci] = v_diff;
+                min_faces[ci] = fijk;
+                min_edges[ci] = i;
+            }
+        }
+    }
+
+    return std::make_tuple(min_faces, min_edges);
+
+}
+
+std::tuple<int, int>
+find_u_aligned_edge(
     const Eigen::MatrixXd& uv,
     const Eigen::MatrixXi& FT)
 {
@@ -423,11 +273,53 @@ std::tuple<Eigen::VectorXi, std::deque<int>, Eigen::VectorXi> initialize_matchin
     const Eigen::MatrixXd& B1,
     const Eigen::MatrixXd& B2)
 {   
+    Eigen::VectorXi matchings = Eigen::VectorXi::Constant(F.rows(), 0);
+    std::deque<int> d;
+    Eigen::VectorXi mark = Eigen::VectorXi::Constant(F.rows(), 0);
+
+    std::vector<int> min_faces, min_edges;
+    std::tie(min_faces, min_edges) = find_u_aligned_edges(uv, FT);
+    int num_components = min_edges.size();
+    for (int ci = 0; ci < num_components; ++ci)
+    {
+        int fijk = min_faces[ci];
+        int i = min_edges[ci];
+        int vi = F(fijk, (i + 0) % 3);
+        int vj = F(fijk, (i + 1) % 3);
+        Eigen::VectorXd dij = V.row(vj) - V.row(vi);
+        dij.normalize();
+        double min = (frame_field.row(fijk) - dij.transpose()).norm();
+        for (int i = 1; i < 4; ++i)
+        {
+            Eigen::VectorXd rot_dfijk = rotate_vector(frame_field.row(fijk), i * (igl::PI / 2.0), B1.row(fijk), B2.row(fijk));
+            double curr_diff = (rot_dfijk - dij).norm();
+            if (curr_diff < min)
+            {
+                min = curr_diff;
+                matchings[fijk] = i;
+            }
+        }
+        d.push_back(fijk);
+        mark[fijk] = 1;
+    }
+
+    return { matchings, d, mark };
+}
+
+std::tuple<Eigen::VectorXi, std::deque<int>, Eigen::VectorXi> _initialize_matchings(
+    const Eigen::MatrixXd& V,
+    const Eigen::MatrixXi& F,
+    const Eigen::MatrixXd& uv,
+    const Eigen::MatrixXi& FT,
+    const Eigen::MatrixXd& frame_field, 
+    const Eigen::MatrixXd& B1,
+    const Eigen::MatrixXd& B2)
+{   
     Eigen::VectorXi matchings = Eigen::VectorXi::Constant(FT.rows(), 0);
     std::deque<int> d;
     Eigen::VectorXi mark = Eigen::VectorXi::Constant(FT.rows(), 0);
 
-    auto [fijk, i] = find_u_aligned_edges(uv, FT);
+    auto [fijk, i] = find_u_aligned_edge(uv, FT);
     int vi = F(fijk, (i + 0) % 3);
     int vj = F(fijk, (i + 1) % 3);
     Eigen::VectorXd dij = V.row(vj) - V.row(vi);
@@ -573,9 +465,9 @@ comb_frame_field(
     Eigen::MatrixXd PD1 = igl::rotate_vectors(frame_field, u_angles, B1, B2);
     Eigen::MatrixXd PD2 = igl::rotate_vectors(frame_field, v_angles, B1, B2);
 
-    auto [phase, PD1_r, PD2_r] = maximize_combed_frame_alignment(V, F, uv, FT, PD1, PD2);
+    //auto [phase, PD1_r, PD2_r] = maximize_combed_frame_alignment(V, F, uv, FT, PD1, PD2);
     
-    return {PD1_r, PD2_r};
+    return {PD1, PD2};
 }
 
 std::tuple<Eigen::MatrixXd, Eigen::MatrixXd> 
@@ -583,8 +475,7 @@ load_combed_field(const std::string& ffield_file)
 {
     std::ifstream inf(ffield_file);
     if (!inf) {
-        spdlog::error("Failed to load frame field file\n");
-        exit(EXIT_FAILURE);
+        throw std::runtime_error("Failed to load frame field file " + ffield_file);
     }
     spdlog::info("aligning to frame field file\n");
     
@@ -700,7 +591,7 @@ load_frame_field(const std::string& filename)
     return std::make_tuple(reference_field, theta, kappa, period_jump);
 }
 
-std::vector<Scalar> compute_cone_angle( 
+std::vector<Scalar> compute_frame_field_cones( 
     const Eigen::MatrixXd& V,
     const Eigen::MatrixXi& F,
     const Eigen::MatrixXd& kappa,
@@ -726,27 +617,6 @@ std::vector<Scalar> compute_cone_angle(
     }
 
     return Th_hat;
-}
-
-Eigen::VectorXd infer_theta(
-    const Eigen::MatrixXd& V,
-    const Eigen::MatrixXi& F,
-    const Eigen::VectorXi& reference_corner,
-    const Eigen::MatrixXd& direction_field)
-{
-    Eigen::MatrixXd N;
-    igl::per_face_normals(V, F, N);
-
-    Eigen::MatrixXd reference_field = generate_reference_field(V, F, reference_corner);
-    int num_faces = F.rows();
-    Eigen::VectorXd theta(num_faces);
-    for (int f = 0; f < num_faces; ++f)
-    {
-        // TODO: Check if can replace sign by reversing order, i.e., the signed angle is anticommutative
-        theta[f] = -signed_angle<Eigen::Vector3d>(direction_field.row(f), reference_field.row(f), N.row(f));
-    }
-
-    return theta;
 }
 
 std::tuple<Eigen::MatrixXd, Eigen::VectorXd, Eigen::MatrixXd, Eigen::MatrixXi> refine_frame_field(

@@ -1,24 +1,19 @@
-// This file is part of penner-optimization, a constrained parametrization library.
-// 
+// This file is part of penner, a constrained parametrization library.
+//
 // Copyright (C) 2026 Ryan Capouellez <rjcapouellez@gmail.com>
-// 
-// This Source Code Form is subject to the terms of the Mozilla Public License 
-// v. 2.0. If a copy of the MPL was not distributed with this file, You can 
-// obtain one at http://mozilla.org/MPL/2.0/.
+//
+// SPDX-License-Identifier: MIT
+// Licensed under the MIT License: see the LICENSE file at the root of the repository.
 
 #include "optimization/metric_optimization/explicit_optimization.h"
 
-#include <Eigen/SparseLU>
-#include <Eigen/SparseQR>
-#include "metric/constraint.h"
-#include "util/embedding.h"
-#include "optimization/metric_optimization/energies.h"
-#include "metric/globals.h"
 #include "util/io.h"
+#include "util/linear_algebra.h"
+#include "util/vector.h"
+
+#include "metric/shear.h"
 #include "optimization/metric_optimization/nonlinear_optimization.h"
 #include "metric/projection.h"
-#include "metric/shear.h"
-#include "util/vector.h"
 
 /// FIXME Do cleaning pass
 
@@ -314,7 +309,7 @@ VectorX compute_codomain_coordinates(
     Eigen::SimplicialLDLT<Eigen::SparseMatrix<Scalar>> solver;
     solver.compute(inner_product_matrix);
     VectorX codomain_coords = solver.solve(rhs);
-    SPDLOG_DEBUG(vector_equal(
+    SPDLOG_DEBUG(vector_equal<VectorX>(
         constraint_domain_matrix * domain_coords + constraint_codomain_matrix * codomain_coords,
         metric_coords));
     return codomain_coords;
@@ -506,7 +501,7 @@ VectorX optimize_domain_coordinates(
     // Create per iteration data log if an output directory is specified
     std::filesystem::path data_log_path;
     if (!output_dir.empty()) {
-        data_log_path = join_path(output_dir, "iteration_data_log.csv");
+        data_log_path = join_path(output_dir, "iteration_data_log.csv").string();
         initialize_explicit_data_log(data_log_path);
     }
     spdlog::get("optimize_metric")

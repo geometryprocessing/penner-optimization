@@ -1,14 +1,18 @@
-// This file is part of penner-optimization, a constrained parametrization library.
-// 
+// This file is part of penner, a constrained parametrization library.
+//
 // Copyright (C) 2026 Ryan Capouellez <rjcapouellez@gmail.com>
-// 
-// This Source Code Form is subject to the terms of the Mozilla Public License 
-// v. 2.0. If a copy of the MPL was not distributed with this file, You can 
-// obtain one at http://mozilla.org/MPL/2.0/.
+//
+// SPDX-License-Identifier: MIT
+// Licensed under the MIT License: see the LICENSE file at the root of the repository.
+
+/**
+ * @brief Methods to generate a smooth cross field on a halfedge mesh using only
+ * the intrinsic metric, with curvature alignment for extrinsic geoemtry
+ * 
+ */
 
 #pragma once
 
-#include "metric/common.h"
 #include "metric/cone_metric.h"
 
 // TODO: This needs a lot of cleanup. To make it clean:
@@ -25,21 +29,15 @@ namespace Field {
  */
 struct FieldParameters
 {
-    int min_cone = 0; // minimum allowed cone angle in the cross field
-    bool fix_cone_pair = false; // collapse infeasible cone pair on a torus
+    int min_cone = 1; // minimum allowed cone angle in the cross field
+    bool fix_cone_pair = true; // collapse infeasible cone pair on a torus
     bool collapse_cones = false; // collapse as many cones as possible TODO
     bool use_roundings = true; // round away from zero
-    bool use_principal_directions = false; // round away from zero
+    bool use_principal_directions = true; // round away from zero
     Scalar min_cone_pair_distance = 0.; // minimum relative cone pair distance for fitting
     Scalar rel_anisotropy=0.9;
     Scalar abs_anisotropy=0.2;
 };
-
-std::tuple<Eigen::MatrixXd, Eigen::MatrixXd, Eigen::VectorXd, Eigen::VectorXd>
-compute_facet_principal_curvature(
-    const Eigen::MatrixXd& V,
-    const Eigen::MatrixXi& F,
-    int radius=5);
 
 class IntrinsicNRosyField
 {
@@ -160,6 +158,7 @@ public:
     void remove_greedy_cone_pairs(const Mesh<Scalar>& m);
     void fix_cone_pair(const Mesh<Scalar>& m);
     void fix_zero_cones(const Mesh<Scalar>& m);
+    void move_nearby_cones(const Mesh<Scalar>& m);
     void collapse_adjacent_cones(const Mesh<Scalar>& m);
     void collapse_nearby_cones(const Mesh<Scalar>& m);
 

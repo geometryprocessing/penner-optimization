@@ -1,29 +1,25 @@
-// This file is part of penner-optimization, a constrained parametrization library.
-// 
+// This file is part of penner, a constrained parametrization library.
+//
 // Copyright (C) 2026 Ryan Capouellez <rjcapouellez@gmail.com>
-// 
-// This Source Code Form is subject to the terms of the Mozilla Public License 
-// v. 2.0. If a copy of the MPL was not distributed with this file, You can 
-// obtain one at http://mozilla.org/MPL/2.0/.
+//
+// SPDX-License-Identifier: MIT
+// Licensed under the MIT License: see the LICENSE file at the root of the repository.
 
 #include "parametrization/refinement.h"
-#include <igl/boundary_facets.h>
 #include <igl/boundary_loop.h>
 #include <igl/doublearea.h>
-#include <igl/facet_components.h>
 #include <igl/flipped_triangles.h>
 #include <igl/is_edge_manifold.h>
-#include <igl/is_vertex_manifold.h>
-#include <igl/remove_duplicate_vertices.h>
 #include <igl/remove_unreferenced.h>
+
 #include <set>
 #include <stack>
-#include "metric/area.h"
+
 #include "conformal_ideal_delaunay/Halfedge.hh"
 #include "util/io.h"
-#include "parametrization/triangulation.h"
 #include "util/vector.h"
 #include "util/vf_mesh.h"
+#include "parametrization/triangulation.h"
 
 #if ENABLE_VISUALIZATION
 #include "polyscope/point_cloud.h"
@@ -376,6 +372,10 @@ void build_faces(
     FV_to_NOB(F, next_he, opposite, bnd_loops, vtx_reindex, corner_to_he, he_to_corner);
     NOB_to_connectivity(next_he, opposite, bnd_loops, m);
 
+    // augment Fn_to_F for boundary faces, mapping them all to 0
+    int num_faces = F.rows();
+    auto orig_face = [&](int h) { return (m.f[h] < num_faces) ? Fn_to_F[m.f[h]] : -1; };
+
     // get original vertices
     int num_vertices = m.out.size();
     std::vector<bool> is_original_vertex(num_vertices, false);
@@ -393,8 +393,11 @@ void build_faces(
     std::vector<bool> is_end_halfedge(num_halfedges, false);
     for (int hij = 0; hij < num_halfedges; ++hij)
     {
+        // check if boundary face
+        if (orig_face(hij) == -1) continue;
+
         // check if interior edge
-        if (Fn_to_F[m.f[hij]] == Fn_to_F[m.f[m.opp[hij]]]) continue;
+        if (orig_face(hij) == orig_face(m.opp[hij])) continue;
 
         int vi = m.to[m.opp[hij]];
         int vj = m.to[hij];
@@ -406,15 +409,18 @@ void build_faces(
     std::vector<int> next_bd(num_halfedges, -1);
     for (int hij = 0; hij < num_halfedges; ++hij)
     {
+        // check if boundary face
+        if (orig_face(hij) == -1) continue;
+
         // check if interior edge
-        if (Fn_to_F[m.f[hij]] == Fn_to_F[m.f[m.opp[hij]]]) continue;
+        if (orig_face(hij) == orig_face(m.opp[hij])) continue;
 
         // check if terminal
         //if (is_original_vertex[m.to[hij]]) continue;
 
         // iterate until find next boundary edge
         int hjk = m.n[hij];
-        while (Fn_to_F[m.f[hjk]] == Fn_to_F[m.f[m.opp[hjk]]])
+        while (orig_face(hjk) == orig_face(m.opp[hjk]))
         {
             hjk = m.n[m.opp[hjk]];
         }
@@ -434,7 +440,7 @@ void build_faces(
         if (!is_start_halfedge[hij]) continue;
 
         // get current face
-        int Fijk = Fn_to_F[m.f[hij]];
+        int Fijk = orig_face(hij);
         if (is_face_done[Fijk]) continue;
 
         int h = hij;
@@ -449,7 +455,7 @@ void build_faces(
                 int j = (i + 2) % 3;
                 corner_v_points[Fijk][I].push_back(F(f, j));
                 corner_uv_points[Fijk][I].push_back(F_uv(f, j));
-                halfedge_map(Fijk, i) = I;
+                halfedge_map(f, i) = I;
                 h = next_bd[h];
             }
 
@@ -461,6 +467,8 @@ void build_faces(
 
             h = next_bd[h];
         }
+
+        is_face_done[Fijk] = true;
     }
 }
 
@@ -1183,8 +1191,8 @@ bool RefinementMesh::triangulate_face(
     }
 
     // FIXME
-    if (face_triangles.size() > 1) {
-        spdlog::trace("Triangulating face {} with {} subfaces", face_index, face_triangles.size());
+    if (vertices.size() > 3) {
+        spdlog::trace("Triangulating face {} with {} vertices", face_index, vertices.size());
         spdlog::trace("Face vertices are {}", formatted_vector(vertex_indices));
     }
 

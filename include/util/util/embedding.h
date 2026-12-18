@@ -1,25 +1,30 @@
-// This file is part of penner-optimization, a constrained parametrization library.
-// 
+// This file is part of penner, a constrained parametrization library.
+//
 // Copyright (C) 2026 Ryan Capouellez <rjcapouellez@gmail.com>
-// 
-// This Source Code Form is subject to the terms of the Mozilla Public License 
-// v. 2.0. If a copy of the MPL was not distributed with this file, You can 
-// obtain one at http://mozilla.org/MPL/2.0/.
+//
+// SPDX-License-Identifier: MIT
+// Licensed under the MIT License: see the LICENSE file at the root of the repository.
+
+/**
+ * @brief Generate maps between edges and halfedges, as well as edges and unique
+ * representative edges in doubled symmetric meshes.
+ * 
+ * Also methods to expand symmetric functions defined on unique representative edges
+ * embedded in a symmetric mesh to per edge and per halfedge functions on the
+ * full symmetric mesh. Conventions:
+ *   E denotes an edge in the embedded mesh
+ *   V denotes a vertex in the embedded mesh
+ *   e denotes an edge in the double mesh
+ *   h denotes a halfedge in the double mesh
+ *   v denotes a vertex in the double mesh
+ */
 
 #pragma once
 
 #include "util/common.h"
+#include "conformal_ideal_delaunay/OverlayMesh.hh"
 
 namespace Penner {
-
-// Methods to expand symmetric functions defined on unique representative edges
-// embedded in a symmetric mesh to per edge and per halfedge functions on the
-// full symmetric mesh. Conventions:
-//     E denotes an edge in the embedded mesh
-//     V denotes a vertex in the embedded mesh
-//     e denotes an edge in the double mesh
-//     h denotes a halfedge in the double mesh
-//     v denotes a vertex in the double mesh
 
 /// Data structure to store maps from full doubled mesh halfedge indices to edge indices
 /// and to embedded mesh edge indices. Also includes lists of free and fixed vertices and

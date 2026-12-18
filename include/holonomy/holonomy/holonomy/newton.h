@@ -1,19 +1,19 @@
-// This file is part of penner-optimization, a constrained parametrization library.
-// 
+// This file is part of penner, a constrained parametrization library.
+//
 // Copyright (C) 2026 Ryan Capouellez <rjcapouellez@gmail.com>
-// 
-// This Source Code Form is subject to the terms of the Mozilla Public License 
-// v. 2.0. If a copy of the MPL was not distributed with this file, You can 
-// obtain one at http://mozilla.org/MPL/2.0/.
+//
+// SPDX-License-Identifier: MIT
+// Licensed under the MIT License: see the LICENSE file at the root of the repository.
 
 #pragma once
 
-#include "holonomy/core/common.h"
 #include "util/io.h"
+#include "holonomy/core/common.h"
 #include "holonomy/holonomy/marked_penner_cone_metric.h"
-#include <igl/Timer.h>
+#include "optimization/metric_optimization/energy_functor.h"
 
 #include <igl/Timer.h>
+
 
 /**
  * @brief Modified Newton method to find a Marked Penner Cone Metric satisfying holonomy
@@ -46,11 +46,9 @@ struct NewtonParameters
     Scalar bound_norm_thres = 1e-8; // line step threshold to stop bounding the error norm
     Scalar armijo_rate = 0.; // parameter for armijo decrease condition
 
-#ifdef USE_SUITESPARSE
-    std::string solver = "cholmod"; // solver to use for pseudoinverse computation
-#else
-    std::string solver = "ldlt"; // solver to use for pseudoinverse computation
-#endif
+    // solver to use for pseudoinverse computation: "ldlt" in every build, so that results do not
+    // depend on PENNER_WITH_GPL; "cholmod" (SuiteSparse) can fail on the feature-aligned systems
+    std::string solver = "ldlt";
 };
 
 /**
@@ -198,6 +196,7 @@ protected:
     // logging methods
     void initialize_logging();
     void initialize_metric_status_log(MarkedPennerConeMetric& marked_metric);
+    void close_metric_status_log();
 
     virtual void initialize_data_log();
     virtual void write_data_log_entry();

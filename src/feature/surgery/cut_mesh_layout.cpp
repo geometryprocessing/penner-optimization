@@ -1,25 +1,25 @@
-// This file is part of penner-optimization, a constrained parametrization library.
-// 
+// This file is part of penner, a constrained parametrization library.
+//
 // Copyright (C) 2026 Ryan Capouellez <rjcapouellez@gmail.com>
-// 
-// This Source Code Form is subject to the terms of the Mozilla Public License 
-// v. 2.0. If a copy of the MPL was not distributed with this file, You can 
-// obtain one at http://mozilla.org/MPL/2.0/.
+//
+// SPDX-License-Identifier: MIT
+// Licensed under the MIT License: see the LICENSE file at the root of the repository.
 
 #include "feature/surgery/cut_mesh_layout.h"
 
+#include "util/vector.h"
 #include "util/vf_mesh.h"
 
-#include "parametrization/interpolation.h"
+#include "conformal_ideal_delaunay/ConformalInterface.hh"
 #include "parametrization/layout.h"
 #include "parametrization/parametrize.h"
-
-#include "feature/feature/error.h"
 #include "feature/core/component_mesh.h"
 
-#include "conformal_ideal_delaunay/ConformalIdealDelaunayMapping.hh"
-#include "conformal_ideal_delaunay/ConformalInterface.hh"
-#include "conformal_ideal_delaunay/Layout.hh"
+// overlay graph management
+#include "parametrization/interpolation.h"
+
+// check edge alignment
+#include "feature/feature/error.h"
 
 #include <igl/facet_components.h>
 
@@ -73,10 +73,11 @@ parameterize_cut_mesh(
         const auto& he_index = he_maps[i];
 
         // get initial and final metric coordinates
-        VectorX metric_init = Holonomy::generate_penner_coordinates(embedding_component);
+        VectorX metric_init = generate_penner_coordinates(embedding_component);
+        //VectorX metric_init(mesh_component.n_halfedges());
         VectorX metric_coords(mesh_component.n_halfedges());
         for (int i = 0; i < mesh_component.n_halfedges(); ++i) {
-        //    metric_init[i] = 2. * log(init_component.l[i]);
+            //metric_init[i] = 2. * log(init_component.l[i]);
             metric_coords[i] = 2. * log(mesh_component.l[i]);
         }
         PennerConeMetric component_init(mesh_component, metric_init);
@@ -105,7 +106,7 @@ parameterize_cut_mesh(
 
         // Generate overlay
         std::vector<bool> is_cut = {};
-        std::string component_layout_path = join_path(output_dir, "component_" + std::to_string(i) + ".obj");
+        std::string component_layout_path = join_path(output_dir, "component_" + std::to_string(i) + ".obj").string();
         auto vf_res = generate_VF_mesh_from_halfedge_metric<OverlayScalar>(
             V_component,
             embedding_component,
@@ -114,8 +115,7 @@ parameterize_cut_mesh(
             component_metric.get_metric_coordinates(),
             is_cut,
             false,
-            use_uniform_bc,
-            "");
+            use_uniform_bc);
         OverlayMesh<OverlayScalar> m_o = std::get<0>(vf_res);
         Eigen::MatrixXd V_o = std::get<1>(vf_res);
         Eigen::MatrixXi F_o = std::get<2>(vf_res);

@@ -1,16 +1,21 @@
-// This file is part of penner-optimization, a constrained parametrization library.
-// 
+// This file is part of penner, a constrained parametrization library.
+//
 // Copyright (C) 2026 Ryan Capouellez <rjcapouellez@gmail.com>
-// 
-// This Source Code Form is subject to the terms of the Mozilla Public License 
-// v. 2.0. If a copy of the MPL was not distributed with this file, You can 
-// obtain one at http://mozilla.org/MPL/2.0/.
+//
+// SPDX-License-Identifier: MIT
+// Licensed under the MIT License: see the LICENSE file at the root of the repository.
+
+/**
+ * @brief Various Penner coordinate energies to optimize for a similarity metric,
+ * including distortion of the scaled metric and the scale jumps across edges
+ * 
+ */
 
 #pragma once
 
-#include "holonomy/core/common.h"
 #include "holonomy/similarity/similarity_penner_cone_metric.h"
 
+// extending energy functor class
 #include "optimization/metric_optimization/energy_functor.h"
 
 namespace Penner {

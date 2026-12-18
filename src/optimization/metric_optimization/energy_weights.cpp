@@ -1,22 +1,15 @@
-// This file is part of penner-optimization, a constrained parametrization library.
-// 
+// This file is part of penner, a constrained parametrization library.
+//
 // Copyright (C) 2026 Ryan Capouellez <rjcapouellez@gmail.com>
-// 
-// This Source Code Form is subject to the terms of the Mozilla Public License 
-// v. 2.0. If a copy of the MPL was not distributed with this file, You can 
-// obtain one at http://mozilla.org/MPL/2.0/.
+//
+// SPDX-License-Identifier: MIT
+// Licensed under the MIT License: see the LICENSE file at the root of the repository.
 
 #include "optimization/metric_optimization/energy_functor.h"
 
-#include "metric/area.h"
-#include "metric/constraint.h"
-#include "optimization/metric_optimization/energies.h"
-#include "metric/projection.h"
 #include "util/vector.h"
 
-#include <igl/cotmatrix_entries.h>
-#include <igl/doublearea.h>
-#include <igl/edge_lengths.h>
+#include "metric/area.h"
 
 /// FIXME Do cleaning pass
 

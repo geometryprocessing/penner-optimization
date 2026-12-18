@@ -1,18 +1,19 @@
-// This file is part of penner-optimization, a constrained parametrization library.
-// 
+// This file is part of penner, a constrained parametrization library.
+//
 // Copyright (C) 2026 Ryan Capouellez <rjcapouellez@gmail.com>
-// 
-// This Source Code Form is subject to the terms of the Mozilla Public License 
-// v. 2.0. If a copy of the MPL was not distributed with this file, You can 
-// obtain one at http://mozilla.org/MPL/2.0/.
+//
+// SPDX-License-Identifier: MIT
+// Licensed under the MIT License: see the LICENSE file at the root of the repository.
 
 #pragma once
 
 #include <memory>
 
+#include "util/common.h"
 #include "util/embedding.h"
-#include "metric/common.h"
 #include "metric/flip_matrix_generator.h"
+#include "conformal_ideal_delaunay/OverlayMesh.hh"
+#include "conformal_ideal_delaunay/globals.hh"
 
 /**
  * @brief Core representation of a differentiable intrinsic metric on an underlying halfedge mesh, with
@@ -23,6 +24,25 @@
  */
 
 namespace Penner {
+
+// Parameters to pass to the conformal method for projecting to the constraint.
+// More detail on these parameters can be found in the documentation for that
+// method.
+struct ProjectionParameters
+{
+    int max_itr = 100; // maximum number of iterations
+    Scalar bound_norm_thres = 1e-10; // line search threshold for dropping the gradient norm bound
+#ifdef MULTIPRECISION
+    Scalar error_eps = 1e-24; // minimum error termination condition
+#else
+    Scalar error_eps = 1e-8; // minimum error termination condition
+#endif
+    bool do_reduction =
+        true; // reduce the initial line step if the range of coordinate values is large
+    bool initial_ptolemy = true; // initial_ptolemy: use ptolemy flips for the initial make_delaunay
+    bool use_edge_flips = true; // use intrinsic edge flips
+    std::string output_dir = "";
+};
 
 /// Representation of a differentiable intrinsic metric on a mesh with angle constraints at cones.
 ///
@@ -117,7 +137,7 @@ public:
     // Constraint methods: need to have a differentiable constraint and method to project to it
     // ****************************************************************************************
 
-    /// Project the metric to the constraints Th_hat, conformally or otherwise.
+    /// Project the metric to the constraints, conformally or otherwise.
     ///
     /// @param[out] solve_stats: (optional) statistics for the projection method
     /// @param[in] proj_params: (optional) parameters for the projection method
@@ -128,13 +148,15 @@ public:
     std::unique_ptr<DifferentiableConeMetric> project_to_constraint(
         std::shared_ptr<ProjectionParameters> proj_params = nullptr) const;
 
-    /// Compute the current differentiable discrepancy between the vertex cone angles and the target angles.
+    /// Compute the current differentiable constraints
     ///
-    /// @param[out] constraint: per-vertex cone angle constraint error (theta - Th_hat)
+    /// The default constraints are cone angle constraints at vertices.
+    ///
+    /// @param[out] constraint: vector valued constraint function
     /// @param[out] J_constraint: optional Jacobian of the constraint with respect to reduced metric coordinates
     /// @param[in] need_jacobian: (optional) if true, compute the Jacobian
-    /// @param[in] only_free_vertices: (optional) if true, only compute the angle error at vertices that are not
-    ///     marked as fixed
+    /// @param[in] only_free_vertices: (optional) if true, only compute the cone angle error at vertices that are not
+    ///     marked as fixed.
     virtual bool constraint(
         VectorX& constraint,
         MatrixX& J_constraint,
@@ -185,6 +207,16 @@ public:
     /// Undo all flips that have occurred since the metric was initialized
     void undo_flips();
 
+    /// Compute the current differentiable constraints
+    ///
+    /// @return: vector valued constraint function
+    VectorX constraint() const;
+
+    /// Compute the maximum absolute differentiable constraint value
+    ///
+    /// @return: maximum constraint value
+    Scalar max_constraint_error() const;
+
     /// Get the number of reduced independent metric coordinates
     ///
     /// @return number of reduced coordinates
@@ -231,6 +263,8 @@ protected:
     bool m_is_discrete_metric;
     std::vector<int> m_flip_seq;
     MatrixX m_identification;
+
+    void reset_connectivity(const Mesh<Scalar>& m);
 };
 
 /// Differentiable cone metric using Penner coordinates. The advantage of this choice is any
@@ -278,8 +312,26 @@ public:
     // Unique methods: methods unique to this class
     // ********************************************
 
+    /**
+     * @brief Change the metric of the given mesh given new coordinates on the original
+     * connectivity.
+     *
+     * The new metric is assumed to be defined on the same initial connectivity as the current
+     * metric but with potentially new metric coordinates.
+     *
+     * @param m: mesh used to initialize the current mesh
+     * @param metric_coords: new metric coordinates
+     * @param need_jacobian: (optional) track change of metric jacobian if true
+     * @param do_repeat_flips: (optional) repeat flips to restore current connectivity if true
+     */
+    virtual void change_metric(
+        const Mesh<Scalar>& m,
+        const VectorX& metric_coords,
+        bool need_jacobian = true,
+        bool do_repeat_flips = false);
+
     /// Reset the flip sequence, treating the current metric and mesh as the base
-    void reset();
+    void reset_flip_sequence();
 
 protected:
     std::vector<int> m_embed;
@@ -343,5 +395,52 @@ protected:
     VectorX reduce_metric_coordinates(const VectorX& metric_coords) const;
     void expand_metric_coordinates(const VectorX& metric_coords);
 };
+
+
+template <typename OldScalar, typename NewScalar>
+Mesh<NewScalar> change_mesh_type(const Mesh<OldScalar>& m)
+{
+    Mesh<NewScalar> _m;
+    _m.n = m.n;
+    _m.to = m.to;
+    _m.f = m.f;
+    _m.h = m.h;
+    _m.out = m.out;
+    _m.opp = m.opp;
+    _m.type = m.type;
+    _m.type_input = m.type_input;
+    _m.R = m.R;
+    _m.v_rep = m.v_rep;
+    _m.fixed_dof = m.fixed_dof;
+    _m.pt_in_f = m.pt_in_f;
+
+    int num_pts = m.pts.size();
+    _m.pts.resize(num_pts);
+    for (int i = 0; i < num_pts; ++i)
+    {
+        _m.pts[i].f_id = m.pts[i].f_id;
+        for (int j = 0; j < 3; ++j)
+        {
+            _m.pts[i].bc[j] = (NewScalar)(m.pts[i].bc[j]);
+        }
+    }
+
+    int num_halfedges = m.l.size();
+    _m.l.resize(num_halfedges);
+    for (int hij = 0; hij < num_halfedges; ++hij)
+    {
+        _m.l[hij] = (NewScalar)(m.l[hij]);
+    }
+
+    int num_vertices = m.Th_hat.size();
+    _m.Th_hat.resize(num_vertices);
+    for (int vi = 0; vi < num_vertices; ++vi)
+    {
+        _m.Th_hat[vi] = (NewScalar)(m.Th_hat[vi]);
+    }
+
+    return _m;
+}
+
 
 } // namespace Penner

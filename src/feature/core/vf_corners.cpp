@@ -1,14 +1,12 @@
-// This file is part of penner-optimization, a constrained parametrization library.
-// 
+// This file is part of penner, a constrained parametrization library.
+//
 // Copyright (C) 2026 Ryan Capouellez <rjcapouellez@gmail.com>
-// 
-// This Source Code Form is subject to the terms of the Mozilla Public License 
-// v. 2.0. If a copy of the MPL was not distributed with this file, You can 
-// obtain one at http://mozilla.org/MPL/2.0/.
+//
+// SPDX-License-Identifier: MIT
+// Licensed under the MIT License: see the LICENSE file at the root of the repository.
 
 #include "feature/core/vf_corners.h"
 
-#include <igl/triangle_triangle_adjacency.h>
 #include <igl/remove_unreferenced.h>
 
 namespace Penner {
@@ -543,6 +541,21 @@ generate_edges(
     igl::remove_unreferenced(V, E, VN, EN, I);
 
     return std::make_tuple(VN, EN);
+}
+
+Eigen::MatrixXi compute_edge_matrix(const std::vector<VertexEdge>& edges)
+{
+    int num_edges = edges.size();
+    Eigen::MatrixXi E(num_edges, 2);
+    for (int e = 0; e < num_edges; ++e)
+    {
+        for (int i = 0; i < 2; ++i)
+        {
+            E(e, i) = edges[e][i];
+        }
+    }
+
+    return E;
 }
 
 } // namespace Feature

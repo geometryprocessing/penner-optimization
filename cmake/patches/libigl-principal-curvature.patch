@@ -1,0 +1,13 @@
+diff --git a/include/igl/principal_curvature.cpp b/include/igl/principal_curvature.cpp
+index 36e2bfb9..753b481c 100644
+--- a/include/igl/principal_curvature.cpp
++++ b/include/igl/principal_curvature.cpp
+@@ -131,6 +131,8 @@ public:
+         b(c) = n;
+       }
+ 
++      if (std::isnan(A.norm())) return Quadric(0., 0., 0., 0., 0.);
++
+       sol=A.jacobiSvd(Eigen::ComputeThinU | Eigen::ComputeThinV).solve(b);
+ 
+       return Quadric(sol(0),sol(1),sol(2),sol(3),sol(4));

@@ -1,10 +1,18 @@
-// This file is part of penner-optimization, a constrained parametrization library.
-// 
+// This file is part of penner, a constrained parametrization library.
+//
 // Copyright (C) 2026 Ryan Capouellez <rjcapouellez@gmail.com>
-// 
-// This Source Code Form is subject to the terms of the Mozilla Public License 
-// v. 2.0. If a copy of the MPL was not distributed with this file, You can 
-// obtain one at http://mozilla.org/MPL/2.0/.
+//
+// SPDX-License-Identifier: MIT
+// Licensed under the MIT License: see the LICENSE file at the root of the repository.
+
+/**
+ * @brief Methods to process a VF mesh representation.
+ * 
+ * Significant functions include finding and cutting along seam edges, 
+ * reindexing vertices, and building maps from directed edges
+ * (represented as vertex pairs) to unique halfedge indices
+ * 
+ */
 
 #pragma once
 
@@ -27,11 +35,24 @@ int count_components(const Eigen::MatrixXi& F);
 /// @param[in] F: initial mesh faces
 /// @param[out] FN: reindexed mesh faces
 /// @param[out] new_to_old_map: map from new to old vertex indices
-/// @return number of connected components
 void remove_unreferenced(
     const Eigen::MatrixXi& F,
     Eigen::MatrixXi& FN,
     std::vector<int>& new_to_old_map);
+
+/// Given a face index matrix, reindex the vertex indices to removed unreferenced
+/// vertex indices in O(|F|) time.
+///
+/// Note that libigl has function with similar behavior, but it is a O(|V| + |F|)
+/// algorithm due to their bookkeeping method
+///
+/// @param[in] V: initial mesh vertices
+/// @param[in] F: initial mesh face
+/// @return: mesh vertices without unreferenced
+/// @return: reindexed mesh faces
+std::tuple<Eigen::MatrixXd, Eigen::MatrixXi> remove_unreferenced(
+    const Eigen::MatrixXd& V,
+    const Eigen::MatrixXi& F);
 
 /// Given a mesh with a parametrization, generate the 3D seam polylines
 ///
@@ -127,6 +148,13 @@ std::tuple<Eigen::MatrixXd, Eigen::MatrixXi> reindex_mesh(
     const Eigen::MatrixXd& V,
     const Eigen::MatrixXi& F,
     const std::vector<int>& vtx_reindex);
+
+/**
+ * @brief Determine if a VF mesh is manifold
+ * @param F: mesh faces
+ * @return true iff the mesh is edge and vertex manifold
+ */
+bool is_manifold(const Eigen::MatrixXi& F);
 
 /**
  * @brief Find the seams of the parameterization of a closed mesh.

@@ -1,10 +1,9 @@
-// This file is part of penner-optimization, a constrained parametrization library.
-// 
+// This file is part of penner, a constrained parametrization library.
+//
 // Copyright (C) 2026 Ryan Capouellez <rjcapouellez@gmail.com>
-// 
-// This Source Code Form is subject to the terms of the Mozilla Public License 
-// v. 2.0. If a copy of the MPL was not distributed with this file, You can 
-// obtain one at http://mozilla.org/MPL/2.0/.
+//
+// SPDX-License-Identifier: MIT
+// Licensed under the MIT License: see the LICENSE file at the root of the repository.
 
 #include "feature/pybind.h"
 
@@ -26,16 +25,11 @@
 
 #include "holonomy/core/viewer.h"
 
-#include "feature/core/common.h"
 #include "feature/core/component_mesh.h"
-#include "feature/core/vf_corners.h"
 #include "feature/dirichlet/constraint.h"
 #include "feature/dirichlet/optimization.h"
-#include "feature/dirichlet/dirichlet_penner_cone_metric.h"
 #include "feature/dirichlet/angle_constraint_relaxer.h"
-#include "feature/experimental/polygon_cones.h"
 #include "feature/feature/error.h"
-#include "feature/feature/features.h"
 #include "feature/core/viewer.h"
 #include "feature/interface.h"
 #include "feature/surgery/refinement.h"
@@ -47,29 +41,23 @@
 namespace Penner {
 namespace Feature {
 
-
 void init_feature_pybind(pybind11::module& m)
 {
-
-    m.doc() = "pybind for optimization module";
-
-    // init_optimization_pybind(m);
-    // init_holonomy_pybind(m);
-
     spdlog::set_level(spdlog::level::info);
     pybind11::call_guard<pybind11::scoped_ostream_redirect, pybind11::scoped_estream_redirect>
         default_call_guard;
 
-    pybind11::class_<BoundaryPath>(m, "BoundaryPath")
-        .def(pybind11::init<const Mesh<Scalar>&, int>());
-
-    pybind11::class_<FaceEdge>(m, "FaceEdge");
-
-    pybind11::class_<IntrinsicRefinementMesh>(m, "IntrinsicRefinementMesh")
-        .def(pybind11::init<const MarkedPennerConeMetric&>())
-        .def("refine_face", &IntrinsicRefinementMesh::refine_face)
-        .def("refine_spanning_faces", &IntrinsicRefinementMesh::refine_spanning_faces)
-        .def("generate_mesh", &IntrinsicRefinementMesh::generate_mesh);
+    pybind11::class_<FeatureFinder>(m, "FeatureFinder")
+        .def(pybind11::init<const Eigen::MatrixXd&, const Eigen::MatrixXi>())
+        .def("mark_features", &FeatureFinder::mark_features)
+        .def("mark_dihedral_angle_features", &FeatureFinder::mark_dihedral_angle_features)
+        .def("prune_cycles", &FeatureFinder::prune_cycles)
+        .def("prune_greedy", &FeatureFinder::prune_greedy)
+        .def("prune_refined_greedy", &FeatureFinder::prune_refined_greedy)
+        .def("prune_small_features", &FeatureFinder::prune_small_features)
+        .def("prune_small_components", &FeatureFinder::prune_small_components)
+        .def("view_features", &FeatureFinder::view_features)
+        .def("generate_feature_cut_mesh", &FeatureFinder::generate_feature_cut_mesh);
 
     pybind11::class_<DirichletPennerConeMetric, MarkedPennerConeMetric>(
         m,
@@ -88,41 +76,6 @@ void init_feature_pybind(pybind11::module& m)
             &DirichletPennerConeMetric::get_boundary_constraint_system)
         .def("set_angle_constraint_system", &DirichletPennerConeMetric::set_angle_constraint_system)
         .def("get_path_starting_vertices", &DirichletPennerConeMetric::get_path_starting_vertices);
-
-    //pybind11::class_<BoundaryConstraintGenerator>(m, "BoundaryConstraintGenerator")
-    //    .def(pybind11::init<const Mesh<Scalar>&>())
-    //    .def("mark_cones_as_junctions", &BoundaryConstraintGenerator::mark_cones_as_junctions)
-    //    .def(
-    //        "set_uniform_feature_lengths",
-    //        &BoundaryConstraintGenerator::set_uniform_feature_lengths)
-    //    .def(
-    //        "build_boundary_constraint_system",
-    //        &BoundaryConstraintGenerator::build_boundary_constraint_system);
-
-
-    pybind11::class_<FeatureFinder>(m, "FeatureFinder")
-        .def(pybind11::init<const Eigen::MatrixXd&, const Eigen::MatrixXi>())
-        .def("mark_dihedral_angle_features", &FeatureFinder::mark_dihedral_angle_features)
-        .def("mark_features", &FeatureFinder::mark_features)
-        .def("prune_cycles", &FeatureFinder::prune_cycles)
-        .def("prune_greedy", &FeatureFinder::prune_greedy)
-        .def("prune_refined_greedy", &FeatureFinder::prune_refined_greedy)
-        .def("prune_small_features", &FeatureFinder::prune_small_features)
-        .def("prune_small_components", &FeatureFinder::prune_small_components)
-        .def("view_features", &FeatureFinder::view_features)
-        .def("generate_feature_cut_mesh", &FeatureFinder::generate_feature_cut_mesh);
-
-    pybind11::class_<AngleConstraintMatrixRelaxer>(m, "AngleConstraintMatrixRelaxer")
-        .def(pybind11::init<>())
-        .def("run", &AngleConstraintMatrixRelaxer::run);
-
-    pybind11::class_<CutMetricGenerator>(m, "CutMetricGenerator")
-        .def(pybind11::init<const Eigen::MatrixXd&, const Eigen::MatrixXi&, MarkedMetricParameters, std::vector<std::pair<int, int>>>())
-        .def("get_aligned_metric", &CutMetricGenerator::get_aligned_metric)
-        .def("get_fixed_aligned_metric", &CutMetricGenerator::get_fixed_aligned_metric)
-        .def("get_field", &CutMetricGenerator::get_field)
-        .def("set_fields", &CutMetricGenerator::set_fields)
-        .def("generate_fields", &CutMetricGenerator::generate_fields);
 
     pybind11::class_<AlignedMetricGenerator>(m, "AlignedMetricGenerator")
         .def(pybind11::init<
@@ -145,6 +98,54 @@ void init_feature_pybind(pybind11::module& m)
         .def("get_parameterization", &AlignedMetricGenerator::get_parameterization)
         .def("get_refined_field", &AlignedMetricGenerator::get_refined_field)
         .def("get_refined_features", &AlignedMetricGenerator::get_refined_features);
+
+    m.def("load_feature_edges", &load_feature_edges, default_call_guard);
+    m.def("write_feature_edges", &write_feature_edges, default_call_guard);
+    m.def("generate_refined_feature_field", &generate_refined_feature_field, default_call_guard);
+
+    m.def("parametrize_aligned", &parametrize_aligned, default_call_guard);
+    m.def("generate_feature_aligned_frame_field", &generate_feature_aligned_frame_field, default_call_guard);
+    m.def("generate_feature_aligned_parameterization", &generate_feature_aligned_parameterization, default_call_guard);
+}
+
+void init_additional_feature_pybind(pybind11::module& m)
+{
+    spdlog::set_level(spdlog::level::info);
+    pybind11::call_guard<pybind11::scoped_ostream_redirect, pybind11::scoped_estream_redirect>
+        default_call_guard;
+
+    pybind11::class_<BoundaryPath>(m, "BoundaryPath")
+        .def(pybind11::init<const Mesh<Scalar>&, int>());
+
+    pybind11::class_<FaceEdge>(m, "FaceEdge");
+
+    pybind11::class_<IntrinsicRefinementMesh>(m, "IntrinsicRefinementMesh")
+        .def(pybind11::init<const MarkedPennerConeMetric&>())
+        .def("refine_face", &IntrinsicRefinementMesh::refine_face)
+        .def("refine_spanning_faces", &IntrinsicRefinementMesh::refine_spanning_faces)
+        .def("generate_mesh", &IntrinsicRefinementMesh::generate_mesh);
+
+    //pybind11::class_<BoundaryConstraintGenerator>(m, "BoundaryConstraintGenerator")
+    //    .def(pybind11::init<const Mesh<Scalar>&>())
+    //    .def("mark_cones_as_junctions", &BoundaryConstraintGenerator::mark_cones_as_junctions)
+    //    .def(
+    //        "set_uniform_feature_lengths",
+    //        &BoundaryConstraintGenerator::set_uniform_feature_lengths)
+    //    .def(
+    //        "build_boundary_constraint_system",
+    //        &BoundaryConstraintGenerator::build_boundary_constraint_system);
+
+    pybind11::class_<AngleConstraintMatrixRelaxer>(m, "AngleConstraintMatrixRelaxer")
+        .def(pybind11::init<>())
+        .def("run", &AngleConstraintMatrixRelaxer::run);
+
+    pybind11::class_<CutMetricGenerator>(m, "CutMetricGenerator")
+        .def(pybind11::init<const Eigen::MatrixXd&, const Eigen::MatrixXi&, MarkedMetricParameters, std::vector<std::pair<int, int>>>())
+        .def("get_aligned_metric", &CutMetricGenerator::get_aligned_metric)
+        .def("get_fixed_aligned_metric", &CutMetricGenerator::get_fixed_aligned_metric)
+        .def("get_field", &CutMetricGenerator::get_field)
+        .def("set_fields", &CutMetricGenerator::set_fields)
+        .def("generate_fields", &CutMetricGenerator::generate_fields);
 
     m.def("build_boundary_paths", &build_boundary_paths, default_call_guard);
     m.def("generate_refined_feature_mesh", &generate_refined_feature_mesh, default_call_guard);
@@ -173,7 +174,6 @@ void init_feature_pybind(pybind11::module& m)
     m.def("compute_face_edges_from_corners", &compute_face_edges_from_corners, default_call_guard);
 
     m.def("optimize_relaxed_angles", &optimize_relaxed_angles, default_call_guard);
-    m.def("is_manifold", &is_manifold, default_call_guard);
     m.def("align_to_hard_features", &align_to_hard_features, default_call_guard);
     m.def("stitch_cut_overlay", &stitch_cut_overlay, default_call_guard);
     m.def("compute_edge_alignment", &compute_edge_alignment, default_call_guard);
@@ -196,12 +196,7 @@ void init_feature_pybind(pybind11::module& m)
     m.def("write_boundary", &write_boundary, default_call_guard);
     m.def("write_features", &write_features, default_call_guard);
     m.def("generate_connected_parameterization", &generate_connected_parameterization<double>, default_call_guard);
-#ifdef WITH_MPFR
-    m.def("generate_connected_parameterization_mpfr", &generate_connected_parameterization<mpfr::mpreal>, default_call_guard);
-#endif
-    m.def("load_feature_edges", &load_feature_edges, default_call_guard);
     m.def("load_mesh_edges", &load_mesh_edges, default_call_guard);
-    m.def("generate_polygon_cones", &generate_polygon_cones, default_call_guard);
 }
 
 

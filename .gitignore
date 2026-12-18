@@ -28,11 +28,11 @@
 
 # Executables
 *.exe
-You have divergent branches and need to specify how to reconcile them.*.out
+*.out
 *.app
 
 # Build directories
-build*
+build*/
 ext
 data*
 output*
@@ -41,3 +41,19 @@ output*
 __pycache__/
 *.DS_Store
 
+
+# test meshes are tracked
+!src/*/tests/**/*.obj
+!tests/**/*.obj
+!tests/data/
+
+# example meshes of the documentation and the gallery (data/README.md)
+!/data/
+!/data/**/*.obj
+
+# documentation: its pages are tracked (data* above matches about/data.md); not the site,
+# the viewer's npm packages, the generated gallery assets
+!docs/about/data.md
+/site/
+docs/viewer/node_modules/
+docs/gallery/assets/

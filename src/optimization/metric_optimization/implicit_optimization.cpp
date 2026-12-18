@@ -1,23 +1,20 @@
-// This file is part of penner-optimization, a constrained parametrization library.
-// 
+// This file is part of penner, a constrained parametrization library.
+//
 // Copyright (C) 2026 Ryan Capouellez <rjcapouellez@gmail.com>
-// 
-// This Source Code Form is subject to the terms of the Mozilla Public License 
-// v. 2.0. If a copy of the MPL was not distributed with this file, You can 
-// obtain one at http://mozilla.org/MPL/2.0/.
+//
+// SPDX-License-Identifier: MIT
+// Licensed under the MIT License: see the LICENSE file at the root of the repository.
 
 #include "optimization/metric_optimization/implicit_optimization.h"
 
-#include <igl/Timer.h>
-#include <Eigen/SparseQR>
-#include "metric/area.h"
-#include "metric/constraint.h"
-#include "util/embedding.h"
-#include "optimization/metric_optimization/energies.h"
-#include "metric/globals.h"
 #include "util/io.h"
-#include "optimization/metric_optimization/nonlinear_optimization.h"
+
+#include "metric/constraint.h"
+#include "optimization/metric_optimization/energies.h"
 #include "metric/projection.h"
+#include "optimization/metric_optimization/nonlinear_optimization.h"
+
+#include <igl/Timer.h>
 
 /// FIXME Do cleaning pass
 
@@ -632,7 +629,7 @@ std::unique_ptr<DifferentiableConeMetric> optimize_metric_log(
     // Create per iteration data log if an output directory is specified
     std::filesystem::path data_log_path;
     if (!output_dir.empty()) {
-        data_log_path = join_path(output_dir, "iteration_data_log.csv");
+        data_log_path = join_path(output_dir, "iteration_data_log.csv").string();
         initialize_data_log(data_log_path);
 
         // Clear other data logs
@@ -759,6 +756,42 @@ std::unique_ptr<DifferentiableConeMetric> optimize_metric(
 {
     OptimizationLog log;
     return optimize_metric_log(initial_cone_metric, opt_energy, log, proj_params, opt_params);
+}
+
+void compute_direction_energy_values(
+    const DifferentiableConeMetric& m,
+    const EnergyFunctor& opt_energy,
+    std::shared_ptr<OptimizationParameters> opt_params,
+    std::shared_ptr<ProjectionParameters> proj_params,
+    const VectorX& direction,
+    const VectorX& step_sizes,
+    VectorX& unprojected_energies,
+    VectorX& projected_energies)
+{
+    VectorX reduced_metric_coords = m.get_reduced_metric_coordinates();
+
+    // Compute energies at step sizes
+    int num_nodes = step_sizes.size();
+    unprojected_energies.resize(num_nodes);
+    projected_energies.resize(num_nodes);
+    for (int i = 0; i < num_nodes; ++i) {
+        // Compute unprojected step
+        Scalar step_size = step_sizes[i];
+        VectorX reduced_line_step_metric_coords = reduced_metric_coords + step_size * direction;
+
+        // Compute the unprojected energy
+        std::unique_ptr<DifferentiableConeMetric> cone_metric = m.clone_cone_metric();
+        unprojected_energies[i] = opt_energy.energy(*cone_metric);
+
+        // Project to the constraint
+        VectorX u =
+            compute_constraint_scale_factors(*cone_metric, proj_params, opt_params->output_dir);
+        std::unique_ptr<DifferentiableConeMetric> constrained_cone_metric =
+            cone_metric->scale_conformally(u);
+
+        // Compute the projected energy
+        projected_energies[i] = opt_energy.energy(*constrained_cone_metric);
+    }
 }
 
 } // namespace Optimization

@@ -1,17 +1,15 @@
-// This file is part of penner-optimization, a constrained parametrization library.
-// 
+// This file is part of penner, a constrained parametrization library.
+//
 // Copyright (C) 2026 Ryan Capouellez <rjcapouellez@gmail.com>
-// 
-// This Source Code Form is subject to the terms of the Mozilla Public License 
-// v. 2.0. If a copy of the MPL was not distributed with this file, You can 
-// obtain one at http://mozilla.org/MPL/2.0/.
+//
+// SPDX-License-Identifier: MIT
+// Licensed under the MIT License: see the LICENSE file at the root of the repository.
 
 #include <catch2/catch_test_macros.hpp>
 
 #include "metric/shear.h"
 #include "optimization/util/shapes.h"
-#include "util/embedding.h"
-#include "metric/common.h"
+#include "util/vector.h"
 #include "metric/cone_metric.h"
 #include "optimization/interface.h"
 #include "metric/projection.h"

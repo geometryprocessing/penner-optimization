@@ -1,20 +1,15 @@
-// This file is part of penner-optimization, a constrained parametrization library.
-// 
+// This file is part of penner, a constrained parametrization library.
+//
 // Copyright (C) 2026 Ryan Capouellez <rjcapouellez@gmail.com>
-// 
-// This Source Code Form is subject to the terms of the Mozilla Public License 
-// v. 2.0. If a copy of the MPL was not distributed with this file, You can 
-// obtain one at http://mozilla.org/MPL/2.0/.
+//
+// SPDX-License-Identifier: MIT
+// Licensed under the MIT License: see the LICENSE file at the root of the repository.
 
 #include "parametrization/translation.h"
 
-#include <Eigen/SparseLU>
-#include <Eigen/SparseQR>
-#include "conformal_ideal_delaunay/ConformalIdealDelaunayMapping.hh"
+#include "util/vector.h"
 #include "util/embedding.h"
 #include "util/linear_algebra.h"
-#include "util/vector.h"
-#include "metric/reparametrization.h"
 #include "metric/shear.h"
 
 /// FIXME Do cleaning pass

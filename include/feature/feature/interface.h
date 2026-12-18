@@ -1,10 +1,9 @@
-// This file is part of penner-optimization, a constrained parametrization library.
-// 
+// This file is part of penner, a constrained parametrization library.
+//
 // Copyright (C) 2026 Ryan Capouellez <rjcapouellez@gmail.com>
-// 
-// This Source Code Form is subject to the terms of the Mozilla Public License 
-// v. 2.0. If a copy of the MPL was not distributed with this file, You can 
-// obtain one at http://mozilla.org/MPL/2.0/.
+//
+// SPDX-License-Identifier: MIT
+// Licensed under the MIT License: see the LICENSE file at the root of the repository.
 
 #pragma once
 
@@ -19,24 +18,69 @@ namespace Penner {
 namespace Feature {
 
 /**
- * @brief Find features on a mesh with dihedral angle heuristics, and generate a refined
- * mesh suitable for seamless parameterization.
+ * @brief Generate a parametrization satisfying feature alignment constraints inferred
+ * from dihedral angle based features and a smooth cross-field, optimized with a MIQ method 
+ * 
+ * The parametrization algorithm is based on a two-phase modified newton's method.
  * 
  * @param V: mesh vertices
  * @param F: mesh faces
- * @param use_minimal_forest: (optional) if true, use minimal feature forest instead of spanning tree
- * @return refined vertex positions
- * @return refined face indices
- * @return refined feature edges
- * @return refined feature forest edges (spanning or minimal)
+ * @param field_params: (optional) parameters for field generation
+ * @param alg_params: (optional) parameters for modified Newton method
+ * @return parametrized VF mesh with uv coordinates
+ * @return aligned feature edges
+ * @return target feature edges that are not fully aligned
+ * @return refined frame field
  */
-std::tuple<Eigen::MatrixXd, Eigen::MatrixXi, std::vector<VertexEdge>, std::vector<VertexEdge>> generate_refined_feature_mesh(
+std::tuple<
+    Eigen::MatrixXd,
+    Eigen::MatrixXi,
+    Eigen::MatrixXd,
+    Eigen::MatrixXi,
+    Eigen::MatrixXi,
+    Eigen::MatrixXi,
+    Eigen::MatrixXd,
+    Eigen::MatrixXd>
+parametrize_aligned(
     const Eigen::MatrixXd& V,
     const Eigen::MatrixXi& F,
-    bool use_minimal_forest=false);
+    Field::FieldParameters field_params=Field::FieldParameters(),
+    NewtonParameters alg_params=NewtonParameters());
 
 /**
- * @brief Generate a parameterization aligned to features and the given cross field.
+ * @brief Generate feature edges and a feature aligned cross field for a mesh.
+ * 
+ * Generating a feature aligned field that can be parametrized may require some moderate
+ * refinement, so a refined mesh is also produced.
+ * 
+ * @param V: mesh vertices
+ * @param F: mesh faces
+ * @param field_params: (optional) parameters for cross field optimization
+ * @return refined mesh vertices
+ * @return refined mesh faces
+ * @return feature edges to softly align to coordinate axes
+ * @return feature edges to hard align to coordinate axes
+ * @return per-face reference tangent direction matrix
+ * @return offset angles of a representative cross field direction relative to the reference
+ * @return per-corner rotation angle of the reference direction field across the opposite edge
+ * @return per-corner period jump of the cross field across the opposite edge
+ */
+std::tuple<
+    Eigen::MatrixXd,
+    Eigen::MatrixXi,
+    std::vector<VertexEdge>,
+    std::vector<VertexEdge>,
+    Eigen::MatrixXd,
+    Eigen::VectorXd,
+    Eigen::MatrixXd,
+    Eigen::MatrixXi>
+generate_feature_aligned_frame_field(
+    const Eigen::MatrixXd& V,
+    const Eigen::MatrixXi& F,
+    Field::FieldParameters field_params=Field::FieldParameters());
+
+/**
+ * @brief Generate a parameterization aligned to given features and a cross field.
  * 
  * @param V: mesh vertices
  * @param F: mesh faces
@@ -47,20 +91,22 @@ std::tuple<Eigen::MatrixXd, Eigen::MatrixXi, std::vector<VertexEdge>, std::vecto
  * @param kappa: per-corner rotation angle of the reference direction field across the opposite edge
  * @param period_jump: per-corner period jump of the cross field across the opposite edge
  * @param alg_params: parameters for Newton method
- * @return aligned mesh vertices
- * @return aligned mesh faces
- * @return aligned mesh uv vertices
- * @return aligned mesh uv faces
- * @return map from refined aligned mesh faces to original faces
- * @return map from refined aligned vertices to original edge endpoints
+ * @return parametrized VF mesh with uv coordinates
+ * @return aligned feature edges
+ * @return target feature edges that are not fully aligned
+ * @return refined frame field
  */
 std::tuple<
     Eigen::MatrixXd,
     Eigen::MatrixXi,
     Eigen::MatrixXd,
     Eigen::MatrixXi,
-    std::vector<int>,
-    std::vector<std::pair<int, int>>>
+    std::vector<VertexEdge>,
+    std::vector<VertexEdge>,
+    Eigen::MatrixXd,
+    Eigen::VectorXd,
+    Eigen::MatrixXd,
+    Eigen::MatrixXi>
 generate_feature_aligned_parameterization(
     const Eigen::MatrixXd& V,
     const Eigen::MatrixXi& F,
@@ -70,7 +116,54 @@ generate_feature_aligned_parameterization(
     const Eigen::VectorXd& theta,
     const Eigen::MatrixXd& kappa,
     const Eigen::MatrixXi& period_jump,
-    const NewtonParameters& alg_params);
+    NewtonParameters alg_params=NewtonParameters());
+
+/**
+ * @brief Find features on a mesh with dihedral angle heuristics, and generate a refined
+ * mesh suitable for seamless parameterization.
+ * 
+ * @param V: mesh vertices
+ * @param F: mesh faces
+ * @param use_minimal_forest: (optional) if true, use minimal feature forest instead of spanning tree
+ * @param target_angle: (optional) dihedral angle for features
+ * @return refined vertex positions
+ * @return refined face indices
+ * @return refined feature edges
+ * @return refined feature forest edges (spanning or minimal)
+ * @return map from refined faces to parent faces
+ */
+std::tuple<Eigen::MatrixXd, Eigen::MatrixXi, std::vector<VertexEdge>, std::vector<VertexEdge>, std::vector<int>> generate_refined_feature_mesh(
+    const Eigen::MatrixXd& V,
+    const Eigen::MatrixXi& F,
+    bool use_minimal_forest=false,
+    Scalar target_angle=60.);
+
+/**
+ * @brief Find an aligned cross field for a mesh cut along feature edges.
+ * 
+ * @param V_cut: cut mesh vertices
+ * @param F_cut: cut mesh faces
+ * @param V_map: vertex identifications in the cut mesh
+ * @param collapse_cones: (optional) attempt to collapse nearby cones if true
+ * @param move_cones: (optional) move nearby cones apart before collapsing (and again after
+ * collapsing if collapse_cones is true)
+ * @return base per-face reference tangent direction matrix
+ * @return base offset angles of a representative cross field direction relative to the reference
+ * @return base per-corner rotation angle of the reference direction field across the opposite edge
+ * @return base per-corner period jump of the cross field across the opposite edge
+ */
+std::tuple<
+    Eigen::MatrixXd,
+    Eigen::VectorXd,
+    Eigen::MatrixXd,
+    Eigen::MatrixXi>
+generate_refined_feature_field(
+    const Eigen::MatrixXd& V_cut,
+    const Eigen::MatrixXi& F_cut,
+    const Eigen::VectorXi& V_map,
+    bool collapse_cones=false,
+    bool move_cones=false);
+
 
 /**
  * @brief Generate an intrinsic metric aligned to features and the given cross field.

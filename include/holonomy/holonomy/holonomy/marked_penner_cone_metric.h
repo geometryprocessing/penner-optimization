@@ -1,17 +1,15 @@
-// This file is part of penner-optimization, a constrained parametrization library.
-// 
+// This file is part of penner, a constrained parametrization library.
+//
 // Copyright (C) 2026 Ryan Capouellez <rjcapouellez@gmail.com>
-// 
-// This Source Code Form is subject to the terms of the Mozilla Public License 
-// v. 2.0. If a copy of the MPL was not distributed with this file, You can 
-// obtain one at http://mozilla.org/MPL/2.0/.
+//
+// SPDX-License-Identifier: MIT
+// Licensed under the MIT License: see the LICENSE file at the root of the repository.
 
 #pragma once
 
 #include "holonomy/core/common.h"
 #include "holonomy/core/dual_loop.h"
 #include "holonomy/core/homology_basis.h"
-
 #include "metric/cone_metric.h"
 
 /**
@@ -44,9 +42,6 @@ public:
     // Additional constraints for homology loops
     std::vector<Scalar> kappa_hat;
 
-    // TODO move
-    VectorX original_coords;
-
     MarkedPennerConeMetric();
 
     /**
@@ -64,6 +59,20 @@ public:
         const std::vector<std::unique_ptr<DualLoop>>& homology_basis_loops,
         const std::vector<Scalar>& kappa);
 
+
+    /**
+     * @brief Construct a new Marked Penner Cone Metric object with given dual loop
+     * markings and holonomy constraints.
+     *
+     * @param cone_metric: mesh with metric
+     * @param homology_basis_loops: homology basis loops for the surface
+     * @param kappa: holonomy constraints on the basis loops
+     */
+    MarkedPennerConeMetric(
+        const PennerConeMetric& cone_metric,
+        const std::vector<std::unique_ptr<DualLoop>>& homology_basis_loops,
+        const std::vector<Scalar>& kappa);
+
     MarkedPennerConeMetric(const MarkedPennerConeMetric& marked_metric);
     void operator=(const MarkedPennerConeMetric& m);
 
@@ -73,26 +82,6 @@ public:
      * @param m: mesh with the same element counts as the current mesh
      */
     void reset_marked_metric(const MarkedPennerConeMetric& m);
-
-    /**
-     * @brief Change the metric of the given mesh given new coordinates on the original
-     * connectivity.
-     *
-     * The new metric is assumed to be defined on the same initial connectivity as the current
-     * metric but with potentially new metric coordinates.
-     *
-     * TODO: Move to base class
-     *
-     * @param m: mesh used to initialize the current mesh
-     * @param metric_coords: new metric coordinates
-     * @param need_jacobian: (optional) track change of metric jacobian if true
-     * @param do_repeat_flips: (optional) repeat flips to restore current connectivity if true
-     */
-    virtual void change_metric(
-        const MarkedPennerConeMetric& m,
-        const VectorX& metric_coords,
-        bool need_jacobian = true,
-        bool do_repeat_flips = false);
 
     /**
      * @brief Get number of homology basis loops
@@ -153,11 +142,16 @@ public:
     // Flip method
     virtual bool flip_ccw(int _h, bool Ptolemy = true) override;
 
+    // WARNING: this is not quite an override since the arguments differ
+    virtual void change_metric(
+        const MarkedPennerConeMetric& m,
+        const VectorX& metric_coords,
+        bool need_jacobian = true,
+        bool do_repeat_flips = false);
+
     virtual VectorX constraint(const VectorX& angles);
 
     virtual MatrixX constraint_jacobian(const VectorX& cotangents);
-
-    Scalar max_constraint_error() const;
 
     virtual std::unique_ptr<MarkedPennerConeMetric> clone_marked_metric() const
     {
@@ -169,7 +163,6 @@ public:
 protected:
     std::vector<std::unique_ptr<DualLoop>> m_homology_basis_loops;
     DualLoopManager m_dual_loop_manager;
-    void reset_connectivity(const MarkedPennerConeMetric& m);
     void reset_markings(const MarkedPennerConeMetric& m);
     void copy_connectivity(const MarkedPennerConeMetric& m);
     void copy_metric(const MarkedPennerConeMetric& m);

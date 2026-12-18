@@ -1,17 +1,14 @@
-// This file is part of penner-optimization, a constrained parametrization library.
-// 
+// This file is part of penner, a constrained parametrization library.
+//
 // Copyright (C) 2026 Ryan Capouellez <rjcapouellez@gmail.com>
-// 
-// This Source Code Form is subject to the terms of the Mozilla Public License 
-// v. 2.0. If a copy of the MPL was not distributed with this file, You can 
-// obtain one at http://mozilla.org/MPL/2.0/.
+//
+// SPDX-License-Identifier: MIT
+// Licensed under the MIT License: see the LICENSE file at the root of the repository.
 
 #include "feature/surgery/refinement.h"
 
 #include "util/boundary.h"
-#include "util/vector.h"
-#include "holonomy/core/viewer.h"
-#include "feature/core/component_mesh.h"
+#include "util/vf_mesh.h"
 
 namespace Penner {
 namespace Feature {
@@ -19,6 +16,7 @@ namespace Feature {
 IntrinsicRefinementMesh::IntrinsicRefinementMesh(const Mesh<Scalar>& m)
     : m_mesh(m)
     , m_endpoints({})
+    , m_face_parent(arange(m.n_faces()))
 {}
 
 // Refine a single face, disregarding symmetry structure and independent vertices
@@ -43,8 +41,12 @@ int IntrinsicRefinementMesh::refine_single_face(int face_index)
     // get new vertex, face and hafledge indices
     int vl = get_new_vertex();
     int fijl = face_index;
+    int face_parent = m_face_parent[face_index];
     int fjkl = get_new_face();
     int fkil = get_new_face();
+    m_face_parent[fijl] = face_parent;
+    m_face_parent[fjkl] = face_parent;
+    m_face_parent[fkil] = face_parent;
     auto [hil, hli] = get_new_edge();
     auto [hjl, hlj] = get_new_edge();
     auto [hkl, hlk] = get_new_edge();
@@ -153,13 +155,19 @@ int IntrinsicRefinementMesh::refine_single_halfedge(int halfedge_index)
     int vj = m.to[hij];
     int vk = m.to[hjk];
     int vl = m.to[hil];
+    int fijk_parent = m_face_parent[fijk];
+    int fjil_parent = m_face_parent[fjil];
 
     // get new vertex, face and hafledge indices
     int vm = get_new_vertex();
     int fmjk = fijk;
     int fmki = get_new_face();
+    m_face_parent[fmjk] = fijk_parent;
+    m_face_parent[fmki] = fijk_parent;
     int fmil = fjil;
     int fmlj = get_new_face();
+    m_face_parent[fmil] = fjil_parent;
+    m_face_parent[fmlj] = fjil_parent;
     int him = hij;
     int hmi = hji;
     auto [hmj, hjm] = get_new_edge();
@@ -223,11 +231,37 @@ int IntrinsicRefinementMesh::refine_halfedge(int halfedge_index)
 }
 
 
+// void IntrinsicRefinementMesh::refine_spanning_faces()
+// {
+//     // get mask for boundary vertices
+//     const auto& m = get_mesh();
+//     std::vector<bool> is_bd_vertex = compute_boundary_vertices(m);
+
+//     // check all faces
+//     for (int f = 0; f < m.n_faces(); ++f) {
+//         // skip double faces
+//         if (m.type[m.h[f]] == 2) continue;
+
+//         // get face vertices
+//         const auto& to = m.to;
+//         const auto& next = m.n;
+//         int h = m.h[f];
+//         int vi = to[h];
+//         int vj = to[next[h]];
+//         int vk = to[next[next[h]]];
+
+//         // refie face if all vertices are boundary
+//         if ((is_bd_vertex[vi]) && (is_bd_vertex[vj]) && (is_bd_vertex[vk])) {
+//             refine_face(f);
+//         }
+//     }
+// }
+
+
 void IntrinsicRefinementMesh::refine_spanning_faces()
 {
     // get mask for boundary vertices
     const auto& m = get_mesh();
-    std::vector<bool> is_bd_vertex = compute_boundary_vertices(m);
 
     // check all faces
     for (int f = 0; f < m.n_faces(); ++f) {
@@ -235,15 +269,22 @@ void IntrinsicRefinementMesh::refine_spanning_faces()
         if (m.type[m.h[f]] == 2) continue;
 
         // get face vertices
-        const auto& to = m.to;
+        const auto& opp = m.opp;
         const auto& next = m.n;
         int h = m.h[f];
-        int vi = to[h];
-        int vj = to[next[h]];
-        int vk = to[next[next[h]]];
+        int num_bd = 0;
+        for (int i = 0; i < 3; ++i)
+        {
+            if ((m.type[h] == 1) && (m.type[opp[h]] == 2))
+            {
+                num_bd++;
+            }
+
+            h = next[h];
+        }
 
         // refie face if all vertices are boundary
-        if ((is_bd_vertex[vi]) && (is_bd_vertex[vj]) && (is_bd_vertex[vk])) {
+        if (num_bd > 1) {
             refine_face(f);
         }
     }
@@ -374,6 +415,7 @@ int IntrinsicRefinementMesh::get_new_face()
 
     // add null entries for face attributes
     m.h.push_back(-1);
+    m_face_parent.push_back(-1);
 
     return face_index;
 }
@@ -472,7 +514,7 @@ int get_refined_index(int vertex_index, const std::vector<int>& vtx_reindex)
     }
 }
 
-std::tuple<Eigen::MatrixXd, Eigen::MatrixXi, std::vector<VertexEdge>> refine_corner_feature_faces(const FeatureFinder& feature_finder)
+std::tuple<Eigen::MatrixXd, Eigen::MatrixXi, std::vector<VertexEdge>, std::vector<int>> refine_corner_feature_faces(const FeatureFinder& feature_finder)
 {
     const Mesh<Scalar>& m = feature_finder.get_mesh();
     int num_faces = m.n_faces();
@@ -535,7 +577,7 @@ std::tuple<Eigen::MatrixXd, Eigen::MatrixXi, std::vector<VertexEdge>> refine_cor
     const auto& V = feature_finder.get_vertex_positions();
     auto [V_ref, F_ref] = refinement_mesh.generate_mesh(V, vtx_reindex);
 
-    return std::make_tuple(V_ref, F_ref, feature_edges);
+    return std::make_tuple(V_ref, F_ref, feature_edges, refinement_mesh.get_face_parent());
 }
 
 
@@ -574,7 +616,7 @@ void make_minimal_forest(const Mesh<Scalar>& m, std::vector<bool>& is_spanning_h
     }
 }
 
-std::tuple<Eigen::MatrixXd, Eigen::MatrixXi, std::vector<VertexEdge>, std::vector<VertexEdge>> refine_feature_components(const FeatureFinder& feature_finder, bool use_minimal_forest)
+std::tuple<Eigen::MatrixXd, Eigen::MatrixXi, std::vector<VertexEdge>, std::vector<VertexEdge>, std::vector<int>> refine_feature_components(const FeatureFinder& feature_finder, bool use_minimal_forest)
 {
     // initialize mesh for refinement
     const Mesh<Scalar>& m = feature_finder.get_mesh();
@@ -665,7 +707,7 @@ std::tuple<Eigen::MatrixXd, Eigen::MatrixXi, std::vector<VertexEdge>, std::vecto
     const auto& V = feature_finder.get_vertex_positions();
     auto [V_ref, F_ref] = refinement_mesh.generate_mesh(V, vtx_reindex);
     
-    return std::make_tuple(V_ref, F_ref, feature_edges, spanning_edges);
+    return std::make_tuple(V_ref, F_ref, feature_edges, spanning_edges, refinement_mesh.get_face_parent());
 }
 
 

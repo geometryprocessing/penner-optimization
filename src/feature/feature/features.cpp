@@ -1,25 +1,20 @@
-// This file is part of penner-optimization, a constrained parametrization library.
-// 
+// This file is part of penner, a constrained parametrization library.
+//
 // Copyright (C) 2026 Ryan Capouellez <rjcapouellez@gmail.com>
-// 
-// This Source Code Form is subject to the terms of the Mozilla Public License 
-// v. 2.0. If a copy of the MPL was not distributed with this file, You can 
-// obtain one at http://mozilla.org/MPL/2.0/.
+//
+// SPDX-License-Identifier: MIT
+// Licensed under the MIT License: see the LICENSE file at the root of the repository.
 
 
 #include "feature/feature/features.h"
-#include "feature/core/common.h"
 
-#include "holonomy/core/viewer.h"
-#include "feature/core/component_mesh.h"
-#include "feature/core/vf_corners.h"
-#include "holonomy/holonomy/cones.h"
 #include "util/vector.h"
+#include "metric/viewer.h"
 
 #include <igl/per_face_normals.h>
+
 #include <queue>
 #include <random>
-#include <algorithm>
 
 #ifdef ENABLE_VISUALIZATION
 #include "polyscope/point_cloud.h"

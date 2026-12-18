@@ -1,0 +1,53 @@
+# Doxygen configuration of the C++ reference, published at <site>/api/ (docs/reference/cpp.md).
+# Only the settings that differ from Doxygen's defaults. @PROJECT_SOURCE_DIR@ and
+# @DOXYGEN_OUTPUT_DIR@ are filled in by .github/workflows/docs.yml; locally, from the repository
+# root:
+#
+#   sed -e "s|@PROJECT_SOURCE_DIR@|$PWD|g" -e "s|@DOXYGEN_OUTPUT_DIR@|$PWD/build/docs_doxygen|g" \
+#       docs/Doxyfile.in > build/Doxyfile && doxygen build/Doxyfile
+#
+# and open build/docs_doxygen/html/index.html.
+
+PROJECT_NAME           = "Penner"
+PROJECT_BRIEF          = "Seamless and feature-aligned parametrization in Penner coordinates"
+OUTPUT_DIRECTORY       = @DOXYGEN_OUTPUT_DIR@
+STRIP_FROM_PATH        = @PROJECT_SOURCE_DIR@
+STRIP_FROM_INC_PATH    = @PROJECT_SOURCE_DIR@/include \
+                         @PROJECT_SOURCE_DIR@/src/cid
+
+# The library's headers (include/<module>/<module>/) and the Conformal Ideal Delaunay library they
+# build on (src/cid). Not the uv optimization (src/uv), the MPFR wrapper or third party code.
+INPUT                  = @PROJECT_SOURCE_DIR@/docs/doxygen-mainpage.md \
+                         @PROJECT_SOURCE_DIR@/include \
+                         @PROJECT_SOURCE_DIR@/src/cid/conformal_ideal_delaunay
+FILE_PATTERNS          = *.h *.hh *.hpp *.md
+RECURSIVE              = YES
+EXCLUDE_PATTERNS       = */experimental/*
+USE_MDFILE_AS_MAINPAGE = @PROJECT_SOURCE_DIR@/docs/doxygen-mainpage.md
+
+EXTRACT_ALL            = YES
+EXTRACT_STATIC         = YES
+HIDE_UNDOC_RELATIONS   = NO
+JAVADOC_AUTOBRIEF      = YES
+BUILTIN_STL_SUPPORT    = YES
+MARKDOWN_SUPPORT       = YES
+SOURCE_BROWSER         = YES
+STRIP_CODE_COMMENTS    = NO
+
+# The parts behind compile definitions are documented as if they were built.
+ENABLE_PREPROCESSING   = YES
+MACRO_EXPANSION        = YES
+PREDEFINED             = USE_COMISO USE_SUITESPARSE USE_UV_OPTIMIZATION WITH_MPFR PYBIND
+
+GENERATE_HTML          = YES
+GENERATE_LATEX         = NO
+GENERATE_TREEVIEW      = YES
+HTML_COLORSTYLE        = TOGGLE
+SEARCHENGINE           = YES
+HAVE_DOT               = NO
+CLASS_GRAPH            = YES
+
+QUIET                  = YES
+WARNINGS               = YES
+WARN_IF_UNDOCUMENTED   = NO
+WARN_LOGFILE           = @DOXYGEN_OUTPUT_DIR@/warnings.log

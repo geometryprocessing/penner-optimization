@@ -1,10 +1,9 @@
-// This file is part of penner-optimization, a constrained parametrization library.
-// 
+// This file is part of penner, a constrained parametrization library.
+//
 // Copyright (C) 2026 Ryan Capouellez <rjcapouellez@gmail.com>
-// 
-// This Source Code Form is subject to the terms of the Mozilla Public License 
-// v. 2.0. If a copy of the MPL was not distributed with this file, You can 
-// obtain one at http://mozilla.org/MPL/2.0/.
+//
+// SPDX-License-Identifier: MIT
+// Licensed under the MIT License: see the LICENSE file at the root of the repository.
 
 #pragma once
 
@@ -294,6 +293,15 @@ generate_edges(
     const Eigen::MatrixXd& V,
     const Eigen::MatrixXi& F,
     const Eigen::MatrixXi& F_is_edge);
+
+/**
+ * @brief Covert a list of edge endpoints into an edge matrix with edges as rows.
+ * 
+ * @param edges: list of edge endpoints
+ * @return edges in matrix format
+ */
+Eigen::MatrixXi compute_edge_matrix(const std::vector<VertexEdge>& edges);
+
 
 } // namespace Feature
 } // namespace Penner

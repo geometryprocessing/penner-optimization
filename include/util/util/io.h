@@ -1,19 +1,24 @@
-// This file is part of penner-optimization, a constrained parametrization library.
-// 
+// This file is part of penner, a constrained parametrization library.
+//
 // Copyright (C) 2026 Ryan Capouellez <rjcapouellez@gmail.com>
-// 
-// This Source Code Form is subject to the terms of the Mozilla Public License 
-// v. 2.0. If a copy of the MPL was not distributed with this file, You can 
-// obtain one at http://mozilla.org/MPL/2.0/.
+//
+// SPDX-License-Identifier: MIT
+// Licensed under the MIT License: see the LICENSE file at the root of the repository.
+
+/**
+ * @brief Methods to read and write vectors, matrices, and meshes to and from file.
+ * 
+ */
 
 #pragma once
 
 #include "util/common.h"
-
-#include "util/embedding.h"
+#include "conformal_ideal_delaunay/OverlayMesh.hh"
 
 #include <filesystem>
 #include <fstream>
+#include <CLI/CLI.hpp>
+#include <nlohmann/json.hpp>
 
 namespace Penner {
 
@@ -203,6 +208,33 @@ Eigen::MatrixXd read_hdf5_vector_field(const std::string& path,
                                    const std::string& name);
 Eigen::MatrixXi read_hdf5_integer_matrix(const std::string& path,
                                    const std::string& name);
+/**
+ * @brief Read mesh geometry from file. Supported formats are obj and h5.
+ * 
+ * @param mesh_filename: mesh file path (extension obj or h5)
+ * @param V: mesh vertices
+ * @param F: mesh faces
+ */
+void read_mesh(
+    const std::string& mesh_filename,
+    Eigen::MatrixXd& V,
+    Eigen::MatrixXi& F);
+
+/**
+ * @brief Read mesh geometry with uv coordinates from file. Supported formats are obj and h5.
+ * 
+ * @param mesh_filename: mesh file path (extension obj or h5)
+ * @param V: mesh vertices
+ * @param F: mesh faces
+ * @param uv: mesh uv vertices
+ * @param FT: mesh uv faces
+ */
+void read_mesh_with_uv(
+    const std::string& mesh_filename,
+    Eigen::MatrixXd& V,
+    Eigen::MatrixXi& F,
+    Eigen::MatrixXd& uv,
+    Eigen::MatrixXi& FT);
 
 
 /// Write a sparse matrix to file in i,j,v format.
@@ -214,5 +246,7 @@ void write_sparse_matrix(
     const MatrixX& matrix,
     const std::string& filename,
     std::string format = "csv");
+
+void overwrite_json_with_cli(nlohmann::json& config, const CLI::App& app);
 
 } // namespace Penner

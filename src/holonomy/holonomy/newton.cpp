@@ -1,28 +1,30 @@
-// This file is part of penner-optimization, a constrained parametrization library.
-// 
+// This file is part of penner, a constrained parametrization library.
+//
 // Copyright (C) 2026 Ryan Capouellez <rjcapouellez@gmail.com>
-// 
-// This Source Code Form is subject to the terms of the Mozilla Public License 
-// v. 2.0. If a copy of the MPL was not distributed with this file, You can 
-// obtain one at http://mozilla.org/MPL/2.0/.
+//
+// SPDX-License-Identifier: MIT
+// Licensed under the MIT License: see the LICENSE file at the root of the repository.
 
 #include "holonomy/holonomy/newton.h"
 
-#include "holonomy/holonomy/constraint.h"
-#include "holonomy/holonomy/holonomy.h"
-#include "holonomy/core/viewer.h"
 #include "util/vector.h"
+#include "util/linear_algebra.h"
 
-#include <nlohmann/json.hpp>
-#include "optimization/metric_optimization/energies.h"
-#include "optimization/metric_optimization/energy_functor.h"
+// used for detailed metric checkpoint statistics
 #include "metric/projection.h"
 #include "metric/shear.h"
-#include "util/io.h"
+
+// check triangle inequality
+#include "metric/constraint.h"
+
+// root mean square error computations
+#include "optimization/metric_optimization/energies.h"
+
+// used for state viewing function
+#include "holonomy/core/viewer.h"
 
 #ifdef USE_SUITESPARSE
 #include <Eigen/CholmodSupport>
-//#include <Eigen/SPQRSupport>
 #endif
 
 #ifdef ENABLE_VISUALIZATION
@@ -47,25 +49,30 @@ void OptimizeNewton::initialize_logging() {
 
 void OptimizeNewton::initialize_metric_status_log(MarkedPennerConeMetric& marked_metric)
 {
+    if ((!alg_params.error_log) || (alg_params.output_dir.empty())) return;
+
     // Open main logging file
-    std::string data_log_path = join_path(alg_params.output_dir, "metric_status_log.csv");
+    std::string data_log_path = join_path(alg_params.output_dir, "metric_status_log.csv").string();
     spdlog::info("Writing data to {}", data_log_path);
     metric_status_file = std::ofstream(data_log_path, std::ios::out | std::ios::trunc);
     marked_metric.write_status_log(metric_status_file, true);
 }
 
+void OptimizeNewton::close_metric_status_log()
+{
+    if ((!alg_params.error_log) || (alg_params.output_dir.empty())) return;
+    metric_status_file.close();
+}
+
 // Open a per iteration data log and write a header
 void OptimizeNewton::initialize_data_log()
 {
-    // Do nothing if error logging disabled
-    if (!alg_params.error_log) return;
-
     // Generate data log path
     std::filesystem::create_directory(alg_params.output_dir);
     std::string data_log_path;
 
     // Open main logging file
-    data_log_path = join_path(alg_params.output_dir, "iteration_data_log.csv");
+    data_log_path = join_path(alg_params.output_dir, "iteration_data_log.csv").string();
     spdlog::info("Writing data to {}", data_log_path);
     log_file = std::ofstream(data_log_path, std::ios::out | std::ios::app);
     log_file << "num_iter,";
@@ -80,9 +87,6 @@ void OptimizeNewton::initialize_data_log()
 // Write newton log iteration data to file
 void OptimizeNewton::write_data_log_entry()
 {
-    // Do nothing if error logging disabled
-    if (!alg_params.error_log) return;
-
     // Write iteration row
     log_file << log.num_iter << ",";
     log_file << std::fixed << std::setprecision(17) << log.max_error << ",";
@@ -96,7 +100,7 @@ void OptimizeNewton::write_data_log_entry()
 void OptimizeNewton::initialize_timing_log()
 {
     // Open timing logging file
-    std::string data_log_path = join_path(alg_params.output_dir, "iteration_timing_log.csv");
+    std::string data_log_path = join_path(alg_params.output_dir, "iteration_timing_log.csv").string();
     spdlog::info("Writing timing data to {}", data_log_path);
     timing_file = std::ofstream(data_log_path, std::ios::out | std::ios::app);
     timing_file << "time,";
@@ -110,9 +114,6 @@ void OptimizeNewton::initialize_timing_log()
 // Write newton log iteration data to file
 void OptimizeNewton::write_timing_log_entry()
 {
-    // Do nothing if error logging disabled
-    if (!alg_params.error_log) return;
-
     // Write iteration row
     timing_file << std::fixed << std::setprecision(8) << log.time << ",";
     timing_file << std::fixed << std::setprecision(8) << log.solve_time << ",";
@@ -125,12 +126,16 @@ void OptimizeNewton::write_timing_log_entry()
 // Open all logs
 void OptimizeNewton::initialize_logs()
 {
+    if ((!alg_params.error_log) || (alg_params.output_dir.empty())) return;
+
     initialize_data_log();
     initialize_timing_log();
 }
 
 void OptimizeNewton::write_log_entries()
 {
+    if ((!alg_params.error_log) || (alg_params.output_dir.empty())) return;
+
     write_data_log_entry();
     write_timing_log_entry();
 }
@@ -139,7 +144,7 @@ void OptimizeNewton::write_log_entries()
 void OptimizeNewton::close_logs()
 {
     // Do nothing if error logging disabled
-    if (!alg_params.error_log) return;
+    if ((!alg_params.error_log) || (alg_params.output_dir.empty())) return;
 
     log_file.close();
     timing_file.close();
@@ -152,7 +157,7 @@ void OptimizeNewton::initialize_checkpoints()
     if (alg_params.checkpoint_frequency <= 0) return;
 
     // Create output directory for checkpoints
-    checkpoint_dir = join_path(alg_params.output_dir, "checkpoint");
+    checkpoint_dir = join_path(alg_params.output_dir, "checkpoint").string();
     std::filesystem::create_directory(checkpoint_dir);
 }
 
@@ -167,23 +172,23 @@ void OptimizeNewton::checkpoint_direction()
     std::string suffix = std::to_string(log.num_iter);
 
     // Write metric coordinates
-    checkpoint_path = join_path(checkpoint_dir, "metric_coords_" + suffix);
+    checkpoint_path = join_path(checkpoint_dir, "metric_coords_" + suffix).string();
     write_vector(reduced_metric_coords, checkpoint_path);
 
     // Write corner angles
-    checkpoint_path = join_path(checkpoint_dir, "angles_" + suffix);
+    checkpoint_path = join_path(checkpoint_dir, "angles_" + suffix).string();
     write_vector(alpha, checkpoint_path);
 
     // Write constraint vector
-    checkpoint_path = join_path(checkpoint_dir, "constraint_" + suffix);
+    checkpoint_path = join_path(checkpoint_dir, "constraint_" + suffix).string();
     write_vector(constraint, checkpoint_path);
 
     // Write descent direction
-    checkpoint_path = join_path(checkpoint_dir, "direction_" + suffix);
+    checkpoint_path = join_path(checkpoint_dir, "direction_" + suffix).string();
     write_vector(descent_direction, checkpoint_path);
 
     // Write Jacobian
-    checkpoint_path = join_path(checkpoint_dir, "jacobian_" + suffix);
+    checkpoint_path = join_path(checkpoint_dir, "jacobian_" + suffix).string();
     write_sparse_matrix(J, checkpoint_path);
 }
 
@@ -197,7 +202,7 @@ void OptimizeNewton::checkpoint_metric(const MarkedPennerConeMetric& marked_metr
     // Write best fit scale factors
     int num_halfedges = marked_metric.n_halfedges();
     VectorX scale_factors = best_fit_conformal(marked_metric, VectorX::Zero(num_halfedges));
-    checkpoint_path = join_path(checkpoint_dir, "scale_factors_" + suffix);
+    checkpoint_path = join_path(checkpoint_dir, "scale_factors_" + suffix).string();
     write_vector(scale_factors, checkpoint_path);
 
     // Write edge shears
@@ -208,13 +213,13 @@ void OptimizeNewton::checkpoint_metric(const MarkedPennerConeMetric& marked_metr
     compute_shear_dual_matrix(marked_metric, edges, shear_dual_matrix);
     VectorX metric_coords = marked_metric.get_metric_coordinates();
     VectorX shears = shear_dual_matrix.transpose() * metric_coords;
-    checkpoint_path = join_path(checkpoint_dir, "shears_" + suffix);
+    checkpoint_path = join_path(checkpoint_dir, "shears_" + suffix).string();
     write_vector(shears, checkpoint_path);
 
     // Write dual loop face sequences
     for (int i = 0; i < marked_metric.n_homology_basis_loops(); ++i) {
         std::string checkpoint_file = "dual_loop_" + std::to_string(i) + "_" + suffix;
-        checkpoint_path = join_path(checkpoint_dir, checkpoint_file);
+        checkpoint_path = join_path(checkpoint_dir, checkpoint_file).string();
         write_vector(
             marked_metric.get_homology_basis_loops()[i]->generate_face_sequence(marked_metric),
             checkpoint_path);
@@ -450,6 +455,22 @@ void OptimizeNewton::perform_line_search(
     marked_metric.change_metric(initial_marked_metric, reduced_metric_coords, false, false);
     update_constraint(marked_metric);
 
+    // make sure initial line step satisfies triangle quality
+    bool check_triangle_inequality = false;
+    if (check_triangle_inequality)
+    {
+        while (!satisfies_triangle_inequality(marked_metric))
+        {
+            lambda /= 2;
+            reduced_metric_coords = reduced_metric_start + lambda * descent_direction;
+            marked_metric.change_metric(initial_marked_metric, reduced_metric_coords, false, false);
+            update_constraint(marked_metric);
+            spdlog::debug("Reducing lambda to {} to satisfy triangle inequality", lambda);
+            continue;
+        }
+    }
+
+
     // Line search until the constraint norm decreases and the projected constraint is
     // nonpositive We also allow the norm bound to be dropped or made approximate with some
     // relative term alpha
@@ -474,6 +495,13 @@ void OptimizeNewton::perform_line_search(
         reduced_metric_coords = reduced_metric_start + lambda * descent_direction;
         marked_metric.change_metric(initial_marked_metric, reduced_metric_coords, false, false);
         update_constraint(marked_metric);
+
+        // check triangle inequality
+        if (!satisfies_triangle_inequality(marked_metric))
+        {
+            spdlog::debug("reducing step due to triangle inequality issue");
+            continue;
+        }
 
         // Update squared constraint norm and projected constraint
         l2_c_sq = constraint.squaredNorm();
@@ -590,7 +618,6 @@ MarkedPennerConeMetric OptimizeNewton::run(
 
     // Close logging
     close_logs();
-    metric_status_file.close();
 
     // Change metric to final values and restore the original connectivity
     marked_metric->change_metric(initial_marked_metric, reduced_metric_coords, true, false);
@@ -600,7 +627,7 @@ MarkedPennerConeMetric OptimizeNewton::run(
 
 void OptimizeHolonomyNewton::initialize_energy_log()
 {
-    std::string data_log_path = join_path(alg_params.output_dir, "iteration_energy_log.csv");
+    std::string data_log_path = join_path(alg_params.output_dir, "iteration_energy_log.csv").string();
     spdlog::info("Writing energy data to {}", data_log_path);
     energy_file = std::ofstream(data_log_path, std::ios::out | std::ios::app);
     energy_file << "l2_energy,";
@@ -627,7 +654,7 @@ void OptimizeHolonomyNewton::write_energy_log_entry()
 
 void OptimizeHolonomyNewton::initialize_stability_log()
 {
-    std::string data_log_path = join_path(alg_params.output_dir, "iteration_stability_log.csv");
+    std::string data_log_path = join_path(alg_params.output_dir, "iteration_stability_log.csv").string();
     spdlog::info("Writing stability data to {}", data_log_path);
     stability_file = std::ofstream(data_log_path, std::ios::out | std::ios::app);
     stability_file << "max_error,";
