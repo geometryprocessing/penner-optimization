@@ -29,7 +29,7 @@ Together these determine the field's singularities and its rotation across every
 ([cross fields](../concepts/cross-fields.md)). In Python: `penner.load_frame_field(path)` and
 `penner.write_frame_field(path, reference_field, theta, kappa, period_jump)`.
 
-`generate_field --method nrosy` writes the CoMISo field in another form, the two inputs
+`generate_field --method nrosy` writes libigl's N-RoSy field in another form, the two inputs
 `parametrize_seamless` needs:
 
 - `<mesh>_Th_hat`: the cone angle at each vertex, one number per line, in radians (2π at a

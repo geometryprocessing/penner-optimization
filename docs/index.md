@@ -45,5 +45,6 @@ tools ([citing](about/citing.md)):
 </div>
 
 !!! note "Two builds"
-    The default build contains no GPL code, and cannot generate cross fields. The tools of the
-    tutorials need `PENNER_WITH_GPL=ON` ([installation](getting-started/installation.md#build-options)).
+    The default build contains no GPL code; it runs the tutorials, with cross fields rounded by
+    polysolve's mixed-integer solver (MIT). `PENNER_WITH_GPL=ON` adds CoMISo, SuiteSparse, the uv
+    optimization and MPFR ([installation](getting-started/installation.md#build-options)).

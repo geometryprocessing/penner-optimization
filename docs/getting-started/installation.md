@@ -1,7 +1,7 @@
 # Installation
 
 The build downloads most of its dependencies with CMake (Eigen, libigl, spdlog, CLI11, pybind11,
-geometry-central and, with `PENNER_WITH_GPL=ON`, CoMISo and SuiteSparse). It needs:
+geometry-central, polysolve and, with `PENNER_WITH_GPL=ON`, CoMISo and SuiteSparse). It needs:
 
 - a C++20 compiler and CMake 3.25 or newer;
 - for the Python module, Python 3.9 or newer;
@@ -45,12 +45,12 @@ Check what the build has:
 
 ```console
 $ python -c "import penner; print(penner.features)"
-{'comiso': True, 'suitesparse': True, 'uv_optimization': True, 'mpfr': True, 'hdf5': True, 'gpl': True}
+{'comiso': True, 'suitesparse': True, 'uv_optimization': True, 'mpfr': True, 'hdf5': True, 'field': True, 'gpl': True}
 ```
 
-`gpl` is true when any of the GPL parts is in. Without `comiso`, the field generators
-(`generate_field`, `generate_aligned_field`, and `parameterize_aligned` without
-`use_existing_field`) stop with an error that names `PENNER_WITH_GPL`.
+`gpl` is true when any of the GPL parts is in. `field` is true in every build: the field
+generators round their fields with polysolve's mixed-integer solver (MIT). Without `comiso`,
+`field_solver="comiso"` (`--field_solver comiso`) is an error that names `PENNER_WITH_GPL`.
 
 ## C++ build (CMake)
 
@@ -72,8 +72,8 @@ the command line tools and `penner.tools` give byte-identical outputs.
 
 | Option | Default | Effect |
 |---|---|---|
-| `PENNER_WITH_GPL` | `OFF` | Build the parts that use GPL code: CoMISo (field generation), SuiteSparse (CHOLMOD), the uv optimization (`src/uv`, which solves with SuiteSparse) and the MPFR fallback. Off, the build contains no GPL code, and cross fields can only be read from files. |
-| `USE_COMISO` | with `PENNER_WITH_GPL` | CoMISo's mixed-integer rounding, for `generate_field` and `generate_aligned_field`. |
+| `PENNER_WITH_GPL` | `OFF` | Build the parts that use GPL code: CoMISo (a second field solver), SuiteSparse (CHOLMOD), the uv optimization (`src/uv`, which solves with SuiteSparse) and the MPFR fallback. Off, the build contains no GPL code, and generates cross fields with polysolve's mixed-integer solver (MIT). |
+| `USE_COMISO` | with `PENNER_WITH_GPL` | CoMISo's mixed-integer rounding, a second field solver for comparison (`--field_solver comiso`). |
 | `USE_SUITESPARSE` | with `PENNER_WITH_GPL` | SuiteSparse CHOLMOD, for `--solver cholmod`. |
 | `USE_UV_OPTIMIZATION` | with `PENNER_WITH_GPL` | The symmetric Dirichlet uv optimization (`--optimize`, `symmetric_dirichlet`) and the `Resolution` module. Needs HDF5. |
 | `USE_MULTIPRECISION_OVERLAY` | `AUTO` | Recompute an overlay parametrization in high precision (MPFR) when the double precision one is inaccurate. `AUTO`: when MPFR is found and `PENNER_WITH_GPL` is on. |

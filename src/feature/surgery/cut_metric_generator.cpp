@@ -197,7 +197,8 @@ void CutMetricGenerator::generate_fields(
     const Eigen::MatrixXi& F_cut,
     const Eigen::VectorXi& V_map,
     const Eigen::MatrixXd& direction,
-    const std::vector<bool>& is_fixed_direction)
+    const std::vector<bool>& is_fixed_direction,
+    const Field::FieldParameters& solver_params)
 {
     // initialize field data for the full mesh
     int num_faces = F_cut.rows();
@@ -228,6 +229,7 @@ void CutMetricGenerator::generate_fields(
         // initialize field data for component (needed to generate reference corners)
         Field::IntrinsicNRosyField field_generator;
         field_generator.min_cone = field_params.min_cone;
+        field_generator.set_solvers(solver_params);
         if (V_map.size() > 0)
         {
             field_generator.set_min_cones(generate_glued_min_cones(m, vtx_reindex, V_map));

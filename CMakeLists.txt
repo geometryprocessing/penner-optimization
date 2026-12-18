@@ -48,8 +48,9 @@ if (PROJECT_IS_TOP_LEVEL)
 endif()
 
 # Parts that use GPL code, all off unless PENNER_WITH_GPL is on:
-# - USE_COMISO: CoMISo (GPL-3.0), the mixed-integer rounding of cross fields;
-#   needed by every field generator (generate_field, generate_aligned_field)
+# - USE_COMISO: CoMISo (GPL-3.0), a second mixed-integer solver for cross fields,
+#   for comparison (FieldParameters.mixed_integer_solver = "comiso"); fields are
+#   rounded by polysolve's mixed-integer solver (MIT) in every build
 # - USE_SUITESPARSE: SuiteSparse CHOLMOD with its GPL modules (supernodal), an
 #   optional Newton solver (--solver cholmod)
 # - USE_UV_OPTIMIZATION: the symmetric Dirichlet UV optimization (src/uv, which
@@ -59,7 +60,7 @@ endif()
 # (USE_MULTIPRECISION off, USE_MULTIPRECISION_OVERLAY AUTO).
 option(PENNER_WITH_GPL "Build the parts that use GPL code (CoMISo, SuiteSparse, UV optimization, MPFR)" OFF)
 include(CMakeDependentOption)
-cmake_dependent_option(USE_COMISO "Use CoMISo for field generation (GPL)" ON "PENNER_WITH_GPL" OFF)
+cmake_dependent_option(USE_COMISO "Add CoMISo as a second field mixed-integer solver (GPL)" ON "PENNER_WITH_GPL" OFF)
 cmake_dependent_option(USE_SUITESPARSE "Use SuiteSparse CHOLMOD for matrix inversion (GPL)" ON "PENNER_WITH_GPL" OFF)
 cmake_dependent_option(USE_UV_OPTIMIZATION "Add uv optimization library (uses SuiteSparse, GPL)" ON "PENNER_WITH_GPL" OFF)
 cmake_dependent_option(USE_MULTIPRECISION "Use high precision floating point everywhere (mpreal.h, GPL)" OFF "PENNER_WITH_GPL" OFF)
@@ -231,6 +232,8 @@ if(USE_COMISO)
   include(comiso)
 endif()
 include(json)
+# polysolve's mixed-integer solver (MIT): field generation; after eigen, spdlog and json
+include(polysolve)
 # HDF5: .h5 mesh input and output, and the UV optimization apps; optional
 find_package(HDF5 COMPONENTS CXX)
 if(HDF5_FOUND)
@@ -250,8 +253,8 @@ if(PENNER_WITH_GPL)
   message(STATUS "Penner GPL parts: CoMISo ${USE_COMISO}, SuiteSparse ${USE_SUITESPARSE}, "
     "UV optimization ${USE_UV_OPTIMIZATION}, MPFR overlay fallback ${PENNER_MPFR_OVERLAY}")
 else()
-  message(STATUS "PENNER_WITH_GPL is off: no CoMISo (so no field generation), SuiteSparse, "
-    "UV optimization or MPFR; set PENNER_WITH_GPL=ON for them")
+  message(STATUS "PENNER_WITH_GPL is off: no CoMISo (fields are rounded by polysolve), "
+    "SuiteSparse, UV optimization or MPFR; set PENNER_WITH_GPL=ON for them")
 endif()
 
 # Conformal Ideal Delaunay, in tree (src/cid)

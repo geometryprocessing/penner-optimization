@@ -21,9 +21,14 @@ struct GenerateFieldOptions
     std::string input_dir = "./";
     std::string output_dir = "./";
     /// "intrinsic": intrinsic frame field, writes <mesh>.obj and <mesh>.ffield.
-    /// "nrosy": CoMISo N-RoSy field, writes <mesh>.obj, <mesh>_Th_hat (cone angles)
+    /// "nrosy": libigl N-RoSy field, writes <mesh>.obj, <mesh>_Th_hat (cone angles)
     /// and <mesh>_kappa_hat (rotation form), as consumed by parametrize_seamless.
     std::string method = "intrinsic";
+    /// mixed-integer solver of the field: "polysolve" (MIT), or "comiso" in builds with
+    /// PENNER_WITH_GPL
+    std::string field_solver = "polysolve";
+    /// polysolve linear solver of the "polysolve" field solver, e.g. Eigen::AccelerateLDLT
+    std::string field_linear_solver = "Eigen::SimplicialLDLT";
     bool is_stl = false; ///< read an STL mesh and merge duplicate vertices
     std::string log_level = "debug";
 };
@@ -54,6 +59,8 @@ struct ParametrizeSeamlessOptions
     double max_triangle_quality = 0.;
     bool use_delaunay = false;
     bool fit_field = false;
+    std::string field_solver = "polysolve"; ///< mixed-integer solver of a generated field, as in generate_field
+    std::string field_linear_solver = "Eigen::SimplicialLDLT"; ///< its linear solver, as in generate_field
     bool write_overlay = false; ///< also write <mesh>_overlay.obj
     bool write_field = true; ///< also write <mesh>.ffield on the output mesh
     std::string output_suffix = "_param"; ///< output mesh is <mesh><suffix>.obj
@@ -76,6 +83,8 @@ struct GenerateAlignedFieldOptions
     double dihedral_angle = 60.; ///< feature dihedral angle in degrees; negative for no features
     bool collapse_cones = false; ///< collapse nearby cones
     bool move_cones = false; ///< move nearby cones apart (before and, with collapse_cones, after collapsing)
+    std::string field_solver = "polysolve"; ///< mixed-integer solver of the field, as in generate_field
+    std::string field_linear_solver = "Eigen::SimplicialLDLT"; ///< its linear solver, as in generate_field
     bool view = false;
     std::string log_level = "info";
 };
@@ -93,6 +102,8 @@ struct ParameterizeAlignedOptions
     std::string json; ///< uv optimization settings (--optimize); built-in defaults if empty
     bool use_existing_field = false; ///< read <name>.ffield and feature files from input_dir
     double dihedral_angle = 60.; ///< feature angle when the field is generated here
+    std::string field_solver = "polysolve"; ///< mixed-integer solver of a generated field, as in generate_field
+    std::string field_linear_solver = "Eigen::SimplicialLDLT"; ///< its linear solver, as in generate_field
     bool use_uniform_bc = false;
     bool use_free_cones = false;
     bool optimize = false; ///< symmetric Dirichlet uv optimization (needs USE_UV_OPTIMIZATION)

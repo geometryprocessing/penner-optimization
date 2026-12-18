@@ -9,6 +9,7 @@
 #pragma once
 
 #include "util/common.h"
+#include "field/intrinsic_field.h"
 
 /**
  * @brief Methods for generating cross fields as represented by four tangent vectors
@@ -126,12 +127,15 @@ std::array<Eigen::MatrixXd, 4> reduce_curl(
  * 
  * @param V: mesh vertices
  * @param F: mesh faces
+ * @param field_params: field parameters; only the solver choice (mixed_integer_solver and
+ * linear_solver) applies
  * @return |F|x3 frame field of per-face field direction vectors
  * @return per-vertex cone angles corresponding to the frame field
  */
 std::tuple<Eigen::MatrixXd, std::vector<Scalar>> generate_rosy_field(
     const Eigen::MatrixXd& V,
-    const Eigen::MatrixXi& F);
+    const Eigen::MatrixXi& F,
+    const FieldParameters& field_params = FieldParameters());
 
 } // namespace Feature 
 } // namespace Penner

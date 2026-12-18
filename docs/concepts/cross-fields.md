@@ -31,13 +31,18 @@ optimization (`parametrize_seamless --optimize`) then improves the alignment.
 
 | Tool | Field | Files |
 |---|---|---|
-| `generate_field --method intrinsic` | Smooth, aligned with the principal curvature directions, rounded with CoMISo. | `.ffield` |
-| `generate_field --method nrosy` | CoMISo's N-RoSy field. | `_Th_hat`, `_kappa_hat` |
+| `generate_field --method intrinsic` | Smooth, aligned with the principal curvature directions. | `.ffield` |
+| `generate_field --method nrosy` | libigl's N-RoSy field. | `_Th_hat`, `_kappa_hat` |
 | `generate_aligned_field` | Aligned with the features, which act as a boundary. | `.ffield` |
 
-All three need CoMISo, so a build with `PENNER_WITH_GPL=ON`
-([installation](../getting-started/installation.md#build-options)). A field can also come from
-elsewhere, as a `.ffield` file ([files](../getting-started/files.md#cross-fields)).
+Each finds the field's angles and its integer period jumps together, a mixed-integer problem,
+with [polysolve](https://github.com/polyfem/polysolve)'s mixed-integer solver (MIT): the greedy
+rounding of Bommes et al., "Practical Mixed-Integer Optimization for Geometry Processing". The
+intrinsic and aligned fields round the jumps so that no cone gets too small.
+`--field_linear_solver` picks the linear solver it factorizes with (default
+`Eigen::SimplicialLDLT`); in builds with `PENNER_WITH_GPL=ON`, `--field_solver comiso` rounds
+with CoMISo instead ([installation](../getting-started/installation.md#build-options)). A field
+can also come from elsewhere, as a `.ffield` file ([files](../getting-started/files.md#cross-fields)).
 
 <div>
 <penner-viewer example="knot1_seamless" hide="checker"></penner-viewer>
@@ -50,6 +55,7 @@ compare the field with the parametrization's isolines.
 ## In the code
 
 - `include/field/field/frame_field.h`, `intrinsic_field.h`: the field and its generation;
+  `src/field/mixed_integer.h`: the polysolve mixed-integer solve and its cone rounding;
   `comiso.h`: the CoMISo interface (GPL).
 - In Python: `penner.generate_frame_field(V, F, penner.FieldParameters())` returns
   `reference_field, theta, kappa, period_jump`; `penner.load_frame_field`,

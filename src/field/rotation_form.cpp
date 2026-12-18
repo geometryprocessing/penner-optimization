@@ -118,6 +118,7 @@ VectorX generate_intrinsic_rotation_form(const Mesh<Scalar>& m, const Field::Fie
     Field::IntrinsicNRosyField field_generator;
     field_generator.min_cone = field_params.min_cone;
     field_generator.use_roundings = field_params.use_roundings;
+    field_generator.set_solvers(field_params);
     
     return field_generator.run(m);
 }
@@ -131,6 +132,7 @@ VectorX generate_intrinsic_rotation_form(
     Field::IntrinsicNRosyField field_generator;
     field_generator.use_roundings = field_params.use_roundings;
     field_generator.min_cone = field_params.min_cone;
+    field_generator.set_solvers(field_params);
 
     return field_generator.run_with_viewer(m, vtx_reindex, V);
 }

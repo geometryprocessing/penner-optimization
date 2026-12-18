@@ -7,7 +7,7 @@ module `penner`, and write what it shows for the viewer (docs/viewer).
     python docs/tools/build_gallery.py --check         # the pages name only examples that exist
     python docs/tools/build_gallery.py --cache-key     # the key CI caches the assets by
 
-Needs the penner module built with PENNER_WITH_GPL=ON (the field generators use CoMISo):
+Needs the penner module built with PENNER_WITH_GPL=ON (as the docs workflow builds it):
 `pip install -Ccmake.define.PENNER_WITH_GPL=ON .`, and numpy and pyyaml. Writes
 docs/gallery/assets/<id>/: input.pnv.gz and output.pnv.gz (the views), viewer.json (what
 <penner-viewer example="<id>"> shows), report.json (sizes, cones, how seamless the result is,

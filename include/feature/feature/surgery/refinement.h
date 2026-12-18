@@ -91,7 +91,12 @@ public:
     Mesh<Scalar>& get_mesh() { return m_mesh; }
     const Mesh<Scalar>& get_mesh() const { return m_mesh; }
 
-    const std::vector<int>& get_face_parent() const { return m_face_parent; }
+    /**
+     * @brief Get the parent faces of the faces of the refined VF mesh.
+     *
+     * @return map from the faces of generate_mesh to the original mesh faces
+     */
+    std::vector<int> get_face_parent() const;
 
 protected:
     int get_new_face();

@@ -30,8 +30,17 @@ inline void add_options(CLI::App& app, GenerateFieldOptions& o)
     app.add_option(
            "--method",
            o.method,
-           "intrinsic: frame field (.ffield); nrosy: CoMISo N-RoSy field (_Th_hat, _kappa_hat)")
+           "intrinsic: frame field (.ffield); nrosy: libigl N-RoSy field (_Th_hat, _kappa_hat)")
         ->check(CLI::IsMember({"intrinsic", "nrosy"}));
+    app.add_option(
+           "--field_solver",
+           o.field_solver,
+           "Mixed-integer solver of the field: polysolve, or comiso (needs PENNER_WITH_GPL)")
+        ->check(CLI::IsMember({"polysolve", "comiso"}));
+    app.add_option(
+        "--field_linear_solver",
+        o.field_linear_solver,
+        "Linear solver of the polysolve field solver (e.g. Eigen::AccelerateLDLT)");
     app.add_flag("--is_stl", o.is_stl, "Input is an stl mesh");
     add_log_level_option(app, o.log_level);
 }
@@ -67,6 +76,15 @@ inline void add_options(CLI::App& app, ParametrizeSeamlessOptions& o)
         ->check(CLI::NonNegativeNumber);
     app.add_flag("--use_delaunay", o.use_delaunay, "Use Delaunay connectivity");
     app.add_flag("--fit_field", o.fit_field, "Fit new cross field");
+    app.add_option(
+           "--field_solver",
+           o.field_solver,
+           "Mixed-integer solver of the field: polysolve, or comiso (needs PENNER_WITH_GPL)")
+        ->check(CLI::IsMember({"polysolve", "comiso"}));
+    app.add_option(
+        "--field_linear_solver",
+        o.field_linear_solver,
+        "Linear solver of the polysolve field solver (e.g. Eigen::AccelerateLDLT)");
     app.add_flag("--write_overlay", o.write_overlay, "Save full overlay without simplification");
     app.add_flag(
         "--write_field,!--no_write_field",
@@ -91,6 +109,15 @@ inline void add_options(CLI::App& app, GenerateAlignedFieldOptions& o)
         "--move_cones",
         o.move_cones,
         "Move nearby cones apart (before and, with --collapse_cones, after collapsing)");
+    app.add_option(
+           "--field_solver",
+           o.field_solver,
+           "Mixed-integer solver of the field: polysolve, or comiso (needs PENNER_WITH_GPL)")
+        ->check(CLI::IsMember({"polysolve", "comiso"}));
+    app.add_option(
+        "--field_linear_solver",
+        o.field_linear_solver,
+        "Linear solver of the polysolve field solver (e.g. Eigen::AccelerateLDLT)");
     app.add_flag("--view", o.view, "Open viewer to show field");
     add_log_level_option(app, o.log_level);
 }
@@ -111,6 +138,15 @@ inline void add_options(CLI::App& app, ParameterizeAlignedOptions& o)
         "--dihedral_angle",
         o.dihedral_angle,
         "Feature dihedral angle in degrees when generating the field");
+    app.add_option(
+           "--field_solver",
+           o.field_solver,
+           "Mixed-integer solver of the field: polysolve, or comiso (needs PENNER_WITH_GPL)")
+        ->check(CLI::IsMember({"polysolve", "comiso"}));
+    app.add_option(
+        "--field_linear_solver",
+        o.field_linear_solver,
+        "Linear solver of the polysolve field solver (e.g. Eigen::AccelerateLDLT)");
     app.add_flag("--use_uniform_bc", o.use_uniform_bc, "Use uniform barycentric coordinates");
     app.add_flag(
         "--use_free_cones",

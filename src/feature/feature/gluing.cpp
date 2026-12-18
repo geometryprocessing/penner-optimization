@@ -47,7 +47,8 @@ generate_boundary_pairs(
         int vi = V_map[vtx_reindex[m.v_rep[m.to[hji]]]];
         int vj = V_map[vtx_reindex[m.v_rep[m.to[hij]]]];
         assert(hij == vv2he.coeffRef(vi, vj) - 1);
-        int he_pair = vv2he.coeffRef(vj, vi) - 1;
+        int he_pair = vv2he.coeff(vj, vi) - 1;
+        if (he_pair < 0) continue; // boundary of the glued mesh: no edge to glue to
         if (hij < he_pair) continue; // only add one to avoid redundancy
 
         // add pair to list

@@ -83,11 +83,14 @@ void init_tools_pybind(py::module& m)
             PENNER_FIELD(GenerateFieldOptions, input_dir)
             PENNER_FIELD(GenerateFieldOptions, output_dir)
             PENNER_FIELD(GenerateFieldOptions, method)
+            PENNER_FIELD(GenerateFieldOptions, field_solver)
+            PENNER_FIELD(GenerateFieldOptions, field_linear_solver)
             PENNER_FIELD(GenerateFieldOptions, is_stl)
             PENNER_FIELD(GenerateFieldOptions, log_level);
     add_field_list(
         generate_field_options,
-        {"mesh", "input_dir", "output_dir", "method", "is_stl", "log_level"});
+        {"mesh", "input_dir", "output_dir", "method", "field_solver", "field_linear_solver",
+         "is_stl", "log_level"});
 
     auto parametrize_seamless_options =
         py::class_<ParametrizeSeamlessOptions>(tools, "ParametrizeSeamlessOptions")
@@ -107,6 +110,8 @@ void init_tools_pybind(py::module& m)
             PENNER_FIELD(ParametrizeSeamlessOptions, max_triangle_quality)
             PENNER_FIELD(ParametrizeSeamlessOptions, use_delaunay)
             PENNER_FIELD(ParametrizeSeamlessOptions, fit_field)
+            PENNER_FIELD(ParametrizeSeamlessOptions, field_solver)
+            PENNER_FIELD(ParametrizeSeamlessOptions, field_linear_solver)
             PENNER_FIELD(ParametrizeSeamlessOptions, write_overlay)
             PENNER_FIELD(ParametrizeSeamlessOptions, write_field)
             PENNER_FIELD(ParametrizeSeamlessOptions, output_suffix)
@@ -117,7 +122,8 @@ void init_tools_pybind(py::module& m)
         parametrize_seamless_options,
         {"mesh", "cones", "field", "output_dir", "json", "remove_loop_constraints", "max_itr",
          "error_eps", "solver", "use_initial_zero", "use_free_cones", "optimize", "max_triangle_quality",
-         "use_delaunay", "fit_field", "write_overlay", "write_field", "output_suffix",
+         "use_delaunay", "fit_field", "field_solver", "field_linear_solver", "write_overlay",
+         "write_field", "output_suffix",
          "show_parameterization", "show_field", "log_level"});
 
     auto generate_aligned_field_options =
@@ -128,12 +134,14 @@ void init_tools_pybind(py::module& m)
             PENNER_FIELD(GenerateAlignedFieldOptions, dihedral_angle)
             PENNER_FIELD(GenerateAlignedFieldOptions, collapse_cones)
             PENNER_FIELD(GenerateAlignedFieldOptions, move_cones)
+            PENNER_FIELD(GenerateAlignedFieldOptions, field_solver)
+            PENNER_FIELD(GenerateAlignedFieldOptions, field_linear_solver)
             PENNER_FIELD(GenerateAlignedFieldOptions, view)
             PENNER_FIELD(GenerateAlignedFieldOptions, log_level);
     add_field_list(
         generate_aligned_field_options,
-        {"mesh", "output_dir", "dihedral_angle", "collapse_cones", "move_cones", "view",
-         "log_level"});
+        {"mesh", "output_dir", "dihedral_angle", "collapse_cones", "move_cones", "field_solver",
+         "field_linear_solver", "view", "log_level"});
 
     auto parameterize_aligned_options =
         py::class_<ParameterizeAlignedOptions>(tools, "ParameterizeAlignedOptions")
@@ -144,6 +152,8 @@ void init_tools_pybind(py::module& m)
             PENNER_FIELD(ParameterizeAlignedOptions, json)
             PENNER_FIELD(ParameterizeAlignedOptions, use_existing_field)
             PENNER_FIELD(ParameterizeAlignedOptions, dihedral_angle)
+            PENNER_FIELD(ParameterizeAlignedOptions, field_solver)
+            PENNER_FIELD(ParameterizeAlignedOptions, field_linear_solver)
             PENNER_FIELD(ParameterizeAlignedOptions, use_uniform_bc)
             PENNER_FIELD(ParameterizeAlignedOptions, use_free_cones)
             PENNER_FIELD(ParameterizeAlignedOptions, optimize)
@@ -161,7 +171,7 @@ void init_tools_pybind(py::module& m)
     add_field_list(
         parameterize_aligned_options,
         {"name", "input_dir", "output_dir", "json", "use_existing_field", "dihedral_angle",
-         "use_uniform_bc", "use_free_cones", "optimize", "show_field", "show_parameterization",
+         "field_solver", "field_linear_solver", "use_uniform_bc", "use_free_cones", "optimize", "show_field", "show_parameterization",
          "full_itr", "max_itr", "error_eps", "solver", "do_reduction", "reset_lambda",
          "bound_norm_thres", "checkpoint_frequency", "log_level"});
 

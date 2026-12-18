@@ -10,7 +10,8 @@ The library is in namespace `Penner`, one sub-namespace per module; each module'
 - `Penner` (util, metric, parametrization): halfedge meshes with intrinsic metrics in Penner
   coordinates (Penner::DifferentiableConeMetric), cone angle constraints, conformal projection,
   layout and refinement of the overlay.
-- `Penner::Field`: cross fields (frame_field.h), the CoMISo interface (comiso.h).
+- `Penner::Field`: cross fields (frame_field.h), rounded with polysolve's mixed-integer solver
+  or, in GPL builds, CoMISo (comiso.h).
 - `Penner::Optimization`: metric optimization with cone constraints (Metric Optimization in
   Penner Coordinates).
 - `Penner::Holonomy`: seamless constraints on cones and homology loops, the Newton solver

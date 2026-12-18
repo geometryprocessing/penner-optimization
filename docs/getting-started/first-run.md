@@ -1,8 +1,8 @@
 # First run
 
 A seamless parametrization of `tests/data/organic/knot1.obj`, a knotted tube of 7,680
-triangles, in two steps: a smooth cross field, then a parametrization that follows it. It needs a
-build with `PENNER_WITH_GPL=ON` ([installation](installation.md)) and takes about a second.
+triangles, in two steps: a smooth cross field, then a parametrization that follows it. It runs
+with any build ([installation](installation.md)) and takes about a second.
 
 === "Python"
 
@@ -37,8 +37,8 @@ knot1/
     └── *_log.csv                  Newton's iterations
 ```
 
-The console shows CoMISo's statistics (it prints them at every log level) and a warning,
-`Trivial torus seen`: the knot is a torus, and its field has no singularity.
+The console shows a warning, `Trivial torus seen`: the knot is a torus, and its field has no
+singularity.
 
 ## The result
 
