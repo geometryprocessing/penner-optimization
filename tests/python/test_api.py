@@ -118,6 +118,44 @@ def test_missing_inputs_are_exceptions(tmp_path):
     assert "mesh_features" in result.stdout + result.stderr
 
 
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows hands out closed handle values again")
+def test_log_goes_to_the_current_stdout(tmp_path):
+    """The log follows stdout when the host moves it after the import, as pytest's output
+    capture does around every test. The module's logger used to keep the handle stdout had at
+    the import: once it was closed, Windows gave its value to a file opened next, and the log
+    went into that file (iteration_stability_log.csv in test_cli_and_python_agree)."""
+    shutil.copyfile(DATA / "dino1.obj", tmp_path / "mesh.obj")
+    code = "\n".join([
+        "import ctypes, os, tempfile",
+        "from ctypes import wintypes",
+        "kernel32 = ctypes.WinDLL('kernel32')",
+        "kernel32.CreateFileW.restype = wintypes.HANDLE",
+        "kernel32.CreateFileW.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD,",
+        "                                 wintypes.LPVOID, wintypes.DWORD, wintypes.DWORD,",
+        "                                 wintypes.HANDLE]",
+        "kernel32.CloseHandle.argtypes = [wintypes.HANDLE]",
+        "saved = os.dup(1)",
+        "capture = tempfile.TemporaryFile()",
+        "os.dup2(capture.fileno(), 1)",
+        "import penner",
+        "os.close(1)",
+        "# GENERIC_WRITE, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL: gets the handle value just freed",
+        "other = kernel32.CreateFileW(os.path.abspath('other.txt'), 0x40000000, 0, None, 2,",
+        "                             0x80, None)",
+        "os.dup2(saved, 1)",
+        "try:",
+        "    penner.tools.parameterize_aligned(name='mesh', input_dir='./', output_dir='out',",
+        "                                      use_existing_field=True)",
+        "except RuntimeError:",
+        "    pass",
+        "kernel32.CloseHandle(other)",
+    ])
+    result = run_isolated(code, tmp_path)
+    assert result.returncode == 0, result.stderr
+    assert (tmp_path / "other.txt").read_text() == ""
+    assert "optimizing mesh at" in result.stdout
+
+
 def test_bindings_are_registered():
     """The init functions of the holonomy, feature and resolution bindings that the module
     did not call."""

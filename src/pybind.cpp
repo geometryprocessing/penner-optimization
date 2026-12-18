@@ -42,9 +42,41 @@ using namespace Feature;
 #include "tools/pybind.h"
 #endif
 
+#ifdef _WIN32
+#include <spdlog/sinks/base_sink.h>
+#include <cstdio>
+#include <mutex>
+#endif
+
 
 #ifdef PYBIND
 #ifndef MULTIPRECISION
+
+#ifdef _WIN32
+namespace {
+
+// Log sink that writes to the C runtime's stdout, which looks up the current handle of standard
+// output on every write. spdlog's console sinks keep the handle standard output had when they
+// were made, and the module's default logger is made when the module is imported. A host that
+// then points standard output elsewhere (pytest's output capture does, around every test)
+// closes that handle, and Windows gives the same value to a file the process opens next: the
+// log lines went into that file, such as iteration_stability_log.csv.
+class StdoutSink : public spdlog::sinks::base_sink<std::mutex>
+{
+protected:
+    void sink_it_(const spdlog::details::log_msg& msg) override
+    {
+        spdlog::memory_buf_t formatted;
+        formatter_->format(msg, formatted);
+        std::fwrite(formatted.data(), 1, formatted.size(), stdout);
+        std::fflush(stdout);
+    }
+
+    void flush_() override { std::fflush(stdout); }
+};
+
+} // namespace
+#endif
 
 void init_metric_pybind(pybind11::module& m)
 {
@@ -170,6 +202,12 @@ void init_field_pybind(pybind11::module& m)
 PYBIND11_MODULE(penner, m)
 {
     m.doc() = "pybindings for penner methods";
+
+#ifdef _WIN32
+    // log to the current standard output (see StdoutSink)
+    spdlog::set_default_logger(
+        std::make_shared<spdlog::logger>("", std::make_shared<StdoutSink>()));
+#endif
 
     // optional parts this build has (see PENNER_WITH_GPL in CMakeLists.txt)
     pybind11::dict features;
