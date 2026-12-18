@@ -5,6 +5,8 @@ var structPenner_1_1Tools_1_1ParameterizeAlignedOptions =
     [ "dihedral_angle", "structPenner_1_1Tools_1_1ParameterizeAlignedOptions.html#aa238bdcecb37718de23719acb43ed1b5", null ],
     [ "do_reduction", "structPenner_1_1Tools_1_1ParameterizeAlignedOptions.html#abffca7ac9d9ddd8c757c6b88c9f989c5", null ],
     [ "error_eps", "structPenner_1_1Tools_1_1ParameterizeAlignedOptions.html#adf6f49ccfbf7dc5b309f9c3072175a3f", null ],
+    [ "field_linear_solver", "structPenner_1_1Tools_1_1ParameterizeAlignedOptions.html#a6a711b5d9115162e33a8c6c853ea3fe5", null ],
+    [ "field_solver", "structPenner_1_1Tools_1_1ParameterizeAlignedOptions.html#ad35f10f491c110dc3cdf87a0b3b0f73e", null ],
     [ "full_itr", "structPenner_1_1Tools_1_1ParameterizeAlignedOptions.html#ad7dc5ec3ab723966135d7f4125cbac05", null ],
     [ "input_dir", "structPenner_1_1Tools_1_1ParameterizeAlignedOptions.html#a2e068ad8be7cbb4ca40322e1fd475f3a", null ],
     [ "json", "structPenner_1_1Tools_1_1ParameterizeAlignedOptions.html#a38a33bab6646f31a844c36e124e4cd8d", null ],

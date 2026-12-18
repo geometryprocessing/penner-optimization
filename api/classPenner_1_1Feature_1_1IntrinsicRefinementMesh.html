@@ -129,8 +129,9 @@ Public Member Functions</h2></td></tr>
 <tr class="separator:a4939dbc6346648316675b7e611780936"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a4904353999d35d13395f0ae1acf7459f" id="r_a4904353999d35d13395f0ae1acf7459f"><td class="memItemLeft" align="right" valign="top">const <a class="el" href="classOverlayProblem_1_1Mesh.html">Mesh</a>&lt; <a class="el" href="namespacePenner.html#a9526bfd1cd0138695c0a21ebc65f3f46">Scalar</a> &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classPenner_1_1Feature_1_1IntrinsicRefinementMesh.html#a4904353999d35d13395f0ae1acf7459f">get_mesh</a> () const</td></tr>
 <tr class="separator:a4904353999d35d13395f0ae1acf7459f"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a9be18ce7a608d6aba8d7b15a1f08aaeb" id="r_a9be18ce7a608d6aba8d7b15a1f08aaeb"><td class="memItemLeft" align="right" valign="top">const std::vector&lt; int &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classPenner_1_1Feature_1_1IntrinsicRefinementMesh.html#a9be18ce7a608d6aba8d7b15a1f08aaeb">get_face_parent</a> () const</td></tr>
-<tr class="separator:a9be18ce7a608d6aba8d7b15a1f08aaeb"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aaa574088c07d150c932f1a8cfa0b25c3" id="r_aaa574088c07d150c932f1a8cfa0b25c3"><td class="memItemLeft" align="right" valign="top">std::vector&lt; int &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classPenner_1_1Feature_1_1IntrinsicRefinementMesh.html#aaa574088c07d150c932f1a8cfa0b25c3">get_face_parent</a> () const</td></tr>
+<tr class="memdesc:aaa574088c07d150c932f1a8cfa0b25c3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the parent faces of the faces of the refined VF mesh.  <br /></td></tr>
+<tr class="separator:aaa574088c07d150c932f1a8cfa0b25c3"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pro-methods" name="pro-methods"></a>
 Protected Member Functions</h2></td></tr>
@@ -252,30 +253,23 @@ refined mesh faces </dd></dl>
 
 </div>
 </div>
-<a id="a9be18ce7a608d6aba8d7b15a1f08aaeb" name="a9be18ce7a608d6aba8d7b15a1f08aaeb"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a9be18ce7a608d6aba8d7b15a1f08aaeb">&#9670;&#160;</a></span>get_face_parent()</h2>
+<a id="aaa574088c07d150c932f1a8cfa0b25c3" name="aaa574088c07d150c932f1a8cfa0b25c3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aaa574088c07d150c932f1a8cfa0b25c3">&#9670;&#160;</a></span>get_face_parent()</h2>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">const std::vector&lt; int &gt; &amp; Penner::Feature::IntrinsicRefinementMesh::get_face_parent </td>
+          <td class="memname">std::vector&lt; int &gt; Penner::Feature::IntrinsicRefinementMesh::get_face_parent </td>
           <td>(</td>
           <td class="paramname"></td><td>)</td>
           <td> const</td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="feature_2feature_2surgery_2refinement_8h_source.html#l00094">94</a> of file <a class="el" href="feature_2feature_2surgery_2refinement_8h_source.html">refinement.h</a>.</p>
+<p>Get the parent faces of the faces of the refined VF mesh. </p>
+<dl class="section return"><dt>Returns</dt><dd>map from the faces of generate_mesh to the original mesh faces </dd></dl>
 
 </div>
 </div>
@@ -604,7 +598,7 @@ refined mesh faces </dd></dl>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="feature_2feature_2surgery_2refinement_8h_source.html#l00104">104</a> of file <a class="el" href="feature_2feature_2surgery_2refinement_8h_source.html">refinement.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="feature_2feature_2surgery_2refinement_8h_source.html#l00109">109</a> of file <a class="el" href="feature_2feature_2surgery_2refinement_8h_source.html">refinement.h</a>.</p>
 
 </div>
 </div>
@@ -628,7 +622,7 @@ refined mesh faces </dd></dl>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="feature_2feature_2surgery_2refinement_8h_source.html#l00105">105</a> of file <a class="el" href="feature_2feature_2surgery_2refinement_8h_source.html">refinement.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="feature_2feature_2surgery_2refinement_8h_source.html#l00110">110</a> of file <a class="el" href="feature_2feature_2surgery_2refinement_8h_source.html">refinement.h</a>.</p>
 
 </div>
 </div>
@@ -652,7 +646,7 @@ refined mesh faces </dd></dl>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="feature_2feature_2surgery_2refinement_8h_source.html#l00103">103</a> of file <a class="el" href="feature_2feature_2surgery_2refinement_8h_source.html">refinement.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="feature_2feature_2surgery_2refinement_8h_source.html#l00108">108</a> of file <a class="el" href="feature_2feature_2surgery_2refinement_8h_source.html">refinement.h</a>.</p>
 
 </div>
 </div>

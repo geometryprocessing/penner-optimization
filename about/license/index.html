@@ -1546,7 +1546,7 @@ without a license header is MIT too.</p>
 <td><code>src/field/libigl/nrosy.*</code></td>
 <td>libigl</td>
 <td><a href="https://github.com/geometryprocessing/penner-optimization/blob/main/LICENSE.MPL2">MPL-2.0</a></td>
-<td>with <code>PENNER_WITH_GPL</code></td>
+<td>always</td>
 </tr>
 <tr>
 <td><code>src/uv/include/autodiff_jakob.h</code></td>
@@ -1571,13 +1571,15 @@ without a license header is MIT too.</p>
 <p><code>src/cid</code>, Conformal Ideal Delaunay, is MIT with its own copyright notice
 (<a href="https://github.com/geometryprocessing/penner-optimization/blob/main/src/cid/LICENSE"><code>src/cid/LICENSE</code></a>).</p>
 <p>The dependencies the build downloads have their own licenses. The GPL ones are only built with
-<a href="../../getting-started/installation/#build-options"><code>PENNER_WITH_GPL</code></a> on: CoMISo, which every
-cross field generator uses, and SuiteSparse's CHOLMOD supernodal module, SPQR and UMFPACK, which
-the <code>cholmod</code> Newton solver and the uv optimization (<code>src/uv</code>) use.</p>
+<a href="../../getting-started/installation/#build-options"><code>PENNER_WITH_GPL</code></a> on: CoMISo, a second
+mixed-integer solver for the cross fields, and SuiteSparse's CHOLMOD supernodal module, SPQR and
+UMFPACK, which the <code>cholmod</code> Newton solver and the uv optimization (<code>src/uv</code>) use. The cross
+fields are rounded by <a href="https://github.com/polyfem/polysolve">polysolve</a>'s mixed-integer solver
+(MIT) in every build.</p>
 <p>So:</p>
 <ul>
-<li><strong>the default build</strong> (<code>PENNER_WITH_GPL=OFF</code>) contains no GPL code. It cannot generate cross
-  fields, but can parametrize with a field read from a file;</li>
+<li><strong>the default build</strong> (<code>PENNER_WITH_GPL=OFF</code>) contains no GPL code. It generates cross fields
+  and parametrizes; it has no CoMISo, <code>cholmod</code> solver, uv optimization or MPFR fallback;</li>
 <li><strong>the full build</strong> (<code>PENNER_WITH_GPL=ON</code>), which the tutorials and the gallery use, includes
   GPL code, and is distributed under the GPL as a whole.</li>
 </ul>

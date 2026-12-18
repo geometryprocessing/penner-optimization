@@ -1755,7 +1755,7 @@
   the same results as the executables.</li>
 <li><strong>the in-memory API</strong>: the steps of the pipelines as functions on NumPy arrays, without files.</li>
 </ul>
-<p>Install it with <code>pip install -Ccmake.define.PENNER_WITH_GPL=ON .</code>
+<p>Install it with <code>pip install .</code> (or <code>pip install -Ccmake.define.PENNER_WITH_GPL=ON .</code> for the GPL parts)
 (<a href="../getting-started/installation/">installation</a>). <a href="../reference/python-functions/">Python functions</a>
 lists every function and class of the module.</p>
 <h2 id="what-the-build-has">What the build has<a class="headerlink" href="#what-the-build-has" title="Permanent link">&para;</a></h2>
@@ -1763,7 +1763,7 @@ lists every function and class of the module.</p>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">penner</span><span class="o">.</span><span class="n">features</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># {'comiso': True, 'suitesparse': True, 'uv_optimization': True, 'mpfr': True, 'hdf5': True,</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1">#  'gpl': True}</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1">#  'field': True, 'gpl': True}</span>
 </code></pre></div>
 <table>
 <thead>
@@ -1774,8 +1774,12 @@ lists every function and class of the module.</p>
 </thead>
 <tbody>
 <tr>
+<td><code>field</code></td>
+<td>Field generation: <code>generate_field</code>, <code>generate_aligned_field</code>, <code>generate_frame_field</code>, ...; true in every build.</td>
+</tr>
+<tr>
 <td><code>comiso</code></td>
-<td>Field generation: <code>generate_field</code>, <code>generate_aligned_field</code>, <code>generate_frame_field</code>, ...</td>
+<td>CoMISo as the fields' mixed-integer solver (<code>field_solver="comiso"</code>, <code>FieldParameters.mixed_integer_solver</code>).</td>
 </tr>
 <tr>
 <td><code>suitesparse</code></td>
@@ -1892,7 +1896,10 @@ triangles (<span class="arithmatex">\(\#F \times 3\)</span>, <code>int32</code>,
 </code></pre></div>
 <p><code>penner.parametrize_seamless(V, F, field_params, alg_params)</code> does both steps in one call, and
 returns <code>V_r, F_r, uv_r, FT_r, Du, Dv</code>: the parametrization, and the field's directions on the
-refined faces, which the uv optimization (<code>penner.optimize_seamless_parameterization</code>) takes.</p>
+refined faces, which the uv optimization (<code>penner.optimize_seamless_parameterization</code>) takes.
+Its settings, <code>penner.SymDirParameters()</code>, are by default those the tools' <code>--optimize</code> uses
+(<code>apps/symdir.json</code>). Every field can be set, or <code>penner.load_parameters(path)</code> reads them from
+a json file.</p>
 <p>On the genus 3 surface, <code>seamless.obj</code> is byte for byte the file the tools write; the
 <a href="../tutorials/seamless/">seamless tutorial</a> explains the steps.</p>
 <h3 id="feature-aligned-parametrization">Feature-aligned parametrization<a class="headerlink" href="#feature-aligned-parametrization" title="Permanent link">&para;</a></h3>

@@ -1683,12 +1683,12 @@ optimization (<code>parametrize_seamless --optimize</code>) then improves the al
 <tbody>
 <tr>
 <td><code>generate_field --method intrinsic</code></td>
-<td>Smooth, aligned with the principal curvature directions, rounded with CoMISo.</td>
+<td>Smooth, aligned with the principal curvature directions.</td>
 <td><code>.ffield</code></td>
 </tr>
 <tr>
 <td><code>generate_field --method nrosy</code></td>
-<td>CoMISo's N-RoSy field.</td>
+<td>libigl's N-RoSy field.</td>
 <td><code>_Th_hat</code>, <code>_kappa_hat</code></td>
 </tr>
 <tr>
@@ -1698,9 +1698,14 @@ optimization (<code>parametrize_seamless --optimize</code>) then improves the al
 </tr>
 </tbody>
 </table>
-<p>All three need CoMISo, so a build with <code>PENNER_WITH_GPL=ON</code>
-(<a href="../../getting-started/installation/#build-options">installation</a>). A field can also come from
-elsewhere, as a <code>.ffield</code> file (<a href="../../getting-started/files/#cross-fields">files</a>).</p>
+<p>Each finds the field's angles and its integer period jumps together, a mixed-integer problem,
+with <a href="https://github.com/polyfem/polysolve">polysolve</a>'s mixed-integer solver (MIT): the greedy
+rounding of Bommes et al., "Practical Mixed-Integer Optimization for Geometry Processing". The
+intrinsic and aligned fields round the jumps so that no cone gets too small.
+<code>--field_linear_solver</code> picks the linear solver it factorizes with (default
+<code>Eigen::SimplicialLDLT</code>); in builds with <code>PENNER_WITH_GPL=ON</code>, <code>--field_solver comiso</code> rounds
+with CoMISo instead (<a href="../../getting-started/installation/#build-options">installation</a>). A field
+can also come from elsewhere, as a <code>.ffield</code> file (<a href="../../getting-started/files/#cross-fields">files</a>).</p>
 <div>
 <penner-viewer example="knot1_seamless" hide="checker"></penner-viewer>
 </div>
@@ -1711,6 +1716,7 @@ compare the field with the parametrization's isolines.</p>
 <h2 id="in-the-code">In the code<a class="headerlink" href="#in-the-code" title="Permanent link">&para;</a></h2>
 <ul>
 <li><code>include/field/field/frame_field.h</code>, <code>intrinsic_field.h</code>: the field and its generation;
+  <code>src/field/mixed_integer.h</code>: the polysolve mixed-integer solve and its cone rounding;
   <code>comiso.h</code>: the CoMISo interface (GPL).</li>
 <li>In Python: <code>penner.generate_frame_field(V, F, penner.FieldParameters())</code> returns
   <code>reference_field, theta, kappa, period_jump</code>; <code>penner.load_frame_field</code>,

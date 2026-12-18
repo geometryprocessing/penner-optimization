@@ -107,6 +107,8 @@ Public Member Functions</h2></td></tr>
 <tr class="separator:ad3c5e5531494dde5a2ea6e194cdbbf62"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a6870c7eaaf4771a81095aaae42f90b44" id="r_a6870c7eaaf4771a81095aaae42f90b44"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classPenner_1_1Field_1_1IntrinsicNRosyField.html#a6870c7eaaf4771a81095aaae42f90b44">IntrinsicNRosyField</a> (const <a class="el" href="structPenner_1_1Field_1_1FieldParameters.html">FieldParameters</a> &amp;field_params)</td></tr>
 <tr class="separator:a6870c7eaaf4771a81095aaae42f90b44"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:acac2d91ee7c3d365675ea8887a127018" id="r_acac2d91ee7c3d365675ea8887a127018"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classPenner_1_1Field_1_1IntrinsicNRosyField.html#acac2d91ee7c3d365675ea8887a127018">set_solvers</a> (const <a class="el" href="structPenner_1_1Field_1_1FieldParameters.html">FieldParameters</a> &amp;field_params)</td></tr>
+<tr class="separator:acac2d91ee7c3d365675ea8887a127018"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a72c289f0d4520a5c109b1c854766227b" id="r_a72c289f0d4520a5c109b1c854766227b"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacePenner.html#a2ae1bcc039ed3d8ae2e416ffa1d30708">VectorX</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classPenner_1_1Field_1_1IntrinsicNRosyField.html#a72c289f0d4520a5c109b1c854766227b">run</a> (const <a class="el" href="classOverlayProblem_1_1Mesh.html">Mesh</a>&lt; <a class="el" href="namespacePenner.html#a9526bfd1cd0138695c0a21ebc65f3f46">Scalar</a> &gt; &amp;m)</td></tr>
 <tr class="separator:a72c289f0d4520a5c109b1c854766227b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a2b34624f45e8c0aa1fc3948a6f5c7fda" id="r_a2b34624f45e8c0aa1fc3948a6f5c7fda"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacePenner.html#a2ae1bcc039ed3d8ae2e416ffa1d30708">VectorX</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classPenner_1_1Field_1_1IntrinsicNRosyField.html#a2b34624f45e8c0aa1fc3948a6f5c7fda">run_with_viewer</a> (const <a class="el" href="classOverlayProblem_1_1Mesh.html">Mesh</a>&lt; <a class="el" href="namespacePenner.html#a9526bfd1cd0138695c0a21ebc65f3f46">Scalar</a> &gt; &amp;m, const std::vector&lt; int &gt; &amp;vtx_reindex, const Eigen::MatrixXd &amp;V)</td></tr>
@@ -193,12 +195,16 @@ Public Attributes</h2></td></tr>
 <tr class="separator:a1520e10e32c5b22092f8be0a85003519"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ab22c9a2d0b172a4c3724e0203390da4c" id="r_ab22c9a2d0b172a4c3724e0203390da4c"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classPenner_1_1Field_1_1IntrinsicNRosyField.html#ab22c9a2d0b172a4c3724e0203390da4c">fix_cones</a> = false</td></tr>
 <tr class="separator:ab22c9a2d0b172a4c3724e0203390da4c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a3a0905048285c5c8e0ae9bf67f00a500" id="r_a3a0905048285c5c8e0ae9bf67f00a500"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classPenner_1_1Field_1_1IntrinsicNRosyField.html#a3a0905048285c5c8e0ae9bf67f00a500">mixed_integer_solver</a> = &quot;polysolve&quot;</td></tr>
+<tr class="separator:a3a0905048285c5c8e0ae9bf67f00a500"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a0fb6cf2625da0b358a11a2d762140c69" id="r_a0fb6cf2625da0b358a11a2d762140c69"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classPenner_1_1Field_1_1IntrinsicNRosyField.html#a0fb6cf2625da0b358a11a2d762140c69">linear_solver</a> = &quot;Eigen::SimplicialLDLT&quot;</td></tr>
+<tr class="separator:a0fb6cf2625da0b358a11a2d762140c69"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a3110a82f7c6c2f3fe229105130f3b15e" id="r_a3110a82f7c6c2f3fe229105130f3b15e"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classPenner_1_1Field_1_1IntrinsicNRosyField.html#a3110a82f7c6c2f3fe229105130f3b15e">use_trivial_boundary</a></td></tr>
 <tr class="separator:a3110a82f7c6c2f3fe229105130f3b15e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock">
-<p class="definition">Definition at line <a class="el" href="intrinsic__field_8h_source.html#l00042">42</a> of file <a class="el" href="intrinsic__field_8h_source.html">intrinsic_field.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="intrinsic__field_8h_source.html#l00059">59</a> of file <a class="el" href="intrinsic__field_8h_source.html">intrinsic_field.h</a>.</p>
 </div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="ad3c5e5531494dde5a2ea6e194cdbbf62" name="ad3c5e5531494dde5a2ea6e194cdbbf62"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ad3c5e5531494dde5a2ea6e194cdbbf62">&#9670;&#160;</a></span>IntrinsicNRosyField() <span class="overload">[1/2]</span></h2>
@@ -223,7 +229,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="intrinsic__field_8h_source.html#l00045">45</a> of file <a class="el" href="intrinsic__field_8h_source.html">intrinsic_field.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="intrinsic__field_8h_source.html#l00062">62</a> of file <a class="el" href="intrinsic__field_8h_source.html">intrinsic_field.h</a>.</p>
 
 </div>
 </div>
@@ -251,7 +257,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="intrinsic__field_8h_source.html#l00048">48</a> of file <a class="el" href="intrinsic__field_8h_source.html">intrinsic_field.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="intrinsic__field_8h_source.html#l00065">65</a> of file <a class="el" href="intrinsic__field_8h_source.html">intrinsic_field.h</a>.</p>
 
 </div>
 </div>
@@ -1113,7 +1119,7 @@ rotation across the edge induced by the base field and current period jumps </dd
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="intrinsic__field_8h_source.html#l00144">144</a> of file <a class="el" href="intrinsic__field_8h_source.html">intrinsic_field.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="intrinsic__field_8h_source.html#l00169">169</a> of file <a class="el" href="intrinsic__field_8h_source.html">intrinsic_field.h</a>.</p>
 
 </div>
 </div>
@@ -1181,7 +1187,7 @@ rotation across the edge induced by the base field and current period jumps </dd
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="intrinsic__field_8h_source.html#l00093">93</a> of file <a class="el" href="intrinsic__field_8h_source.html">intrinsic_field.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="intrinsic__field_8h_source.html#l00118">118</a> of file <a class="el" href="intrinsic__field_8h_source.html">intrinsic_field.h</a>.</p>
 
 </div>
 </div>
@@ -1228,6 +1234,34 @@ rotation across the edge induced by the base field and current period jumps </dd
         </tr>
       </table>
 </div><div class="memdoc">
+
+</div>
+</div>
+<a id="acac2d91ee7c3d365675ea8887a127018" name="acac2d91ee7c3d365675ea8887a127018"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acac2d91ee7c3d365675ea8887a127018">&#9670;&#160;</a></span>set_solvers()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void Penner::Field::IntrinsicNRosyField::set_solvers </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structPenner_1_1Field_1_1FieldParameters.html">FieldParameters</a> &amp;&#160;</td>
+          <td class="paramname"><em>field_params</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="intrinsic__field_8h_source.html#l00073">73</a> of file <a class="el" href="intrinsic__field_8h_source.html">intrinsic_field.h</a>.</p>
 
 </div>
 </div>
@@ -1386,7 +1420,23 @@ rotation across the edge induced by the base field and current period jumps </dd
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="intrinsic__field_8h_source.html#l00151">151</a> of file <a class="el" href="intrinsic__field_8h_source.html">intrinsic_field.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="intrinsic__field_8h_source.html#l00176">176</a> of file <a class="el" href="intrinsic__field_8h_source.html">intrinsic_field.h</a>.</p>
+
+</div>
+</div>
+<a id="a0fb6cf2625da0b358a11a2d762140c69" name="a0fb6cf2625da0b358a11a2d762140c69"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0fb6cf2625da0b358a11a2d762140c69">&#9670;&#160;</a></span>linear_solver</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string Penner::Field::IntrinsicNRosyField::linear_solver = &quot;Eigen::SimplicialLDLT&quot;</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="intrinsic__field_8h_source.html#l00178">178</a> of file <a class="el" href="intrinsic__field_8h_source.html">intrinsic_field.h</a>.</p>
 
 </div>
 </div>
@@ -1402,7 +1452,7 @@ rotation across the edge induced by the base field and current period jumps </dd
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="intrinsic__field_8h_source.html#l00117">117</a> of file <a class="el" href="intrinsic__field_8h_source.html">intrinsic_field.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="intrinsic__field_8h_source.html#l00142">142</a> of file <a class="el" href="intrinsic__field_8h_source.html">intrinsic_field.h</a>.</p>
 
 </div>
 </div>
@@ -1418,7 +1468,23 @@ rotation across the edge induced by the base field and current period jumps </dd
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="intrinsic__field_8h_source.html#l00149">149</a> of file <a class="el" href="intrinsic__field_8h_source.html">intrinsic_field.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="intrinsic__field_8h_source.html#l00174">174</a> of file <a class="el" href="intrinsic__field_8h_source.html">intrinsic_field.h</a>.</p>
+
+</div>
+</div>
+<a id="a3a0905048285c5c8e0ae9bf67f00a500" name="a3a0905048285c5c8e0ae9bf67f00a500"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3a0905048285c5c8e0ae9bf67f00a500">&#9670;&#160;</a></span>mixed_integer_solver</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string Penner::Field::IntrinsicNRosyField::mixed_integer_solver = &quot;polysolve&quot;</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="intrinsic__field_8h_source.html#l00177">177</a> of file <a class="el" href="intrinsic__field_8h_source.html">intrinsic_field.h</a>.</p>
 
 </div>
 </div>
@@ -1434,7 +1500,7 @@ rotation across the edge induced by the base field and current period jumps </dd
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="intrinsic__field_8h_source.html#l00150">150</a> of file <a class="el" href="intrinsic__field_8h_source.html">intrinsic_field.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="intrinsic__field_8h_source.html#l00175">175</a> of file <a class="el" href="intrinsic__field_8h_source.html">intrinsic_field.h</a>.</p>
 
 </div>
 </div>
@@ -1450,7 +1516,7 @@ rotation across the edge induced by the base field and current period jumps </dd
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="intrinsic__field_8h_source.html#l00188">188</a> of file <a class="el" href="intrinsic__field_8h_source.html">intrinsic_field.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="intrinsic__field_8h_source.html#l00215">215</a> of file <a class="el" href="intrinsic__field_8h_source.html">intrinsic_field.h</a>.</p>
 
 </div>
 </div>

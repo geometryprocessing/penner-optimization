@@ -10,26 +10,26 @@
       "cone_quarter_turns": {
         "3": 12
       },
-      "cone_angle_error_max": 2.092721098805179e-15,
+      "cone_angle_error_max": 2.7902947984069054e-15,
       "feature_edges": 615,
-      "bytes": 126907
+      "bytes": 126898
     },
     "output": {
-      "vertices": 7659,
-      "triangles": 15318,
+      "vertices": 7658,
+      "triangles": 15316,
       "uv_vertices": 8339,
-      "seam_edges": 673,
+      "seam_edges": 674,
       "flipped_triangles": 0,
-      "seam_length_log_ratio_max": 7.878142582709079e-12,
-      "seam_rotation_error_max": 3.758527093454102e-12,
+      "seam_length_log_ratio_max": 6.1628480096752535e-12,
+      "seam_rotation_error_max": 4.383204341447448e-12,
       "cones": 24,
       "cone_quarter_turns": {
         "3": 12,
         "5": 12
       },
-      "cone_angle_error_max": 2.228050396527914e-12,
+      "cone_angle_error_max": 1.2521447907850988e-12,
       "feature_edges": 615,
-      "bytes": 243804
+      "bytes": 243755
     }
   }
 }

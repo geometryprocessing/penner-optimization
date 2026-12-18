@@ -674,10 +674,21 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#penner-was-built-without-comiso" class="md-nav__link">
+  <a href="#mixed_integer_solver-comiso-needs-comiso" class="md-nav__link">
     <span class="md-ellipsis">
       
-        "Penner was built without CoMISo"
+        "mixed_integer_solver "comiso" needs CoMISo"
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#unknown-linear_solver" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        "unknown linear_solver"
       
     </span>
   </a>
@@ -1613,10 +1624,21 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#penner-was-built-without-comiso" class="md-nav__link">
+  <a href="#mixed_integer_solver-comiso-needs-comiso" class="md-nav__link">
     <span class="md-ellipsis">
       
-        "Penner was built without CoMISo"
+        "mixed_integer_solver "comiso" needs CoMISo"
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#unknown-linear_solver" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        "unknown linear_solver"
       
     </span>
   </a>
@@ -1715,11 +1737,16 @@
 
 
 <h1 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h1>
-<h2 id="penner-was-built-without-comiso">"Penner was built without CoMISo"<a class="headerlink" href="#penner-was-built-without-comiso" title="Permanent link">&para;</a></h2>
-<p>The build has no field generation: <code>PENNER_WITH_GPL</code> was off. Rebuild with
-<code>-DPENNER_WITH_GPL=ON</code> (CMake) or <code>pip install -Ccmake.define.PENNER_WITH_GPL=ON .</code>, and check
-<code>penner.features["comiso"]</code> (<a href="../installation/#build-options">installation</a>). A build without it
-can still parametrize with a field read from a file.</p>
+<h2 id="mixed_integer_solver-comiso-needs-comiso">"mixed_integer_solver "comiso" needs CoMISo"<a class="headerlink" href="#mixed_integer_solver-comiso-needs-comiso" title="Permanent link">&para;</a></h2>
+<p><code>--field_solver comiso</code> (<code>field_solver="comiso"</code>, <code>FieldParameters.mixed_integer_solver</code>) selects
+CoMISo, which only the GPL build has: <code>PENNER_WITH_GPL</code> was off. Leave it at <code>polysolve</code>, the
+default, or rebuild with <code>-DPENNER_WITH_GPL=ON</code> (CMake) or
+<code>pip install -Ccmake.define.PENNER_WITH_GPL=ON .</code>, and check <code>penner.features["comiso"]</code>
+(<a href="../installation/#build-options">installation</a>).</p>
+<h2 id="unknown-linear_solver">"unknown linear_solver"<a class="headerlink" href="#unknown-linear_solver" title="Permanent link">&para;</a></h2>
+<p><code>--field_linear_solver</code> (<code>field_linear_solver</code>, <code>FieldParameters.linear_solver</code>) names a polysolve
+linear solver this build does not have; the message lists those it has. Penner builds polysolve
+with Eigen's solvers, and Apple's Accelerate on Apple Silicon.</p>
 <h2 id="the-cholmod-solver-needs-a-build-with-penner_with_gplon">"The cholmod solver needs a build with PENNER_WITH_GPL=ON"<a class="headerlink" href="#the-cholmod-solver-needs-a-build-with-penner_with_gplon" title="Permanent link">&para;</a></h2>
 <p><code>--solver cholmod</code> (<code>solver = "cholmod"</code>) uses SuiteSparse, which only the GPL build has. The
 default solver, <code>ldlt</code>, needs nothing more: it is the default of the tools and of
@@ -1745,7 +1772,8 @@ CHOLMOD's are not guaranteed to be (its BLAS calls are not bitwise reproducible)
 A missing input file is an error (a <code>RuntimeError</code> in Python) that names it.</p>
 <h2 id="too-much-output">Too much output<a class="headerlink" href="#too-much-output" title="Permanent link">&para;</a></h2>
 <p><code>generate_field</code> logs at the <code>debug</code> level by default, the other tools at <code>info</code>: pass
-<code>--log_level warn</code> (<code>log_level="warn"</code>). CoMISo prints its solver statistics whatever the level.</p>
+<code>--log_level warn</code> (<code>log_level="warn"</code>). CoMISo (<code>--field_solver comiso</code>) prints its solver
+statistics whatever the level.</p>
 <h2 id="warnings-that-are-harmless">Warnings that are harmless<a class="headerlink" href="#warnings-that-are-harmless" title="Permanent link">&para;</a></h2>
 <ul>
 <li><code>Trivial torus seen</code>: a genus 1 surface whose field has no singularity, such as

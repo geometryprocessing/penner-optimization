@@ -991,6 +991,7 @@ Variables</h2></td></tr>
 <p>Also includes methods to determine misaligned edges and numerically degenerate triangles.</p>
 <p>Uses dihedral angle to determine feature edges. Also includes options to set features manually, and methods to prune features based on component size.</p>
 <p>Also includes methods to remove feature graph cycles to use as hard feature constraints, and to greedily remove additional features.</p>
+<p>A mesh with boundary is represented by its doubled halfedge mesh: the input faces, then their reflected copies, glued along the boundary edges. Features are then marked symmetrically on both copies, boundary edges are never features (they are already cuts), and the methods that list edges, faces or degrees only report the input copy.</p>
 <p>Only intended for use with the limited mesh refinement needed for ensuring the validity of the feature alignment problem, including refining faces with more than one feature edge, and refining edges to ensure every facet component of the feature cut mesh has at least one adjacent hard feature constraint</p>
 <p>These halfedge values are interpretable as the integrated values of the form along the oriented halfedges.</p>
 <p>Includes methods to check whether forms are valid and closed, to integrate closed one forms over a disk, and to scale vertices by integrated one forms.</p>

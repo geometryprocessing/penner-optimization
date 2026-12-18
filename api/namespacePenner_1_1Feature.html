@@ -379,9 +379,9 @@ Functions</h2></td></tr>
 <tr class="memitem:a29e84963a8ad8aed0745e1c103ed2178" id="r_a29e84963a8ad8aed0745e1c103ed2178"><td class="memItemLeft" align="right" valign="top">std::tuple&lt; Eigen::MatrixXd, Eigen::MatrixXi, std::vector&lt; <a class="el" href="namespacePenner_1_1Feature.html#a2cda5399c213a1b3e4b2cfd3c6302916">VertexEdge</a> &gt;, std::vector&lt; <a class="el" href="namespacePenner_1_1Feature.html#a2cda5399c213a1b3e4b2cfd3c6302916">VertexEdge</a> &gt;, std::vector&lt; int &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacePenner_1_1Feature.html#a29e84963a8ad8aed0745e1c103ed2178">generate_refined_feature_mesh</a> (const Eigen::MatrixXd &amp;V, const Eigen::MatrixXi &amp;F, bool use_minimal_forest=false, <a class="el" href="namespacePenner.html#a9526bfd1cd0138695c0a21ebc65f3f46">Scalar</a> target_angle=60.)</td></tr>
 <tr class="memdesc:a29e84963a8ad8aed0745e1c103ed2178"><td class="mdescLeft">&#160;</td><td class="mdescRight">Find features on a mesh with dihedral angle heuristics, and generate a refined mesh suitable for seamless parameterization.  <br /></td></tr>
 <tr class="separator:a29e84963a8ad8aed0745e1c103ed2178"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a51d5906b0f97a2abe0dcc6e0e046c2c0" id="r_a51d5906b0f97a2abe0dcc6e0e046c2c0"><td class="memItemLeft" align="right" valign="top">std::tuple&lt; Eigen::MatrixXd, Eigen::VectorXd, Eigen::MatrixXd, Eigen::MatrixXi &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacePenner_1_1Feature.html#a51d5906b0f97a2abe0dcc6e0e046c2c0">generate_refined_feature_field</a> (const Eigen::MatrixXd &amp;V_cut, const Eigen::MatrixXi &amp;F_cut, const Eigen::VectorXi &amp;V_map, bool collapse_cones=false, bool move_cones=false)</td></tr>
-<tr class="memdesc:a51d5906b0f97a2abe0dcc6e0e046c2c0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Find an aligned cross field for a mesh cut along feature edges.  <br /></td></tr>
-<tr class="separator:a51d5906b0f97a2abe0dcc6e0e046c2c0"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae7ca77eb178e679f391c9f9c8bea385b" id="r_ae7ca77eb178e679f391c9f9c8bea385b"><td class="memItemLeft" align="right" valign="top">std::tuple&lt; Eigen::MatrixXd, Eigen::VectorXd, Eigen::MatrixXd, Eigen::MatrixXi &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacePenner_1_1Feature.html#ae7ca77eb178e679f391c9f9c8bea385b">generate_refined_feature_field</a> (const Eigen::MatrixXd &amp;V_cut, const Eigen::MatrixXi &amp;F_cut, const Eigen::VectorXi &amp;V_map, bool collapse_cones=false, bool move_cones=false, const <a class="el" href="structPenner_1_1Field_1_1FieldParameters.html">Field::FieldParameters</a> &amp;field_params=<a class="el" href="structPenner_1_1Field_1_1FieldParameters.html">Field::FieldParameters</a>())</td></tr>
+<tr class="memdesc:ae7ca77eb178e679f391c9f9c8bea385b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Find an aligned cross field for a mesh cut along feature edges.  <br /></td></tr>
+<tr class="separator:ae7ca77eb178e679f391c9f9c8bea385b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ade6d538fbe20e376e92c1b89ab2f2a95" id="r_ade6d538fbe20e376e92c1b89ab2f2a95"><td class="memItemLeft" align="right" valign="top">Eigen::MatrixXd&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacePenner_1_1Feature.html#ade6d538fbe20e376e92c1b89ab2f2a95">generate_feature_aligned_metric</a> (const Eigen::MatrixXd &amp;V, const Eigen::MatrixXi &amp;F, const std::vector&lt; <a class="el" href="namespacePenner_1_1Feature.html#a2cda5399c213a1b3e4b2cfd3c6302916">VertexEdge</a> &gt; &amp;feature_edges, const std::vector&lt; <a class="el" href="namespacePenner_1_1Feature.html#a2cda5399c213a1b3e4b2cfd3c6302916">VertexEdge</a> &gt; &amp;hard_feature_edges, const Eigen::MatrixXd &amp;reference_field, const Eigen::VectorXd &amp;theta, const Eigen::MatrixXd &amp;kappa, const Eigen::MatrixXi &amp;period_jump, const <a class="el" href="structPenner_1_1Holonomy_1_1NewtonParameters.html">NewtonParameters</a> &amp;alg_params)</td></tr>
 <tr class="memdesc:ade6d538fbe20e376e92c1b89ab2f2a95"><td class="mdescLeft">&#160;</td><td class="mdescRight">Generate an intrinsic metric aligned to features and the given cross field.  <br /></td></tr>
 <tr class="separator:ade6d538fbe20e376e92c1b89ab2f2a95"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -2652,8 +2652,8 @@ cone angle defects </dd></dl>
 
 </div>
 </div>
-<a id="a51d5906b0f97a2abe0dcc6e0e046c2c0" name="a51d5906b0f97a2abe0dcc6e0e046c2c0"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a51d5906b0f97a2abe0dcc6e0e046c2c0">&#9670;&#160;</a></span>generate_refined_feature_field()</h2>
+<a id="ae7ca77eb178e679f391c9f9c8bea385b" name="ae7ca77eb178e679f391c9f9c8bea385b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae7ca77eb178e679f391c9f9c8bea385b">&#9670;&#160;</a></span>generate_refined_feature_field()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2686,7 +2686,13 @@ cone angle defects </dd></dl>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">bool&#160;</td>
-          <td class="paramname"><em>move_cones</em> = <code>false</code>&#160;</td>
+          <td class="paramname"><em>move_cones</em> = <code>false</code>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structPenner_1_1Field_1_1FieldParameters.html">Field::FieldParameters</a> &amp;&#160;</td>
+          <td class="paramname"><em>field_params</em> = <code><a class="el" href="structPenner_1_1Field_1_1FieldParameters.html">Field::FieldParameters</a>()</code>&#160;</td>
         </tr>
         <tr>
           <td></td>
@@ -2704,6 +2710,7 @@ cone angle defects </dd></dl>
     <tr><td class="paramname">V_map</td><td>vertex identifications in the cut mesh </td></tr>
     <tr><td class="paramname">collapse_cones</td><td>(optional) attempt to collapse nearby cones if true </td></tr>
     <tr><td class="paramname">move_cones</td><td>(optional) move nearby cones apart before collapsing (and again after collapsing if collapse_cones is true) </td></tr>
+    <tr><td class="paramname">field_params</td><td>(optional) field parameters; only the solver choice (mixed_integer_solver and linear_solver) applies </td></tr>
   </table>
   </dd>
 </dl>

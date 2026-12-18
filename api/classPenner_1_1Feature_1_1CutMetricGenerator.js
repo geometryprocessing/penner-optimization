@@ -1,7 +1,7 @@
 var classPenner_1_1Feature_1_1CutMetricGenerator =
 [
     [ "CutMetricGenerator", "classPenner_1_1Feature_1_1CutMetricGenerator.html#a74a746e5f1860b17162c521be3bdba61", null ],
-    [ "generate_fields", "classPenner_1_1Feature_1_1CutMetricGenerator.html#a3e6fb01b643f84bc65b6dde653752ae6", null ],
+    [ "generate_fields", "classPenner_1_1Feature_1_1CutMetricGenerator.html#a35e18b2e9451471f2785724de97feb1d", null ],
     [ "get_aligned_metric", "classPenner_1_1Feature_1_1CutMetricGenerator.html#aca3cb90c835f12a33383dab32d94ecef", null ],
     [ "get_field", "classPenner_1_1Feature_1_1CutMetricGenerator.html#a8df75c62295354d9b55889ff6a255ec9", null ],
     [ "get_fixed_aligned_metric", "classPenner_1_1Feature_1_1CutMetricGenerator.html#a5cc265121f4f0b0eb7198c8808c458ea", null ],

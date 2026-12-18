@@ -119,6 +119,12 @@ Public Attributes</h2></td></tr>
 <tr class="memitem:a53ee3a1476f128b0741b9d50164cfd78" id="r_a53ee3a1476f128b0741b9d50164cfd78"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structPenner_1_1Tools_1_1GenerateAlignedFieldOptions.html#a53ee3a1476f128b0741b9d50164cfd78">move_cones</a> = false</td></tr>
 <tr class="memdesc:a53ee3a1476f128b0741b9d50164cfd78"><td class="mdescLeft">&#160;</td><td class="mdescRight">move nearby cones apart (before and, with collapse_cones, after collapsing)  <br /></td></tr>
 <tr class="separator:a53ee3a1476f128b0741b9d50164cfd78"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a15f7aab0ee62a6f91b600b2256ace599" id="r_a15f7aab0ee62a6f91b600b2256ace599"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structPenner_1_1Tools_1_1GenerateAlignedFieldOptions.html#a15f7aab0ee62a6f91b600b2256ace599">field_solver</a> = &quot;polysolve&quot;</td></tr>
+<tr class="memdesc:a15f7aab0ee62a6f91b600b2256ace599"><td class="mdescLeft">&#160;</td><td class="mdescRight">mixed-integer solver of the field, as in generate_field  <br /></td></tr>
+<tr class="separator:a15f7aab0ee62a6f91b600b2256ace599"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6e406249737980ccd1bfedb392e6ee3d" id="r_a6e406249737980ccd1bfedb392e6ee3d"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structPenner_1_1Tools_1_1GenerateAlignedFieldOptions.html#a6e406249737980ccd1bfedb392e6ee3d">field_linear_solver</a> = &quot;Eigen::SimplicialLDLT&quot;</td></tr>
+<tr class="memdesc:a6e406249737980ccd1bfedb392e6ee3d"><td class="mdescLeft">&#160;</td><td class="mdescRight">its linear solver, as in generate_field  <br /></td></tr>
+<tr class="separator:a6e406249737980ccd1bfedb392e6ee3d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a054a9c923d9a410e6e3ddbea7e387a37" id="r_a054a9c923d9a410e6e3ddbea7e387a37"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structPenner_1_1Tools_1_1GenerateAlignedFieldOptions.html#a054a9c923d9a410e6e3ddbea7e387a37">view</a> = false</td></tr>
 <tr class="separator:a054a9c923d9a410e6e3ddbea7e387a37"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a1e469af9757847a9b8846f7266fbf342" id="r_a1e469af9757847a9b8846f7266fbf342"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structPenner_1_1Tools_1_1GenerateAlignedFieldOptions.html#a1e469af9757847a9b8846f7266fbf342">log_level</a> = &quot;info&quot;</td></tr>
@@ -127,7 +133,7 @@ Public Attributes</h2></td></tr>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Options for generate_aligned_field: refine a mesh along sharp features and generate a feature-aligned cross field. </p>
 
-<p class="definition">Definition at line <a class="el" href="tools_8h_source.html#l00072">72</a> of file <a class="el" href="tools_8h_source.html">tools.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="tools_8h_source.html#l00079">79</a> of file <a class="el" href="tools_8h_source.html">tools.h</a>.</p>
 </div><h2 class="groupheader">Member Data Documentation</h2>
 <a id="af9d371bcc76e23e6eae879c05a19554d" name="af9d371bcc76e23e6eae879c05a19554d"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#af9d371bcc76e23e6eae879c05a19554d">&#9670;&#160;</a></span>collapse_cones</h2>
@@ -143,7 +149,7 @@ Public Attributes</h2></td></tr>
 
 <p>collapse nearby cones </p>
 
-<p class="definition">Definition at line <a class="el" href="tools_8h_source.html#l00077">77</a> of file <a class="el" href="tools_8h_source.html">tools.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="tools_8h_source.html#l00084">84</a> of file <a class="el" href="tools_8h_source.html">tools.h</a>.</p>
 
 </div>
 </div>
@@ -161,7 +167,43 @@ Public Attributes</h2></td></tr>
 
 <p>feature dihedral angle in degrees; negative for no features </p>
 
-<p class="definition">Definition at line <a class="el" href="tools_8h_source.html#l00076">76</a> of file <a class="el" href="tools_8h_source.html">tools.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="tools_8h_source.html#l00083">83</a> of file <a class="el" href="tools_8h_source.html">tools.h</a>.</p>
+
+</div>
+</div>
+<a id="a6e406249737980ccd1bfedb392e6ee3d" name="a6e406249737980ccd1bfedb392e6ee3d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6e406249737980ccd1bfedb392e6ee3d">&#9670;&#160;</a></span>field_linear_solver</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string Penner::Tools::GenerateAlignedFieldOptions::field_linear_solver = &quot;Eigen::SimplicialLDLT&quot;</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>its linear solver, as in generate_field </p>
+
+<p class="definition">Definition at line <a class="el" href="tools_8h_source.html#l00087">87</a> of file <a class="el" href="tools_8h_source.html">tools.h</a>.</p>
+
+</div>
+</div>
+<a id="a15f7aab0ee62a6f91b600b2256ace599" name="a15f7aab0ee62a6f91b600b2256ace599"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a15f7aab0ee62a6f91b600b2256ace599">&#9670;&#160;</a></span>field_solver</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string Penner::Tools::GenerateAlignedFieldOptions::field_solver = &quot;polysolve&quot;</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>mixed-integer solver of the field, as in generate_field </p>
+
+<p class="definition">Definition at line <a class="el" href="tools_8h_source.html#l00086">86</a> of file <a class="el" href="tools_8h_source.html">tools.h</a>.</p>
 
 </div>
 </div>
@@ -177,7 +219,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="tools_8h_source.html#l00080">80</a> of file <a class="el" href="tools_8h_source.html">tools.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="tools_8h_source.html#l00089">89</a> of file <a class="el" href="tools_8h_source.html">tools.h</a>.</p>
 
 </div>
 </div>
@@ -195,7 +237,7 @@ Public Attributes</h2></td></tr>
 
 <p>input mesh file </p>
 
-<p class="definition">Definition at line <a class="el" href="tools_8h_source.html#l00074">74</a> of file <a class="el" href="tools_8h_source.html">tools.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="tools_8h_source.html#l00081">81</a> of file <a class="el" href="tools_8h_source.html">tools.h</a>.</p>
 
 </div>
 </div>
@@ -213,7 +255,7 @@ Public Attributes</h2></td></tr>
 
 <p>move nearby cones apart (before and, with collapse_cones, after collapsing) </p>
 
-<p class="definition">Definition at line <a class="el" href="tools_8h_source.html#l00078">78</a> of file <a class="el" href="tools_8h_source.html">tools.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="tools_8h_source.html#l00085">85</a> of file <a class="el" href="tools_8h_source.html">tools.h</a>.</p>
 
 </div>
 </div>
@@ -229,7 +271,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="tools_8h_source.html#l00075">75</a> of file <a class="el" href="tools_8h_source.html">tools.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="tools_8h_source.html#l00082">82</a> of file <a class="el" href="tools_8h_source.html">tools.h</a>.</p>
 
 </div>
 </div>
@@ -245,7 +287,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="tools_8h_source.html#l00079">79</a> of file <a class="el" href="tools_8h_source.html">tools.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="tools_8h_source.html#l00088">88</a> of file <a class="el" href="tools_8h_source.html">tools.h</a>.</p>
 
 </div>
 </div>

@@ -165,6 +165,15 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:ad1d5cdc92fda7463f9753dc63cc69ddc" id="r_ad1d5cdc92fda7463f9753dc63cc69ddc"><td class="memItemLeft" align="right" valign="top">std::vector&lt; bool &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classPenner_1_1Feature_1_1FeatureFinder.html#ad1d5cdc92fda7463f9753dc63cc69ddc">compute_feature_forest_halfedges</a> () const</td></tr>
 <tr class="memdesc:ad1d5cdc92fda7463f9753dc63cc69ddc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute a spanning forest of the feature halfedge graph.  <br /></td></tr>
 <tr class="separator:ad1d5cdc92fda7463f9753dc63cc69ddc"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a999110b4206a16bc51991fb1a1feec0f" id="r_a999110b4206a16bc51991fb1a1feec0f"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classPenner_1_1Feature_1_1FeatureFinder.html#a999110b4206a16bc51991fb1a1feec0f">is_doubled</a> () const</td></tr>
+<tr class="memdesc:a999110b4206a16bc51991fb1a1feec0f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Determine if the halfedge mesh is the doubled mesh of a surface with boundary.  <br /></td></tr>
+<tr class="separator:a999110b4206a16bc51991fb1a1feec0f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a34c3faab93ceacd6838f23489646d693" id="r_a34c3faab93ceacd6838f23489646d693"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classPenner_1_1Feature_1_1FeatureFinder.html#a34c3faab93ceacd6838f23489646d693">is_reflected_halfedge</a> (int halfedge_index) const</td></tr>
+<tr class="memdesc:a34c3faab93ceacd6838f23489646d693"><td class="mdescLeft">&#160;</td><td class="mdescRight">Determine if a halfedge is in the reflected copy of a doubled mesh.  <br /></td></tr>
+<tr class="separator:a34c3faab93ceacd6838f23489646d693"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a5b7340bacc17a6015573531d90eb33de" id="r_a5b7340bacc17a6015573531d90eb33de"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classPenner_1_1Feature_1_1FeatureFinder.html#a5b7340bacc17a6015573531d90eb33de">is_boundary_halfedge</a> (int halfedge_index) const</td></tr>
+<tr class="memdesc:a5b7340bacc17a6015573531d90eb33de"><td class="mdescLeft">&#160;</td><td class="mdescRight">Determine if a halfedge is on the boundary of the input mesh.  <br /></td></tr>
+<tr class="separator:a5b7340bacc17a6015573531d90eb33de"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a0809464bbdd19e63b9add67f14bcd165" id="r_a0809464bbdd19e63b9add67f14bcd165"><td class="memItemLeft" align="right" valign="top">const <a class="el" href="classOverlayProblem_1_1Mesh.html">Mesh</a>&lt; <a class="el" href="namespacePenner.html#a9526bfd1cd0138695c0a21ebc65f3f46">Scalar</a> &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classPenner_1_1Feature_1_1FeatureFinder.html#a0809464bbdd19e63b9add67f14bcd165">get_mesh</a> () const</td></tr>
 <tr class="separator:a0809464bbdd19e63b9add67f14bcd165"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a68641c3d3a78e74c9b2c40e72d56e830" id="r_a68641c3d3a78e74c9b2c40e72d56e830"><td class="memItemLeft" align="right" valign="top">const Eigen::MatrixXd &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classPenner_1_1Feature_1_1FeatureFinder.html#a68641c3d3a78e74c9b2c40e72d56e830">get_vertex_positions</a> () const</td></tr>
@@ -182,7 +191,7 @@ Public Member Functions</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock">
-<p class="definition">Definition at line <a class="el" href="features_8h_source.html#l00029">29</a> of file <a class="el" href="features_8h_source.html">features.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="features_8h_source.html#l00034">34</a> of file <a class="el" href="features_8h_source.html">features.h</a>.</p>
 </div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a0c56e4949998efecb73021e33880eeb4" name="a0c56e4949998efecb73021e33880eeb4"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a0c56e4949998efecb73021e33880eeb4">&#9670;&#160;</a></span>FeatureFinder()</h2>
@@ -392,7 +401,7 @@ face corner mask indicating if opposite halfedge is cut </dd></dl>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="features_8h_source.html#l00200">200</a> of file <a class="el" href="features_8h_source.html">features.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="features_8h_source.html#l00234">234</a> of file <a class="el" href="features_8h_source.html">features.h</a>.</p>
 
 </div>
 </div>
@@ -419,7 +428,7 @@ face corner mask indicating if opposite halfedge is cut </dd></dl>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="features_8h_source.html#l00199">199</a> of file <a class="el" href="features_8h_source.html">features.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="features_8h_source.html#l00233">233</a> of file <a class="el" href="features_8h_source.html">features.h</a>.</p>
 
 </div>
 </div>
@@ -446,7 +455,7 @@ face corner mask indicating if opposite halfedge is cut </dd></dl>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="features_8h_source.html#l00198">198</a> of file <a class="el" href="features_8h_source.html">features.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="features_8h_source.html#l00232">232</a> of file <a class="el" href="features_8h_source.html">features.h</a>.</p>
 
 </div>
 </div>
@@ -493,7 +502,7 @@ face corner mask indicating if opposite halfedge is cut </dd></dl>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="features_8h_source.html#l00194">194</a> of file <a class="el" href="features_8h_source.html">features.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="features_8h_source.html#l00228">228</a> of file <a class="el" href="features_8h_source.html">features.h</a>.</p>
 
 </div>
 </div>
@@ -520,7 +529,7 @@ face corner mask indicating if opposite halfedge is cut </dd></dl>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="features_8h_source.html#l00195">195</a> of file <a class="el" href="features_8h_source.html">features.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="features_8h_source.html#l00229">229</a> of file <a class="el" href="features_8h_source.html">features.h</a>.</p>
 
 </div>
 </div>
@@ -547,7 +556,7 @@ face corner mask indicating if opposite halfedge is cut </dd></dl>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="features_8h_source.html#l00196">196</a> of file <a class="el" href="features_8h_source.html">features.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="features_8h_source.html#l00230">230</a> of file <a class="el" href="features_8h_source.html">features.h</a>.</p>
 
 </div>
 </div>
@@ -574,7 +583,74 @@ face corner mask indicating if opposite halfedge is cut </dd></dl>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="features_8h_source.html#l00197">197</a> of file <a class="el" href="features_8h_source.html">features.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="features_8h_source.html#l00231">231</a> of file <a class="el" href="features_8h_source.html">features.h</a>.</p>
+
+</div>
+</div>
+<a id="a5b7340bacc17a6015573531d90eb33de" name="a5b7340bacc17a6015573531d90eb33de"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5b7340bacc17a6015573531d90eb33de">&#9670;&#160;</a></span>is_boundary_halfedge()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool Penner::Feature::FeatureFinder::is_boundary_halfedge </td>
+          <td>(</td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>halfedge_index</em></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Determine if a halfedge is on the boundary of the input mesh. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">halfedge_index</td><td>mesh halfedge index </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>true iff the halfedge is on the line of symmetry of a doubled mesh </dd></dl>
+
+<p class="definition">Definition at line <a class="el" href="features_8h_source.html#l00222">222</a> of file <a class="el" href="features_8h_source.html">features.h</a>.</p>
+
+</div>
+</div>
+<a id="a999110b4206a16bc51991fb1a1feec0f" name="a999110b4206a16bc51991fb1a1feec0f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a999110b4206a16bc51991fb1a1feec0f">&#9670;&#160;</a></span>is_doubled()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool Penner::Feature::FeatureFinder::is_doubled </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Determine if the halfedge mesh is the doubled mesh of a surface with boundary. </p>
+<dl class="section return"><dt>Returns</dt><dd>true iff the input mesh has boundary </dd></dl>
+
+<p class="definition">Definition at line <a class="el" href="features_8h_source.html#l00203">203</a> of file <a class="el" href="features_8h_source.html">features.h</a>.</p>
 
 </div>
 </div>
@@ -611,7 +687,44 @@ face corner mask indicating if opposite halfedge is cut </dd></dl>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>true iff the halfedge is a feature </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="features_8h_source.html#l00173">173</a> of file <a class="el" href="features_8h_source.html">features.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="features_8h_source.html#l00178">178</a> of file <a class="el" href="features_8h_source.html">features.h</a>.</p>
+
+</div>
+</div>
+<a id="a34c3faab93ceacd6838f23489646d693" name="a34c3faab93ceacd6838f23489646d693"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a34c3faab93ceacd6838f23489646d693">&#9670;&#160;</a></span>is_reflected_halfedge()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool Penner::Feature::FeatureFinder::is_reflected_halfedge </td>
+          <td>(</td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>halfedge_index</em></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Determine if a halfedge is in the reflected copy of a doubled mesh. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">halfedge_index</td><td>mesh halfedge index </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>true iff the halfedge is not in a face of the input mesh </dd></dl>
+
+<p class="definition">Definition at line <a class="el" href="features_8h_source.html#l00211">211</a> of file <a class="el" href="features_8h_source.html">features.h</a>.</p>
 
 </div>
 </div>

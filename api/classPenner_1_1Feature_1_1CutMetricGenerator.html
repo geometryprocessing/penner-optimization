@@ -108,9 +108,9 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a74a746e5f1860b17162c521be3bdba61" id="r_a74a746e5f1860b17162c521be3bdba61"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classPenner_1_1Feature_1_1CutMetricGenerator.html#a74a746e5f1860b17162c521be3bdba61">CutMetricGenerator</a> (const Eigen::MatrixXd &amp;V_cut, const Eigen::MatrixXi &amp;F_cut, <a class="el" href="structPenner_1_1Holonomy_1_1MarkedMetricParameters.html">MarkedMetricParameters</a> marked_metric_params, std::vector&lt; std::pair&lt; int, int &gt; &gt; marked_corners)</td></tr>
 <tr class="memdesc:a74a746e5f1860b17162c521be3bdba61"><td class="mdescLeft">&#160;</td><td class="mdescRight">Initialize a metric generator from a cut mesh with marked corners for halfedges to avoid in basis loop computations.  <br /></td></tr>
 <tr class="separator:a74a746e5f1860b17162c521be3bdba61"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a3e6fb01b643f84bc65b6dde653752ae6" id="r_a3e6fb01b643f84bc65b6dde653752ae6"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classPenner_1_1Feature_1_1CutMetricGenerator.html#a3e6fb01b643f84bc65b6dde653752ae6">generate_fields</a> (const Eigen::MatrixXd &amp;V_cut, const Eigen::MatrixXi &amp;F_cut, const Eigen::VectorXi &amp;V_map, const Eigen::MatrixXd &amp;direction, const std::vector&lt; bool &gt; &amp;is_fixed_direction)</td></tr>
-<tr class="memdesc:a3e6fb01b643f84bc65b6dde653752ae6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Generate field for the cut mesh.  <br /></td></tr>
-<tr class="separator:a3e6fb01b643f84bc65b6dde653752ae6"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a35e18b2e9451471f2785724de97feb1d" id="r_a35e18b2e9451471f2785724de97feb1d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classPenner_1_1Feature_1_1CutMetricGenerator.html#a35e18b2e9451471f2785724de97feb1d">generate_fields</a> (const Eigen::MatrixXd &amp;V_cut, const Eigen::MatrixXi &amp;F_cut, const Eigen::VectorXi &amp;V_map, const Eigen::MatrixXd &amp;direction, const std::vector&lt; bool &gt; &amp;is_fixed_direction, const <a class="el" href="structPenner_1_1Field_1_1FieldParameters.html">Field::FieldParameters</a> &amp;field_params=<a class="el" href="structPenner_1_1Field_1_1FieldParameters.html">Field::FieldParameters</a>())</td></tr>
+<tr class="memdesc:a35e18b2e9451471f2785724de97feb1d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Generate field for the cut mesh.  <br /></td></tr>
+<tr class="separator:a35e18b2e9451471f2785724de97feb1d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:afa0fdb67c7b6e794070071de9cc472ff" id="r_afa0fdb67c7b6e794070071de9cc472ff"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classPenner_1_1Feature_1_1CutMetricGenerator.html#afa0fdb67c7b6e794070071de9cc472ff">set_fields</a> (const Eigen::MatrixXi &amp;F_cut, const Eigen::MatrixXd &amp;face_reference_field, const Eigen::VectorXd &amp;face_theta, const Eigen::MatrixXd &amp;corner_kappa, const Eigen::MatrixXi &amp;corner_period_jump)</td></tr>
 <tr class="memdesc:afa0fdb67c7b6e794070071de9cc472ff"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the metric fields from a given field.  <br /></td></tr>
 <tr class="separator:afa0fdb67c7b6e794070071de9cc472ff"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -136,7 +136,7 @@ Public Member Functions</h2></td></tr>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Data structure to generate fields and differentiable metrics for a mesh cut along feature lines. </p>
 
-<p class="definition">Definition at line <a class="el" href="cut__metric__generator_8h_source.html#l00021">21</a> of file <a class="el" href="cut__metric__generator_8h_source.html">cut_metric_generator.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cut__metric__generator_8h_source.html#l00022">22</a> of file <a class="el" href="cut__metric__generator_8h_source.html">cut_metric_generator.h</a>.</p>
 </div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a74a746e5f1860b17162c521be3bdba61" name="a74a746e5f1860b17162c521be3bdba61"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a74a746e5f1860b17162c521be3bdba61">&#9670;&#160;</a></span>CutMetricGenerator()</h2>
@@ -190,8 +190,8 @@ Public Member Functions</h2></td></tr>
 </div>
 </div>
 <h2 class="groupheader">Member Function Documentation</h2>
-<a id="a3e6fb01b643f84bc65b6dde653752ae6" name="a3e6fb01b643f84bc65b6dde653752ae6"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a3e6fb01b643f84bc65b6dde653752ae6">&#9670;&#160;</a></span>generate_fields()</h2>
+<a id="a35e18b2e9451471f2785724de97feb1d" name="a35e18b2e9451471f2785724de97feb1d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a35e18b2e9451471f2785724de97feb1d">&#9670;&#160;</a></span>generate_fields()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -224,7 +224,13 @@ Public Member Functions</h2></td></tr>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">const std::vector&lt; bool &gt; &amp;&#160;</td>
-          <td class="paramname"><em>is_fixed_direction</em>&#160;</td>
+          <td class="paramname"><em>is_fixed_direction</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structPenner_1_1Field_1_1FieldParameters.html">Field::FieldParameters</a> &amp;&#160;</td>
+          <td class="paramname"><em>field_params</em> = <code><a class="el" href="structPenner_1_1Field_1_1FieldParameters.html">Field::FieldParameters</a>()</code>&#160;</td>
         </tr>
         <tr>
           <td></td>
@@ -242,6 +248,7 @@ Public Member Functions</h2></td></tr>
     <tr><td class="paramname">V_map</td><td>identification map from cut VF vertices to the glued mesh vertices </td></tr>
     <tr><td class="paramname">direction</td><td>per-face reference tangent direction matrix </td></tr>
     <tr><td class="paramname">is_fixed_direction</td><td>per-face mask for salient directions </td></tr>
+    <tr><td class="paramname">field_params</td><td>field parameters; only the solver choice (mixed_integer_solver and linear_solver) applies </td></tr>
   </table>
   </dd>
 </dl>

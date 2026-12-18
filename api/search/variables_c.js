@@ -52,6 +52,7 @@ var searchData=
   ['min_5flambda_49',['min_lambda',['../structPenner_1_1Holonomy_1_1NewtonParameters.html#ad9b6e240d344334015071f11892e5a98',1,'Penner::Holonomy::NewtonParameters::min_lambda'],['../structAlgorithmParameters.html#a0172c53ef056b1c132647c155dbebb29',1,'AlgorithmParameters::min_lambda']]],
   ['min_5fratio_50',['min_ratio',['../structPenner_1_1Optimization_1_1OptimizationParameters.html#a62fff2e20c55ae3a683d54ebc6938b2e',1,'Penner::Optimization::OptimizationParameters']]],
   ['min_5frel_5farea_51',['min_rel_area',['../classPenner_1_1Resolution_1_1MeshImprover.html#a60bdf7c6488f342d38540c1a6f2dbaac',1,'Penner::Resolution::MeshImprover']]],
-  ['move_5fcones_52',['move_cones',['../structPenner_1_1Tools_1_1GenerateAlignedFieldOptions.html#a53ee3a1476f128b0741b9d50164cfd78',1,'Penner::Tools::GenerateAlignedFieldOptions']]],
-  ['mpfr_5fprec_53',['MPFR_PREC',['../structAlgorithmParameters.html#a1447b4b24b6200a242c2fbcb36d42fe1',1,'AlgorithmParameters']]]
+  ['mixed_5finteger_5fsolver_52',['mixed_integer_solver',['../structPenner_1_1Field_1_1FieldParameters.html#a0750d1ff3b12a7e84fae77225fc04008',1,'Penner::Field::FieldParameters::mixed_integer_solver'],['../classPenner_1_1Field_1_1IntrinsicNRosyField.html#a3a0905048285c5c8e0ae9bf67f00a500',1,'Penner::Field::IntrinsicNRosyField::mixed_integer_solver']]],
+  ['move_5fcones_53',['move_cones',['../structPenner_1_1Tools_1_1GenerateAlignedFieldOptions.html#a53ee3a1476f128b0741b9d50164cfd78',1,'Penner::Tools::GenerateAlignedFieldOptions']]],
+  ['mpfr_5fprec_54',['MPFR_PREC',['../structAlgorithmParameters.html#a1447b4b24b6200a242c2fbcb36d42fe1',1,'AlgorithmParameters']]]
 ];

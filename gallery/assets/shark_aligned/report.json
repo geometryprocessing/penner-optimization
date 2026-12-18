@@ -1,7 +1,7 @@
 {
   "pipeline": "aligned",
   "mesh": "tests/data/organic/shark.obj",
-  "seconds": 1.4,
+  "seconds": 1.3,
   "views": {
     "input": {
       "vertices": 1512,
@@ -14,16 +14,16 @@
       },
       "cone_angle_error_max": 4.534229047411222e-15,
       "feature_edges": 265,
-      "bytes": 27838
+      "bytes": 27839
     },
     "output": {
-      "vertices": 1695,
-      "triangles": 3386,
-      "uv_vertices": 2116,
-      "seam_edges": 417,
+      "vertices": 1699,
+      "triangles": 3394,
+      "uv_vertices": 2121,
+      "seam_edges": 418,
       "flipped_triangles": 0,
-      "seam_length_log_ratio_max": 8.969713860511337e-12,
-      "seam_rotation_error_max": 7.668078892871977e-12,
+      "seam_length_log_ratio_max": 7.384315381359577e-12,
+      "seam_rotation_error_max": 8.026980561317066e-12,
       "cones": 103,
       "cone_quarter_turns": {
         "2": 25,
@@ -33,9 +33,9 @@
         "7": 1,
         "8": 1
       },
-      "cone_angle_error_max": 6.886447562468242e-12,
+      "cone_angle_error_max": 8.49784280854823e-12,
       "feature_edges": 265,
-      "bytes": 59722
+      "bytes": 59856
     }
   }
 }

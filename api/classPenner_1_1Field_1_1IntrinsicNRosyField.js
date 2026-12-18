@@ -34,14 +34,17 @@ var classPenner_1_1Field_1_1IntrinsicNRosyField =
     [ "set_halfedge_field", "classPenner_1_1Field_1_1IntrinsicNRosyField.html#ab5423e2f0562f860854089418629d174", null ],
     [ "set_min_cones", "classPenner_1_1Field_1_1IntrinsicNRosyField.html#abb7a099757ebff00ff86911a7cc5fd18", null ],
     [ "set_reference_halfedge", "classPenner_1_1Field_1_1IntrinsicNRosyField.html#ac767c654ba7683438835a00e3ac49f07", null ],
+    [ "set_solvers", "classPenner_1_1Field_1_1IntrinsicNRosyField.html#acac2d91ee7c3d365675ea8887a127018", null ],
     [ "set_theta", "classPenner_1_1Field_1_1IntrinsicNRosyField.html#ad5d38e740295f8cedb657649e5ee02eb", null ],
     [ "smooth_theta", "classPenner_1_1Field_1_1IntrinsicNRosyField.html#ab5fd68ab2c91ad07d3494d12a03585a4", null ],
     [ "solve", "classPenner_1_1Field_1_1IntrinsicNRosyField.html#a2802c8470ef4b61b782852c20a6f88aa", null ],
     [ "update_viewer", "classPenner_1_1Field_1_1IntrinsicNRosyField.html#a91c28a41b670ff59eb5168668025c596", null ],
     [ "view", "classPenner_1_1Field_1_1IntrinsicNRosyField.html#ac8d291344e889780929a08bf342450f6", null ],
     [ "fix_cones", "classPenner_1_1Field_1_1IntrinsicNRosyField.html#ab22c9a2d0b172a4c3724e0203390da4c", null ],
+    [ "linear_solver", "classPenner_1_1Field_1_1IntrinsicNRosyField.html#a0fb6cf2625da0b358a11a2d762140c69", null ],
     [ "min_angle", "classPenner_1_1Field_1_1IntrinsicNRosyField.html#a3f25a031cb3be407dce5b6b079d0d34f", null ],
     [ "min_cone", "classPenner_1_1Field_1_1IntrinsicNRosyField.html#a8a6618ede512beccd8d270e0645d2a96", null ],
+    [ "mixed_integer_solver", "classPenner_1_1Field_1_1IntrinsicNRosyField.html#a3a0905048285c5c8e0ae9bf67f00a500", null ],
     [ "use_roundings", "classPenner_1_1Field_1_1IntrinsicNRosyField.html#a1520e10e32c5b22092f8be0a85003519", null ],
     [ "use_trivial_boundary", "classPenner_1_1Field_1_1IntrinsicNRosyField.html#a3110a82f7c6c2f3fe229105130f3b15e", null ]
 ];

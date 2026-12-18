@@ -1650,7 +1650,7 @@
 
 <h1 id="installation">Installation<a class="headerlink" href="#installation" title="Permanent link">&para;</a></h1>
 <p>The build downloads most of its dependencies with CMake (Eigen, libigl, spdlog, CLI11, pybind11,
-geometry-central and, with <code>PENNER_WITH_GPL=ON</code>, CoMISo and SuiteSparse). It needs:</p>
+geometry-central, polysolve and, with <code>PENNER_WITH_GPL=ON</code>, CoMISo and SuiteSparse). It needs:</p>
 <ul>
 <li>a C++20 compiler and CMake 3.25 or newer;</li>
 <li>for the Python module, Python 3.9 or newer;</li>
@@ -1686,11 +1686,11 @@ environment's <code>python</code>. Pass other <a href="#build-options">build opt
 <code>-Ccmake.define.&lt;option&gt;=&lt;value&gt;</code>. The pip build skips the viewers and the C++ tests.</p>
 <p>Check what the build has:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="gp">$ </span>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import penner; print(penner.features)"</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="go">{'comiso': True, 'suitesparse': True, 'uv_optimization': True, 'mpfr': True, 'hdf5': True, 'gpl': True}</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="go">{'comiso': True, 'suitesparse': True, 'uv_optimization': True, 'mpfr': True, 'hdf5': True, 'field': True, 'gpl': True}</span>
 </code></pre></div>
-<p><code>gpl</code> is true when any of the GPL parts is in. Without <code>comiso</code>, the field generators
-(<code>generate_field</code>, <code>generate_aligned_field</code>, and <code>parameterize_aligned</code> without
-<code>use_existing_field</code>) stop with an error that names <code>PENNER_WITH_GPL</code>.</p>
+<p><code>gpl</code> is true when any of the GPL parts is in. <code>field</code> is true in every build: the field
+generators round their fields with polysolve's mixed-integer solver (MIT). Without <code>comiso</code>,
+<code>field_solver="comiso"</code> (<code>--field_solver comiso</code>) is an error that names <code>PENNER_WITH_GPL</code>.</p>
 <h2 id="c-build-cmake">C++ build (CMake)<a class="headerlink" href="#c-build-cmake" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>cmake<span class="w"> </span>-S<span class="w"> </span>.<span class="w"> </span>-B<span class="w"> </span>build<span class="w"> </span>-DCMAKE_BUILD_TYPE<span class="o">=</span>Release<span class="w"> </span>-DPENNER_WITH_GPL<span class="o">=</span>ON
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>cmake<span class="w"> </span>--build<span class="w"> </span>build<span class="w"> </span>--parallel<span class="w"> </span><span class="m">8</span>
@@ -1715,12 +1715,12 @@ the command line tools and <code>penner.tools</code> give byte-identical outputs
 <tr>
 <td><code>PENNER_WITH_GPL</code></td>
 <td><code>OFF</code></td>
-<td>Build the parts that use GPL code: CoMISo (field generation), SuiteSparse (CHOLMOD), the uv optimization (<code>src/uv</code>, which solves with SuiteSparse) and the MPFR fallback. Off, the build contains no GPL code, and cross fields can only be read from files.</td>
+<td>Build the parts that use GPL code: CoMISo (a second field solver), SuiteSparse (CHOLMOD), the uv optimization (<code>src/uv</code>, which solves with SuiteSparse) and the MPFR fallback. Off, the build contains no GPL code, and generates cross fields with polysolve's mixed-integer solver (MIT).</td>
 </tr>
 <tr>
 <td><code>USE_COMISO</code></td>
 <td>with <code>PENNER_WITH_GPL</code></td>
-<td>CoMISo's mixed-integer rounding, for <code>generate_field</code> and <code>generate_aligned_field</code>.</td>
+<td>CoMISo's mixed-integer rounding, a second field solver for comparison (<code>--field_solver comiso</code>).</td>
 </tr>
 <tr>
 <td><code>USE_SUITESPARSE</code></td>

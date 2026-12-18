@@ -115,6 +115,12 @@ Public Attributes</h2></td></tr>
 <tr class="memitem:a8e5456bd482ff59e504e34aa141f8e98" id="r_a8e5456bd482ff59e504e34aa141f8e98"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structPenner_1_1Tools_1_1GenerateFieldOptions.html#a8e5456bd482ff59e504e34aa141f8e98">method</a> = &quot;intrinsic&quot;</td></tr>
 <tr class="memdesc:a8e5456bd482ff59e504e34aa141f8e98"><td class="mdescLeft">&#160;</td><td class="mdescRight">"intrinsic": intrinsic frame field, writes &lt;mesh&gt;.obj and &lt;mesh&gt;.ffield.  <br /></td></tr>
 <tr class="separator:a8e5456bd482ff59e504e34aa141f8e98"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a88a97263d9ea3e9c20836d1d776728df" id="r_a88a97263d9ea3e9c20836d1d776728df"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structPenner_1_1Tools_1_1GenerateFieldOptions.html#a88a97263d9ea3e9c20836d1d776728df">field_solver</a> = &quot;polysolve&quot;</td></tr>
+<tr class="memdesc:a88a97263d9ea3e9c20836d1d776728df"><td class="mdescLeft">&#160;</td><td class="mdescRight">mixed-integer solver of the field: "polysolve" (MIT), or "comiso" in builds with PENNER_WITH_GPL  <br /></td></tr>
+<tr class="separator:a88a97263d9ea3e9c20836d1d776728df"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a458ce3c077c632cda3be9bb89d9562e2" id="r_a458ce3c077c632cda3be9bb89d9562e2"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structPenner_1_1Tools_1_1GenerateFieldOptions.html#a458ce3c077c632cda3be9bb89d9562e2">field_linear_solver</a> = &quot;Eigen::SimplicialLDLT&quot;</td></tr>
+<tr class="memdesc:a458ce3c077c632cda3be9bb89d9562e2"><td class="mdescLeft">&#160;</td><td class="mdescRight">polysolve linear solver of the "polysolve" field solver, e.g. Eigen::AccelerateLDLT  <br /></td></tr>
+<tr class="separator:a458ce3c077c632cda3be9bb89d9562e2"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a4e571160fa361cbaa649471ce3359f2d" id="r_a4e571160fa361cbaa649471ce3359f2d"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structPenner_1_1Tools_1_1GenerateFieldOptions.html#a4e571160fa361cbaa649471ce3359f2d">is_stl</a> = false</td></tr>
 <tr class="memdesc:a4e571160fa361cbaa649471ce3359f2d"><td class="mdescLeft">&#160;</td><td class="mdescRight">read an STL mesh and merge duplicate vertices  <br /></td></tr>
 <tr class="separator:a4e571160fa361cbaa649471ce3359f2d"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -126,6 +132,42 @@ Public Attributes</h2></td></tr>
 
 <p class="definition">Definition at line <a class="el" href="tools_8h_source.html#l00018">18</a> of file <a class="el" href="tools_8h_source.html">tools.h</a>.</p>
 </div><h2 class="groupheader">Member Data Documentation</h2>
+<a id="a458ce3c077c632cda3be9bb89d9562e2" name="a458ce3c077c632cda3be9bb89d9562e2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a458ce3c077c632cda3be9bb89d9562e2">&#9670;&#160;</a></span>field_linear_solver</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string Penner::Tools::GenerateFieldOptions::field_linear_solver = &quot;Eigen::SimplicialLDLT&quot;</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>polysolve linear solver of the "polysolve" field solver, e.g. Eigen::AccelerateLDLT </p>
+
+<p class="definition">Definition at line <a class="el" href="tools_8h_source.html#l00031">31</a> of file <a class="el" href="tools_8h_source.html">tools.h</a>.</p>
+
+</div>
+</div>
+<a id="a88a97263d9ea3e9c20836d1d776728df" name="a88a97263d9ea3e9c20836d1d776728df"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a88a97263d9ea3e9c20836d1d776728df">&#9670;&#160;</a></span>field_solver</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string Penner::Tools::GenerateFieldOptions::field_solver = &quot;polysolve&quot;</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>mixed-integer solver of the field: "polysolve" (MIT), or "comiso" in builds with PENNER_WITH_GPL </p>
+
+<p class="definition">Definition at line <a class="el" href="tools_8h_source.html#l00029">29</a> of file <a class="el" href="tools_8h_source.html">tools.h</a>.</p>
+
+</div>
+</div>
 <a id="a08f3479b194a6aea031727675467a13a" name="a08f3479b194a6aea031727675467a13a"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a08f3479b194a6aea031727675467a13a">&#9670;&#160;</a></span>input_dir</h2>
 
@@ -156,7 +198,7 @@ Public Attributes</h2></td></tr>
 
 <p>read an STL mesh and merge duplicate vertices </p>
 
-<p class="definition">Definition at line <a class="el" href="tools_8h_source.html#l00027">27</a> of file <a class="el" href="tools_8h_source.html">tools.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="tools_8h_source.html#l00032">32</a> of file <a class="el" href="tools_8h_source.html">tools.h</a>.</p>
 
 </div>
 </div>
@@ -172,7 +214,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="tools_8h_source.html#l00028">28</a> of file <a class="el" href="tools_8h_source.html">tools.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="tools_8h_source.html#l00033">33</a> of file <a class="el" href="tools_8h_source.html">tools.h</a>.</p>
 
 </div>
 </div>
@@ -207,7 +249,7 @@ Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>"intrinsic": intrinsic frame field, writes &lt;mesh&gt;.obj and &lt;mesh&gt;.ffield. </p>
-<p>"nrosy": CoMISo N-RoSy field, writes &lt;mesh&gt;.obj, &lt;mesh&gt;_Th_hat (cone angles) and &lt;mesh&gt;_kappa_hat (rotation form), as consumed by parametrize_seamless. </p>
+<p>"nrosy": libigl N-RoSy field, writes &lt;mesh&gt;.obj, &lt;mesh&gt;_Th_hat (cone angles) and &lt;mesh&gt;_kappa_hat (rotation form), as consumed by parametrize_seamless. </p>
 
 <p class="definition">Definition at line <a class="el" href="tools_8h_source.html#l00026">26</a> of file <a class="el" href="tools_8h_source.html">tools.h</a>.</p>
 

@@ -61,7 +61,7 @@ var namespacePenner_1_1Feature =
     [ "generate_feature_aligned_parameterization", "namespacePenner_1_1Feature.html#ad8cd6b80d2a501d7c0418371cc791d9c", null ],
     [ "generate_glued_cone_vertices", "namespacePenner_1_1Feature.html#ae1ee74dac1b5df817b9c52f62856d512", null ],
     [ "generate_overlay_cut_mask", "namespacePenner_1_1Feature.html#ae202c43e553e86a171586069eecd4fe3", null ],
-    [ "generate_refined_feature_field", "namespacePenner_1_1Feature.html#a51d5906b0f97a2abe0dcc6e0e046c2c0", null ],
+    [ "generate_refined_feature_field", "namespacePenner_1_1Feature.html#ae7ca77eb178e679f391c9f9c8bea385b", null ],
     [ "generate_refined_feature_mesh", "namespacePenner_1_1Feature.html#a29e84963a8ad8aed0745e1c103ed2178", null ],
     [ "generate_vertex_one_ring", "namespacePenner_1_1Feature.html#a83de9c5ffad624f9d43da54d931823bc", null ],
     [ "generate_VV_to_halfedge_map", "namespacePenner_1_1Feature.html#a11c2f22cc5a45a0822064b2cf8f9dc8a", null ],

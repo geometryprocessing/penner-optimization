@@ -154,9 +154,9 @@ Functions</h2></td></tr>
 <tr class="memitem:a568af7de6496c88c55fc2b939c0bb5d1" id="r_a568af7de6496c88c55fc2b939c0bb5d1"><td class="memItemLeft" align="right" valign="top">std::array&lt; Eigen::MatrixXd, 4 &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacePenner_1_1Field.html#a568af7de6496c88c55fc2b939c0bb5d1">reduce_curl</a> (const Eigen::MatrixXd &amp;V, const Eigen::MatrixXi &amp;F, const std::array&lt; Eigen::MatrixXd, 4 &gt; &amp;cross_field, const std::vector&lt; int &gt; &amp;fixed_faces)</td></tr>
 <tr class="memdesc:a568af7de6496c88c55fc2b939c0bb5d1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reduce the curl of a cross field.  <br /></td></tr>
 <tr class="separator:a568af7de6496c88c55fc2b939c0bb5d1"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a416c9beb669efa3bd7a6e249ac1dfb70" id="r_a416c9beb669efa3bd7a6e249ac1dfb70"><td class="memItemLeft" align="right" valign="top">std::tuple&lt; Eigen::MatrixXd, std::vector&lt; <a class="el" href="namespacePenner.html#a9526bfd1cd0138695c0a21ebc65f3f46">Scalar</a> &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacePenner_1_1Field.html#a416c9beb669efa3bd7a6e249ac1dfb70">generate_rosy_field</a> (const Eigen::MatrixXd &amp;V, const Eigen::MatrixXi &amp;F)</td></tr>
-<tr class="memdesc:a416c9beb669efa3bd7a6e249ac1dfb70"><td class="mdescLeft">&#160;</td><td class="mdescRight">Generate a rosy field for a mesh.  <br /></td></tr>
-<tr class="separator:a416c9beb669efa3bd7a6e249ac1dfb70"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa50b55298e25ba0925be31611cc97b27" id="r_aa50b55298e25ba0925be31611cc97b27"><td class="memItemLeft" align="right" valign="top">std::tuple&lt; Eigen::MatrixXd, std::vector&lt; <a class="el" href="namespacePenner.html#a9526bfd1cd0138695c0a21ebc65f3f46">Scalar</a> &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacePenner_1_1Field.html#aa50b55298e25ba0925be31611cc97b27">generate_rosy_field</a> (const Eigen::MatrixXd &amp;V, const Eigen::MatrixXi &amp;F, const <a class="el" href="structPenner_1_1Field_1_1FieldParameters.html">FieldParameters</a> &amp;field_params=<a class="el" href="structPenner_1_1Field_1_1FieldParameters.html">FieldParameters</a>())</td></tr>
+<tr class="memdesc:aa50b55298e25ba0925be31611cc97b27"><td class="mdescLeft">&#160;</td><td class="mdescRight">Generate a rosy field for a mesh.  <br /></td></tr>
+<tr class="separator:aa50b55298e25ba0925be31611cc97b27"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ac02f7c9177d9769a025817584f1b347e" id="r_ac02f7c9177d9769a025817584f1b347e"><td class="memItemLeft" align="right" valign="top">std::tuple&lt; int, Eigen::VectorXd, Eigen::MatrixXi, Eigen::MatrixXi, Eigen::MatrixXi &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacePenner_1_1Field.html#ac02f7c9177d9769a025817584f1b347e">load_facet_field</a> (const std::string &amp;fname)</td></tr>
 <tr class="memdesc:ac02f7c9177d9769a025817584f1b347e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Methods for generating cross fields using legacy facet field file representations.  <br /></td></tr>
 <tr class="separator:ac02f7c9177d9769a025817584f1b347e"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -190,6 +190,9 @@ Functions</h2></td></tr>
 <tr class="memitem:a174190873604a0d389b21ca5d882c243" id="r_a174190873604a0d389b21ca5d882c243"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacePenner_1_1Field.html#a174190873604a0d389b21ca5d882c243">write_frame_field</a> (const std::string &amp;output_filename, const Eigen::MatrixXd &amp;reference_field, const Eigen::VectorXd &amp;theta, const Eigen::MatrixXd &amp;kappa, const Eigen::MatrixXi &amp;period_jump)</td></tr>
 <tr class="memdesc:a174190873604a0d389b21ca5d882c243"><td class="mdescLeft">&#160;</td><td class="mdescRight">Write a frame field to file.  <br /></td></tr>
 <tr class="separator:a174190873604a0d389b21ca5d882c243"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6a1b471040ed3e6aa4d88ea37e888cee" id="r_a6a1b471040ed3e6aa4d88ea37e888cee"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacePenner_1_1Field.html#a6a1b471040ed3e6aa4d88ea37e888cee">check_field_solvers</a> (const <a class="el" href="structPenner_1_1Field_1_1FieldParameters.html">FieldParameters</a> &amp;field_params)</td></tr>
+<tr class="memdesc:a6a1b471040ed3e6aa4d88ea37e888cee"><td class="mdescLeft">&#160;</td><td class="mdescRight">Check that this build can use the solvers that field_params selects.  <br /></td></tr>
+<tr class="separator:a6a1b471040ed3e6aa4d88ea37e888cee"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a7dc30ebb9b2d13e8c904c537af7588db" id="r_a7dc30ebb9b2d13e8c904c537af7588db"><td class="memItemLeft" align="right" valign="top">std::vector&lt; int &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacePenner_1_1Field.html#a7dc30ebb9b2d13e8c904c537af7588db">generate_min_cones</a> (const <a class="el" href="classOverlayProblem_1_1Mesh.html">Mesh</a>&lt; <a class="el" href="namespacePenner.html#a9526bfd1cd0138695c0a21ebc65f3f46">Scalar</a> &gt; &amp;m, int min_cone=1)</td></tr>
 <tr class="separator:a7dc30ebb9b2d13e8c904c537af7588db"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aa7ee05dc4ad54daad40dc4762aa8876a" id="r_aa7ee05dc4ad54daad40dc4762aa8876a"><td class="memItemLeft" align="right" valign="top">std::vector&lt; int &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacePenner_1_1Field.html#aa7ee05dc4ad54daad40dc4762aa8876a">build_double_dual_bfs_forest</a> (const <a class="el" href="classOverlayProblem_1_1Mesh.html">Mesh</a>&lt; <a class="el" href="namespacePenner.html#a9526bfd1cd0138695c0a21ebc65f3f46">Scalar</a> &gt; &amp;m, const std::vector&lt; int &gt; roots)</td></tr>
@@ -383,6 +386,38 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>matrix representing the linear integration operation </dd></dl>
+
+</div>
+</div>
+<a id="a6a1b471040ed3e6aa4d88ea37e888cee" name="a6a1b471040ed3e6aa4d88ea37e888cee"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6a1b471040ed3e6aa4d88ea37e888cee">&#9670;&#160;</a></span>check_field_solvers()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void Penner::Field::check_field_solvers </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structPenner_1_1Field_1_1FieldParameters.html">FieldParameters</a> &amp;&#160;</td>
+          <td class="paramname"><em>field_params</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Check that this build can use the solvers that field_params selects. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">field_params</td><td>field parameters </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="exception"><dt>Exceptions</dt><dd>
+  <table class="exception">
+    <tr><td class="paramname">std::runtime_error</td><td>naming the solvers available otherwise </td></tr>
+  </table>
+  </dd>
+</dl>
 
 </div>
 </div>
@@ -1088,8 +1123,8 @@ matching for halfedge hij to opposite halfedge hji </dd></dl>
 
 </div>
 </div>
-<a id="a416c9beb669efa3bd7a6e249ac1dfb70" name="a416c9beb669efa3bd7a6e249ac1dfb70"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a416c9beb669efa3bd7a6e249ac1dfb70">&#9670;&#160;</a></span>generate_rosy_field()</h2>
+<a id="aa50b55298e25ba0925be31611cc97b27" name="aa50b55298e25ba0925be31611cc97b27"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa50b55298e25ba0925be31611cc97b27">&#9670;&#160;</a></span>generate_rosy_field()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1104,7 +1139,13 @@ matching for halfedge hij to opposite halfedge hji </dd></dl>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">const Eigen::MatrixXi &amp;&#160;</td>
-          <td class="paramname"><em>F</em>&#160;</td>
+          <td class="paramname"><em>F</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structPenner_1_1Field_1_1FieldParameters.html">FieldParameters</a> &amp;&#160;</td>
+          <td class="paramname"><em>field_params</em> = <code><a class="el" href="structPenner_1_1Field_1_1FieldParameters.html">FieldParameters</a>()</code>&#160;</td>
         </tr>
         <tr>
           <td></td>
@@ -1119,6 +1160,7 @@ matching for halfedge hij to opposite halfedge hji </dd></dl>
   <table class="params">
     <tr><td class="paramname">V</td><td>mesh vertices </td></tr>
     <tr><td class="paramname">F</td><td>mesh faces </td></tr>
+    <tr><td class="paramname">field_params</td><td>field parameters; only the solver choice (mixed_integer_solver and linear_solver) applies </td></tr>
   </table>
   </dd>
 </dl>

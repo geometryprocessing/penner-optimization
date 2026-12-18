@@ -1,7 +1,7 @@
 {
   "pipeline": "aligned",
   "mesh": "tests/data/organic/dino1.obj",
-  "seconds": 0.5,
+  "seconds": 0.4,
   "views": {
     "input": {
       "vertices": 758,
@@ -15,28 +15,28 @@
       },
       "cone_angle_error_max": 4.185442197610358e-15,
       "feature_edges": 226,
-      "bytes": 15027
+      "bytes": 15028
     },
     "output": {
-      "vertices": 814,
-      "triangles": 1624,
-      "uv_vertices": 1163,
+      "vertices": 816,
+      "triangles": 1628,
+      "uv_vertices": 1165,
       "seam_edges": 340,
       "flipped_triangles": 0,
-      "seam_length_log_ratio_max": 6.831202270520922e-13,
-      "seam_rotation_error_max": 5.148093903060741e-13,
-      "cones": 158,
+      "seam_length_log_ratio_max": 4.89830398464739e-13,
+      "seam_rotation_error_max": 6.599047198232332e-13,
+      "cones": 157,
       "cone_quarter_turns": {
         "2": 39,
         "3": 39,
-        "5": 56,
-        "6": 21,
+        "5": 54,
+        "6": 22,
         "7": 1,
         "8": 2
       },
-      "cone_angle_error_max": 2.7205374284467326e-13,
+      "cone_angle_error_max": 3.1669845961918375e-13,
       "feature_edges": 226,
-      "bytes": 31319
+      "bytes": 31355
     }
   }
 }

@@ -3,6 +3,8 @@ var structPenner_1_1Tools_1_1ParametrizeSeamlessOptions =
     [ "cones", "structPenner_1_1Tools_1_1ParametrizeSeamlessOptions.html#aa1d4ff5d85727d989d8e39311ce12b38", null ],
     [ "error_eps", "structPenner_1_1Tools_1_1ParametrizeSeamlessOptions.html#a946389326abf503f856ce742ac45f9be", null ],
     [ "field", "structPenner_1_1Tools_1_1ParametrizeSeamlessOptions.html#a06d6b2a449df4969180982f6d182a2a4", null ],
+    [ "field_linear_solver", "structPenner_1_1Tools_1_1ParametrizeSeamlessOptions.html#ad355dbcdeee0910787517edd4c88f5d8", null ],
+    [ "field_solver", "structPenner_1_1Tools_1_1ParametrizeSeamlessOptions.html#adef17f45d1717dc77cdd1f7fc16c7279", null ],
     [ "fit_field", "structPenner_1_1Tools_1_1ParametrizeSeamlessOptions.html#aa469c319bd8e2d5a5ce20d8a300bd506", null ],
     [ "json", "structPenner_1_1Tools_1_1ParametrizeSeamlessOptions.html#a746fc0afacee6ef4a2b76834b6f0f701", null ],
     [ "log_level", "structPenner_1_1Tools_1_1ParametrizeSeamlessOptions.html#a2e6c11bd323758d2d61651888ca269e9", null ],

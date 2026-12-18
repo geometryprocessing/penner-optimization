@@ -1721,7 +1721,21 @@
 <td><code>method</code></td>
 <td>str</td>
 <td><code>"intrinsic"</code></td>
-<td>"intrinsic": intrinsic frame field, writes &lt;mesh&gt;.obj and &lt;mesh&gt;.ffield. "nrosy": CoMISo N-RoSy field, writes &lt;mesh&gt;.obj, &lt;mesh&gt;_Th_hat (cone angles) and &lt;mesh&gt;_kappa_hat (rotation form), as consumed by parametrize_seamless.</td>
+<td>"intrinsic": intrinsic frame field, writes &lt;mesh&gt;.obj and &lt;mesh&gt;.ffield. "nrosy": libigl N-RoSy field, writes &lt;mesh&gt;.obj, &lt;mesh&gt;_Th_hat (cone angles) and &lt;mesh&gt;_kappa_hat (rotation form), as consumed by parametrize_seamless.</td>
+</tr>
+<tr>
+<td><code>--field_solver</code></td>
+<td><code>field_solver</code></td>
+<td>str</td>
+<td><code>"polysolve"</code></td>
+<td>Mixed-integer solver of the field: "polysolve" (MIT), or "comiso" in builds with PENNER_WITH_GPL. One of <code>polysolve</code>, <code>comiso</code>.</td>
+</tr>
+<tr>
+<td><code>--field_linear_solver</code></td>
+<td><code>field_linear_solver</code></td>
+<td>str</td>
+<td><code>"Eigen::SimplicialLDLT"</code></td>
+<td>Polysolve linear solver of the "polysolve" field solver, e.g. Eigen::AccelerateLDLT.</td>
 </tr>
 <tr>
 <td><code>--is_stl</code></td>
@@ -1859,6 +1873,20 @@
 <td>Fit new cross field.</td>
 </tr>
 <tr>
+<td><code>--field_solver</code></td>
+<td><code>field_solver</code></td>
+<td>str</td>
+<td><code>"polysolve"</code></td>
+<td>Mixed-integer solver of a generated field, as in generate_field. One of <code>polysolve</code>, <code>comiso</code>.</td>
+</tr>
+<tr>
+<td><code>--field_linear_solver</code></td>
+<td><code>field_linear_solver</code></td>
+<td>str</td>
+<td><code>"Eigen::SimplicialLDLT"</code></td>
+<td>Its linear solver, as in generate_field.</td>
+</tr>
+<tr>
 <td><code>--write_overlay</code></td>
 <td><code>write_overlay</code></td>
 <td>flag</td>
@@ -1952,6 +1980,20 @@
 <td>Move nearby cones apart (before and, with collapse_cones, after collapsing)</td>
 </tr>
 <tr>
+<td><code>--field_solver</code></td>
+<td><code>field_solver</code></td>
+<td>str</td>
+<td><code>"polysolve"</code></td>
+<td>Mixed-integer solver of the field, as in generate_field. One of <code>polysolve</code>, <code>comiso</code>.</td>
+</tr>
+<tr>
+<td><code>--field_linear_solver</code></td>
+<td><code>field_linear_solver</code></td>
+<td>str</td>
+<td><code>"Eigen::SimplicialLDLT"</code></td>
+<td>Its linear solver, as in generate_field.</td>
+</tr>
+<tr>
 <td><code>--view</code></td>
 <td><code>view</code></td>
 <td>flag</td>
@@ -2022,6 +2064,20 @@
 <td>float</td>
 <td><code>60.</code></td>
 <td>Feature angle when the field is generated here.</td>
+</tr>
+<tr>
+<td><code>--field_solver</code></td>
+<td><code>field_solver</code></td>
+<td>str</td>
+<td><code>"polysolve"</code></td>
+<td>Mixed-integer solver of a generated field, as in generate_field. One of <code>polysolve</code>, <code>comiso</code>.</td>
+</tr>
+<tr>
+<td><code>--field_linear_solver</code></td>
+<td><code>field_linear_solver</code></td>
+<td>str</td>
+<td><code>"Eigen::SimplicialLDLT"</code></td>
+<td>Its linear solver, as in generate_field.</td>
 </tr>
 <tr>
 <td><code>--use_uniform_bc</code></td>

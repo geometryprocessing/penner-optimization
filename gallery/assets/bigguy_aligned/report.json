@@ -1,36 +1,36 @@
 {
   "pipeline": "aligned",
   "mesh": "data/organic/bigguy.obj",
-  "seconds": 17.5,
+  "seconds": 16.7,
   "views": {
     "input": {
       "vertices": 6804,
       "triangles": 13604,
-      "cones": 84,
+      "cones": 83,
       "cone_quarter_turns": {
         "3": 47,
-        "5": 37
+        "5": 36
       },
       "cone_angle_error_max": 1.8136916189644887e-14,
       "feature_edges": 12,
-      "bytes": 99009
+      "bytes": 99008
     },
     "output": {
-      "vertices": 6935,
-      "triangles": 13866,
-      "uv_vertices": 7836,
-      "seam_edges": 902,
+      "vertices": 6919,
+      "triangles": 13834,
+      "uv_vertices": 7800,
+      "seam_edges": 882,
       "flipped_triangles": 0,
-      "seam_length_log_ratio_max": 9.10593822571453e-12,
-      "seam_rotation_error_max": 3.69748939473895e-12,
+      "seam_length_log_ratio_max": 7.024714143735426e-12,
+      "seam_rotation_error_max": 7.616109652251649e-12,
       "cones": 86,
       "cone_quarter_turns": {
         "3": 47,
         "5": 39
       },
-      "cone_angle_error_max": 1.3602687142233665e-12,
+      "cone_angle_error_max": 3.023284414073882e-12,
       "feature_edges": 12,
-      "bytes": 199366
+      "bytes": 198752
     }
   }
 }

@@ -3,7 +3,7 @@ var classPenner_1_1Feature_1_1IntrinsicRefinementMesh =
     [ "IntrinsicRefinementMesh", "classPenner_1_1Feature_1_1IntrinsicRefinementMesh.html#a54c135bc3baf03c4fe9dc7654e7921b4", null ],
     [ "~IntrinsicRefinementMesh", "classPenner_1_1Feature_1_1IntrinsicRefinementMesh.html#a937b6146eb84b1c92eb2ee8db0614ab5", null ],
     [ "generate_mesh", "classPenner_1_1Feature_1_1IntrinsicRefinementMesh.html#a3526cef13c23f91aa5b0b81e0b4bb6d8", null ],
-    [ "get_face_parent", "classPenner_1_1Feature_1_1IntrinsicRefinementMesh.html#a9be18ce7a608d6aba8d7b15a1f08aaeb", null ],
+    [ "get_face_parent", "classPenner_1_1Feature_1_1IntrinsicRefinementMesh.html#aaa574088c07d150c932f1a8cfa0b25c3", null ],
     [ "get_mesh", "classPenner_1_1Feature_1_1IntrinsicRefinementMesh.html#a4939dbc6346648316675b7e611780936", null ],
     [ "get_mesh", "classPenner_1_1Feature_1_1IntrinsicRefinementMesh.html#a4904353999d35d13395f0ae1acf7459f", null ],
     [ "get_new_edge", "classPenner_1_1Feature_1_1IntrinsicRefinementMesh.html#a381da24e0dfee9b665070fd635ef7c69", null ],
