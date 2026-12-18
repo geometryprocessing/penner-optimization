@@ -1,0 +1,25 @@
+var holonomy_2holonomy_2holonomy_2constraint_8h =
+[
+    [ "add_basis_loop_constraints", "holonomy_2holonomy_2holonomy_2constraint_8h.html#a8d64b4e48b4756c70680ca268f899984", null ],
+    [ "add_vertex_constraints", "holonomy_2holonomy_2holonomy_2constraint_8h.html#a218e8e206061f4f8c94aa3c32bb2683e", null ],
+    [ "build_closed_one_form_matrix", "holonomy_2holonomy_2holonomy_2constraint_8h.html#a1f135f4f47351ce03a54503270873074", null ],
+    [ "build_dual_loop_basis_one_form_matrix", "holonomy_2holonomy_2holonomy_2constraint_8h.html#ad6d1d914fdc46d77158fbfb71f7aa956", null ],
+    [ "build_free_vertex_system", "holonomy_2holonomy_2holonomy_2constraint_8h.html#ab332830f269276306b4c009163dcd784", null ],
+    [ "build_metric_matrix", "holonomy_2holonomy_2holonomy_2constraint_8h.html#aefc0f20e5ff80169e6a856f6bb38ba9d", null ],
+    [ "build_reduced_matrix_rhs", "holonomy_2holonomy_2holonomy_2constraint_8h.html#a7a4a42824260b906f07e4111e9aad2b1", null ],
+    [ "build_reduced_matrix_system", "holonomy_2holonomy_2holonomy_2constraint_8h.html#a1885dc40dd9c2b4bb1cab8f11000cc57", null ],
+    [ "build_symmetric_matrix_system", "holonomy_2holonomy_2holonomy_2constraint_8h.html#adb89a434b3089390b343bdd7e3159326", null ],
+    [ "compute_holonomy_matrix", "holonomy_2holonomy_2holonomy_2constraint_8h.html#a2df10c93e800ec14a6b7e63c923f5680", null ],
+    [ "compute_loop_holonomy_matrix", "holonomy_2holonomy_2holonomy_2constraint_8h.html#a0ad427353fe1b385068b5b2657accb00", null ],
+    [ "compute_metric_constraint", "holonomy_2holonomy_2holonomy_2constraint_8h.html#a479f2f5aaeb30973aed2a45e5a7ec8cb", null ],
+    [ "compute_metric_constraint_jacobian", "holonomy_2holonomy_2holonomy_2constraint_8h.html#ad220ac25ba3a748fe0099d4ef6a1cf62", null ],
+    [ "compute_metric_constraint_with_jacobian", "holonomy_2holonomy_2holonomy_2constraint_8h.html#aa36e5359043c561d0d86a73280eaf310", null ],
+    [ "compute_metric_constraint_with_jacobian_pybind", "holonomy_2holonomy_2holonomy_2constraint_8h.html#a2c6bafa99e3e6fba2a94df41ab8a0bd8", null ],
+    [ "compute_metric_corner_angle_jacobian", "holonomy_2holonomy_2holonomy_2constraint_8h.html#a415d994730b14b47861350e556c5d70a", null ],
+    [ "compute_metric_holonomy_matrix", "holonomy_2holonomy_2holonomy_2constraint_8h.html#adeabf403a91737655a3c10a43d39677c", null ],
+    [ "compute_triangle_corner_angle_jacobian", "holonomy_2holonomy_2holonomy_2constraint_8h.html#ac0f8f4052c1483e4d80c3c6416072fad", null ],
+    [ "compute_vertex_constraint", "holonomy_2holonomy_2holonomy_2constraint_8h.html#a1cfd77165d5a65c435c564ea9f37e051", null ],
+    [ "Kappa", "holonomy_2holonomy_2holonomy_2constraint_8h.html#af63a418a2d901d59b57288101a147cb7", null ],
+    [ "Kappa", "holonomy_2holonomy_2holonomy_2constraint_8h.html#abbe75ee9550acade4e24c4133a20a405", null ],
+    [ "validate_cones", "holonomy_2holonomy_2holonomy_2constraint_8h.html#a6f39843d76e312e9ea76352c888823dc", null ]
+];

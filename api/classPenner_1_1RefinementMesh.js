@@ -1,0 +1,26 @@
+var classPenner_1_1RefinementMesh =
+[
+    [ "FaceIterator", "classPenner_1_1RefinementMesh_1_1FaceIterator.html", "classPenner_1_1RefinementMesh_1_1FaceIterator" ],
+    [ "Index", "classPenner_1_1RefinementMesh.html#a932d8770c8ea0592d05a04d263614b0a", null ],
+    [ "RefinementMesh", "classPenner_1_1RefinementMesh.html#a8240a25dc51ae2205fffe9bbbb23bc8b", null ],
+    [ "clear", "classPenner_1_1RefinementMesh.html#adcaf0fc7fc6746ac9a8ea3a286036427", null ],
+    [ "compute_face_size", "classPenner_1_1RefinementMesh.html#a96173339d500a7d0125e3b116471f8c8", null ],
+    [ "empty", "classPenner_1_1RefinementMesh.html#a1b663e399b06fcdee67ff30f4c93d825", null ],
+    [ "get_face_iterator", "classPenner_1_1RefinementMesh.html#a26817aa73e0273206690f2802aedc6a3", null ],
+    [ "get_face_uv_vertices", "classPenner_1_1RefinementMesh.html#a59e1f4284ea16fcad989ff7e88b72187", null ],
+    [ "get_face_vertices", "classPenner_1_1RefinementMesh.html#a939c9336ef05195c243b0c07eacbf25c", null ],
+    [ "get_uv_vertex", "classPenner_1_1RefinementMesh.html#a1784ef4c05da41b37a08611edc95b8a6", null ],
+    [ "get_vertex", "classPenner_1_1RefinementMesh.html#af9724397156f4d33430ce8f1f59511c7", null ],
+    [ "get_VF_mesh", "classPenner_1_1RefinementMesh.html#a98010e928b364daf1e673f6223e7ca1b", null ],
+    [ "get_VF_mesh", "classPenner_1_1RefinementMesh.html#ae8e79bd58e704dc10cf9032d7460206f", null ],
+    [ "n_faces", "classPenner_1_1RefinementMesh.html#ae3c89cfcd3368df483e3caad2bed03ca", null ],
+    [ "n_halfedges", "classPenner_1_1RefinementMesh.html#a4b65221c07e2b1c3640efd0c5d9723a1", null ],
+    [ "n_uv_vertices", "classPenner_1_1RefinementMesh.html#ad347692df5cecdadeb522cc0738ef7d0", null ],
+    [ "n_vertices", "classPenner_1_1RefinementMesh.html#ae482e52953c17990e2912829cb23d7b3", null ],
+    [ "refine_mesh", "classPenner_1_1RefinementMesh.html#ae279d3d7f99573394fe41179fe2054c6", null ],
+    [ "simplify_mesh", "classPenner_1_1RefinementMesh.html#aa4fcdbcb373afa39d16f8f14476b4793", null ],
+    [ "view_face", "classPenner_1_1RefinementMesh.html#a6cb8afd473d06257910c89ae4b51040f", null ],
+    [ "view_refinement_mesh", "classPenner_1_1RefinementMesh.html#a237294669e998c96bac4bdddfabb9153", null ],
+    [ "view_uv_face", "classPenner_1_1RefinementMesh.html#ab398e9261c5de7810d9d75b78d1f0388", null ],
+    [ "add_incremental", "classPenner_1_1RefinementMesh.html#a716d47e439d0e429829a5afb417068be", null ]
+];

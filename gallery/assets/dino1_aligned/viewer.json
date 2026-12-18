@@ -1,0 +1,9 @@
+{
+  "title": "Feature-aligned parametrization of dino1",
+  "views": {
+    "input": "input.pnv.gz",
+    "output": "output.pnv.gz"
+  },
+  "labels": "Features and aligned field|Feature-aligned parametrization",
+  "layout": "3d"
+}

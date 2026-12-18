@@ -1,0 +1,20 @@
+var searchData=
+[
+  ['deltas_0',['deltas',['../classPenner_1_1Resolution_1_1GeodesicFlipper.html#ae29af081344c6339141acc5b5669e40d',1,'Penner::Resolution::GeodesicFlipper']]],
+  ['descent_5fdir_5fmax_5fvariation_1',['descent_dir_max_variation',['../structLineSearchParameters.html#a5cae243c9d9ab39b7df2e4c1cb423576',1,'LineSearchParameters']]],
+  ['descent_5fdirection_2',['descent_direction',['../classPenner_1_1Holonomy_1_1OptimizeNewton.html#a2ad9fc635135802a610de7c6aff3625a',1,'Penner::Holonomy::OptimizeNewton']]],
+  ['dihedral_5fangle_3',['dihedral_angle',['../structPenner_1_1Tools_1_1GenerateAlignedFieldOptions.html#a69f549b1ba069e7ccf13f891bc97632d',1,'Penner::Tools::GenerateAlignedFieldOptions::dihedral_angle'],['../structPenner_1_1Tools_1_1ParameterizeAlignedOptions.html#aa238bdcecb37718de23719acb43ed1b5',1,'Penner::Tools::ParameterizeAlignedOptions::dihedral_angle']]],
+  ['direction_5fangle_5fchange_4',['direction_angle_change',['../structPenner_1_1Holonomy_1_1HolonomyNewtonLog.html#a53f3a519820a7d3927459946229f0491',1,'Penner::Holonomy::HolonomyNewtonLog']]],
+  ['direction_5fchoice_5',['direction_choice',['../structPenner_1_1Optimization_1_1OptimizationParameters.html#a9c23b78e300e45ff8aaedc489eb77411',1,'Penner::Optimization::OptimizationParameters']]],
+  ['direction_5fnorm_6',['direction_norm',['../structPenner_1_1Holonomy_1_1NewtonLog.html#a39eff90e91d67df971b736cbc28e2e7d',1,'Penner::Holonomy::NewtonLog']]],
+  ['direction_5fresidual_7',['direction_residual',['../structPenner_1_1Holonomy_1_1NewtonLog.html#ad8f8d4292aa2cbce3f09911720fad00a',1,'Penner::Holonomy::NewtonLog']]],
+  ['direction_5ftime_8',['direction_time',['../structPenner_1_1Holonomy_1_1NewtonLog.html#adea7d1a5f6bc662550decb7e52850155',1,'Penner::Holonomy::NewtonLog']]],
+  ['distance_9',['distance',['../structPenner_1_1Resolution_1_1VoronoiOverlayMesh_1_1VoronoiStructure.html#a26b4827ab6a36d38b9309066a0a7c78e',1,'Penner::Resolution::VoronoiOverlayMesh::VoronoiStructure']]],
+  ['do_5fgrad_5fnorm_5fdecrease_10',['do_grad_norm_decrease',['../structLineSearchParameters.html#acb65c7f146741f3e02b5f0b525f7d6e6',1,'LineSearchParameters']]],
+  ['do_5freduction_11',['do_reduction',['../structPenner_1_1Holonomy_1_1NewtonParameters.html#aaa7485f547547d8285742fbd35087fd7',1,'Penner::Holonomy::NewtonParameters::do_reduction'],['../structPenner_1_1ProjectionParameters.html#a839aa2316a82b28b3b50b1959ffa1b6b',1,'Penner::ProjectionParameters::do_reduction'],['../structPenner_1_1Tools_1_1ParameterizeAlignedOptions.html#abffca7ac9d9ddd8c757c6b88c9f989c5',1,'Penner::Tools::ParameterizeAlignedOptions::do_reduction'],['../structLineSearchParameters.html#a48fb4dd0c6a549963c0fe538ad5e9a40',1,'LineSearchParameters::do_reduction']]],
+  ['dual_5fedge_5fmidpoints_12',['dual_edge_midpoints',['../structPenner_1_1Resolution_1_1VoronoiOverlayMesh_1_1VoronoiStructure.html#ab28ba24f3534b3af8564fb9e28bfc4ca',1,'Penner::Resolution::VoronoiOverlayMesh::VoronoiStructure']]],
+  ['dual_5fhalfedge_13',['dual_halfedge',['../structPenner_1_1Resolution_1_1VoronoiOverlayMesh_1_1VoronoiStructure.html#adc5c192e939ad78f3d0dc922c41d7c34',1,'Penner::Resolution::VoronoiOverlayMesh::VoronoiStructure']]],
+  ['dual_5fhalfedge_5fstarts_14',['dual_halfedge_starts',['../structPenner_1_1Resolution_1_1VoronoiOverlayMesh_1_1VoronoiStructure.html#ad008b0777bcadf1af6b013e8f26a3925',1,'Penner::Resolution::VoronoiOverlayMesh::VoronoiStructure']]],
+  ['dual_5flength_5fratio_15',['dual_length_ratio',['../structPenner_1_1Resolution_1_1ScalableConfig.html#a23bbd57591f8fa4f885761b4966b6fdc',1,'Penner::Resolution::ScalableConfig']]],
+  ['dual_5fvertices_16',['dual_vertices',['../structPenner_1_1Resolution_1_1VoronoiOverlayMesh_1_1VoronoiStructure.html#a54e46540d40dea7983f5e1d8d3db87e1',1,'Penner::Resolution::VoronoiOverlayMesh::VoronoiStructure']]]
+];

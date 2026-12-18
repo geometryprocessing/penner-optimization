@@ -1,0 +1,34 @@
+{
+  "pipeline": "seamless",
+  "mesh": "tests/data/organic/genus3.obj",
+  "seconds": 2.0,
+  "views": {
+    "input": {
+      "vertices": 6652,
+      "triangles": 13312,
+      "cones": 24,
+      "cone_quarter_turns": {
+        "3": 4,
+        "5": 20
+      },
+      "cone_angle_error_max": 4.185442197610358e-15,
+      "bytes": 103081
+    },
+    "output": {
+      "vertices": 6652,
+      "triangles": 13312,
+      "uv_vertices": 7343,
+      "seam_edges": 686,
+      "flipped_triangles": 0,
+      "seam_length_log_ratio_max": 3.4159342021608474e-12,
+      "seam_rotation_error_max": 2.6942040212867675e-12,
+      "cones": 24,
+      "cone_quarter_turns": {
+        "3": 4,
+        "5": 20
+      },
+      "cone_angle_error_max": 1.7244021854154676e-12,
+      "bytes": 193921
+    }
+  }
+}

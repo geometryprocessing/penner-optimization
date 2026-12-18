@@ -1,0 +1,34 @@
+{
+  "pipeline": "seamless",
+  "mesh": "data/organic/bigguy.obj",
+  "seconds": 3.4,
+  "views": {
+    "input": {
+      "vertices": 6786,
+      "triangles": 13568,
+      "cones": 88,
+      "cone_quarter_turns": {
+        "3": 48,
+        "5": 40
+      },
+      "cone_angle_error_max": 3.3204508101042173e-13,
+      "bytes": 98645
+    },
+    "output": {
+      "vertices": 7318,
+      "triangles": 14632,
+      "uv_vertices": 8335,
+      "seam_edges": 1018,
+      "flipped_triangles": 0,
+      "seam_length_log_ratio_max": 4.0224411897813606e-07,
+      "seam_rotation_error_max": 3.525701276811463e-07,
+      "cones": 88,
+      "cone_quarter_turns": {
+        "3": 48,
+        "5": 40
+      },
+      "cone_angle_error_max": 2.8046338443464388e-08,
+      "bytes": 207247
+    }
+  }
+}

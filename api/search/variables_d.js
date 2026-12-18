@@ -1,0 +1,25 @@
+var searchData=
+[
+  ['n_0',['n',['../structConnectivity.html#a469e458046f90163d84349b04bbf8563',1,'Connectivity::n'],['../classPenner_1_1Resolution_1_1HalfedgeMesh.html#a874ac88c2dc04eb1394382743c59ae34',1,'Penner::Resolution::HalfedgeMesh::n'],['../classOverlayProblem_1_1Mesh.html#a53c6bbe7b6615df1bf370a46ea23c332',1,'OverlayProblem::Mesh::n']]],
+  ['n_5fchecks_1',['n_checks',['../structSolveStats.html#a7d9f81506b53d730244402b60b8f550c',1,'SolveStats']]],
+  ['n_5fflips_2',['n_flips',['../structDelaunayStats.html#a738410b82c0b108e4ae052db6bd2acea',1,'DelaunayStats::n_flips'],['../structOverlayProblem_1_1FlipStats.html#a47414445971f7fce9764f172cf78524d',1,'OverlayProblem::FlipStats::n_flips']]],
+  ['n_5fflips_5f12_3',['n_flips_12',['../structDelaunayStats.html#a9b38bb41651f3706df3ad754211722d5',1,'DelaunayStats::n_flips_12'],['../structOverlayProblem_1_1FlipStats.html#ad73be37de5ca3a109c1e3bf5bad36f6a',1,'OverlayProblem::FlipStats::n_flips_12']]],
+  ['n_5fflips_5fq_4',['n_flips_q',['../structDelaunayStats.html#a4b1ab49ee7d676032c8d0c788b21bc68',1,'DelaunayStats::n_flips_q'],['../structOverlayProblem_1_1FlipStats.html#ae667154824b23a568a5d88139aeb05c5',1,'OverlayProblem::FlipStats::n_flips_q']]],
+  ['n_5fflips_5fs_5',['n_flips_s',['../structDelaunayStats.html#a6c559b20a802ac45d7ac201015631ba0',1,'DelaunayStats::n_flips_s'],['../structOverlayProblem_1_1FlipStats.html#aa42fca18909cc7c185c816078b31a3a7',1,'OverlayProblem::FlipStats::n_flips_s']]],
+  ['n_5fflips_5ft_6',['n_flips_t',['../structDelaunayStats.html#a393a0e5a3e7fb58b9a0ab5ab5dfbd863',1,'DelaunayStats::n_flips_t'],['../structOverlayProblem_1_1FlipStats.html#a400310dc8e204ad76325b288d01eb6e7',1,'OverlayProblem::FlipStats::n_flips_t']]],
+  ['n_5fg_7',['n_g',['../structSolveStats.html#a2db52bc0a8ccc2ab6a743ea5c997b02f',1,'SolveStats']]],
+  ['n_5fnde_8',['n_nde',['../structDelaunayStats.html#a08383c990676e3d8895dec6a45d8045b',1,'DelaunayStats::n_nde'],['../structOverlayProblem_1_1FlipStats.html#aa1d58bbcc0b1467d2a6d6a1ab8512bd3',1,'OverlayProblem::FlipStats::n_nde']]],
+  ['n_5fsolves_9',['n_solves',['../structSolveStats.html#a7f1788b7517c2031786a87bddb2f26f7',1,'SolveStats']]],
+  ['name_10',['name',['../classPenner_1_1Resolution_1_1VoronoiOverlayMesh.html#a9d1b486d1f4563d260de201358094e26',1,'Penner::Resolution::VoronoiOverlayMesh::name'],['../structPenner_1_1Tools_1_1ParameterizeAlignedOptions.html#a928c481546a0697ca0610f7ed249909e',1,'Penner::Tools::ParameterizeAlignedOptions::name'],['../structStatsParameters.html#af3a6b135147a52b434ade6c9bd96f6b2',1,'StatsParameters::name']]],
+  ['newton_5fdecr_5fthres_11',['newton_decr_thres',['../structAlgorithmParameters.html#a193134af24f6801b16fbd1246d69800b',1,'AlgorithmParameters']]],
+  ['next_12',['next',['../classPenner_1_1Resolution_1_1GeodesicPath.html#a948c17c31a45bfa855aa791f570f558f',1,'Penner::Resolution::GeodesicPath']]],
+  ['norm_5fp_13',['norm_p',['../classPenner_1_1Resolution_1_1MeshImprover.html#a6a47de00cf54875b19a5ebbce8795d0e',1,'Penner::Resolution::MeshImprover']]],
+  ['normal_5fscale_14',['normal_scale',['../structPenner_1_1Resolution_1_1ScalableConfig.html#aeefd0a9d3b84f335d24cb0be7c78337f',1,'Penner::Resolution::ScalableConfig']]],
+  ['num_5fedges_15',['num_edges',['../structPenner_1_1ReductionMaps.html#a0a0297f419f62e922f82759775ad99d2',1,'Penner::ReductionMaps']]],
+  ['num_5fflips_16',['num_flips',['../structPenner_1_1Holonomy_1_1NewtonLog.html#a3b70d0af1934cafd0d6bf6bba5c75608',1,'Penner::Holonomy::NewtonLog::num_flips'],['../structPenner_1_1Optimization_1_1OptimizationLog.html#a1c57f9b8577c58f03a0bc3dbac43270b',1,'Penner::Optimization::OptimizationLog::num_flips']]],
+  ['num_5fhalfedges_17',['num_halfedges',['../structPenner_1_1ReductionMaps.html#aeabf4903cf414fcb2209fceb2f9f4f5c',1,'Penner::ReductionMaps']]],
+  ['num_5fiter_18',['num_iter',['../structPenner_1_1Holonomy_1_1NewtonLog.html#a05bc1801db974d8a15dd9fb8f139266e',1,'Penner::Holonomy::NewtonLog::num_iter'],['../structPenner_1_1Optimization_1_1OptimizationParameters.html#a054ff73bd96496726a59510f69278159',1,'Penner::Optimization::OptimizationParameters::num_iter']]],
+  ['num_5fiterations_19',['num_iterations',['../structPenner_1_1Optimization_1_1OptimizationLog.html#a558ed5d7e19ed923e46e0e840613a6c2',1,'Penner::Optimization::OptimizationLog']]],
+  ['num_5flinear_5fsolves_20',['num_linear_solves',['../structPenner_1_1Optimization_1_1OptimizationLog.html#a28685aaf0b0f07f9f9d1babd52d1cb55',1,'Penner::Optimization::OptimizationLog']]],
+  ['num_5freduced_5fedges_21',['num_reduced_edges',['../structPenner_1_1ReductionMaps.html#a3154bc34c947203e1316d4efe6790baa',1,'Penner::ReductionMaps']]]
+];

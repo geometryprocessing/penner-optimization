@@ -1,0 +1,26 @@
+var classConformalIdealDelaunay =
+[
+    [ "VectorX", "classConformalIdealDelaunay.html#aea07537f3cc96fc89fa4db0e6b653f7a", null ],
+    [ "ComputeAngles", "classConformalIdealDelaunay.html#ab645ab1fb74d92c2de70b7f5826c3d90", null ],
+    [ "ConformalEquivalenceEnergy", "classConformalIdealDelaunay.html#a8364084db7429237f61adba36cf10b01", null ],
+    [ "DescentDirection", "classConformalIdealDelaunay.html#a3a9f325e066ac87c50b109c71639de17", null ],
+    [ "EdgeFlip", "classConformalIdealDelaunay.html#a76b90ca3a746434d5f120f8cf4864643", null ],
+    [ "ell", "classConformalIdealDelaunay.html#ada887546bea8fc744fef3ee73a02d21f", null ],
+    [ "FindConformalMetric", "classConformalIdealDelaunay.html#a2f98522408d9906e325627e7d66a9c63", null ],
+    [ "GetReverseMap", "classConformalIdealDelaunay.html#aee2e4dc8e71f065ef4a0c579f91d94b1", null ],
+    [ "GetVertexMap", "classConformalIdealDelaunay.html#a91cdb691155631518cee302dc0a1c507", null ],
+    [ "Gradient", "classConformalIdealDelaunay.html#ac20982a34e1c7bc1556bdc96adcbc18d", null ],
+    [ "Hessian", "classConformalIdealDelaunay.html#a9e7e41fda6ebbe93574bec1ffe117ac0", null ],
+    [ "Interpolate_3d", "classConformalIdealDelaunay.html#aa5b900045419ec4f1ecea3bbf24174f8", null ],
+    [ "LineSearchCETMEnergy", "classConformalIdealDelaunay.html#a313630a71a18d2a5a8026dc6fa6c1df3", null ],
+    [ "LineSearchNewtonDecr", "classConformalIdealDelaunay.html#a96bf4ed55b6d0f4c55528a0de3ad063d", null ],
+    [ "Lob", "classConformalIdealDelaunay.html#a860b8ea1231f6c2b90867ae1fb644ae9", null ],
+    [ "MakeDelaunay", "classConformalIdealDelaunay.html#a741ae5ac68a71f3962f422e9ba07213e", null ],
+    [ "NonDelaunay", "classConformalIdealDelaunay.html#a06bc898c1da32a7a6566ec10a8f02262", null ],
+    [ "ReverseFlips", "classConformalIdealDelaunay.html#a43644259ff2d9729975986ae359c8522", null ],
+    [ "SampleEnergyAlongDirection", "classConformalIdealDelaunay.html#a20ee663fb64a13315aceba619d36f422", null ],
+    [ "SampleNewtonDecrement", "classConformalIdealDelaunay.html#a99dbcc76665b72ee0048b058ec325852", null ],
+    [ "SampleNewtonDecrementStl", "classConformalIdealDelaunay.html#a19969eab9e3ddc28f6aa2dc4da1f2fd0", null ],
+    [ "Theta", "classConformalIdealDelaunay.html#aa7b8e887b3957a5e5d002171c30756e2", null ],
+    [ "WriteLog", "classConformalIdealDelaunay.html#a85119cbf047f9149288077819e350b8a", null ]
+];

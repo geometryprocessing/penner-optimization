@@ -1,0 +1,28 @@
+{
+  "pipeline": "seamless",
+  "mesh": "tests/data/organic/knot1.obj",
+  "seconds": 1.5,
+  "views": {
+    "input": {
+      "vertices": 3840,
+      "triangles": 7680,
+      "cones": 0,
+      "cone_quarter_turns": {},
+      "cone_angle_error_max": 0.0,
+      "bytes": 59451
+    },
+    "output": {
+      "vertices": 3840,
+      "triangles": 7680,
+      "uv_vertices": 4026,
+      "seam_edges": 185,
+      "flipped_triangles": 0,
+      "seam_length_log_ratio_max": 5.861977570003645e-12,
+      "seam_rotation_error_max": 5.680567127797076e-12,
+      "cones": 0,
+      "cone_quarter_turns": {},
+      "cone_angle_error_max": 0.0,
+      "bytes": 109177
+    }
+  }
+}

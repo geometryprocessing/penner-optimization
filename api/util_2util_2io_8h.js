@@ -1,0 +1,26 @@
+var util_2util_2io_8h =
+[
+    [ "create_log", "util_2util_2io_8h.html#ab19b9283eeb1026e32315e9620396815", null ],
+    [ "formatted_vector", "util_2util_2io_8h.html#a58f33b238bb43aca95cfbf641b141625", null ],
+    [ "join_path", "util_2util_2io_8h.html#ad591152553cb4abe7cb412072e1c7f6b", null ],
+    [ "log_mesh_information", "util_2util_2io_8h.html#a7feafd3cc81c82aef0ffc7e49e0d92bf", null ],
+    [ "overwrite_json_with_cli", "util_2util_2io_8h.html#a945521d8305265f9a474c1fdcabf50ee", null ],
+    [ "read_hdf5_integer_matrix", "util_2util_2io_8h.html#abe62529101dcef7b97b5373fd5d663f9", null ],
+    [ "read_hdf5_mesh", "util_2util_2io_8h.html#ae94fb99d330243a983567fffef26326c", null ],
+    [ "read_hdf5_mesh_with_uv", "util_2util_2io_8h.html#ad5ac3c823c49f9990645d9c193c89a3a", null ],
+    [ "read_hdf5_vector_field", "util_2util_2io_8h.html#af9ba3be3854851f6884bb09dd8311d80", null ],
+    [ "read_matrix", "util_2util_2io_8h.html#a8fb0e47347560c2a18279960098257eb", null ],
+    [ "read_mesh", "util_2util_2io_8h.html#aa2d8e7310edb8c7e8749d524942767f1", null ],
+    [ "read_mesh_with_uv", "util_2util_2io_8h.html#ab7854fc02d20a2d2727825bc18de4d40", null ],
+    [ "read_vector_from_file", "util_2util_2io_8h.html#ab4f827a7c89bda1a59a8684361d9c39a", null ],
+    [ "read_vector_of_pairs_from_file", "util_2util_2io_8h.html#a4df8365cc4378c16279ef02418af62a5", null ],
+    [ "write_hdf5_integer_matrix", "util_2util_2io_8h.html#a5d62d6133c9ab7811e17497e9fb745ba", null ],
+    [ "write_hdf5_mesh", "util_2util_2io_8h.html#a48a89ccc6d0e615dfbe5b2b5e33bf132", null ],
+    [ "write_hdf5_mesh_with_uv", "util_2util_2io_8h.html#a5f7978ecbe25229a6e22b71acc2a5287", null ],
+    [ "write_hdf5_vector_field", "util_2util_2io_8h.html#ad0ca833a4bb437cc002a21762919917c", null ],
+    [ "write_integer_matrix", "util_2util_2io_8h.html#a4c8a9366ad4e807d75e1bc8605b0078c", null ],
+    [ "write_matrix", "util_2util_2io_8h.html#a4e41199b505041990a8087d477ab6dd0", null ],
+    [ "write_obj_with_uv", "util_2util_2io_8h.html#aead0869ac4d50ee658f70c9ec7b8afb1", null ],
+    [ "write_sparse_matrix", "util_2util_2io_8h.html#a1815c5aaaf524517898062112f604b94", null ],
+    [ "write_vector", "util_2util_2io_8h.html#ab153eda711db02547b2b45db6a51236c", null ]
+];

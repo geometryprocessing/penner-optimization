@@ -1,0 +1,19 @@
+var searchData=
+[
+  ['in_0',['in',['../classPenner_1_1Resolution_1_1GeodesicPath.html#ad98146313a8400ff11cededea9fac41a',1,'Penner::Resolution::GeodesicPath']]],
+  ['index_1',['index',['../structPenner_1_1Resolution_1_1SurfacePoint.html#aaf477a8f1cec649491d6d0ffc839ee16',1,'Penner::Resolution::SurfacePoint']]],
+  ['inf_2',['INF',['../namespacePenner.html#a032e4a3ba27b405ce8fd69394c76fca0',1,'Penner']]],
+  ['inf_5fcost_3',['inf_cost',['../classPenner_1_1Resolution_1_1VoronoiOverlayMesh_1_1PathTracer.html#ad1481116a254958ae8c13290d695c166',1,'Penner::Resolution::VoronoiOverlayMesh::PathTracer']]],
+  ['infinity_4',['infinity',['../classPenner_1_1Resolution_1_1VoronoiOverlayMesh.html#a90929e97a503972a04512bbab551eca3',1,'Penner::Resolution::VoronoiOverlayMesh::infinity'],['../structPenner_1_1Resolution_1_1VoronoiOverlayMesh_1_1VoronoiStructure.html#a949161206c480f7953d3c15b1101cb56',1,'Penner::Resolution::VoronoiOverlayMesh::VoronoiStructure::infinity'],['../classPenner_1_1Resolution_1_1GeodesicFlipper.html#afb89380e6e1b851de6e94f877bf63013',1,'Penner::Resolution::GeodesicFlipper::infinity']]],
+  ['initial_5fptolemy_5',['initial_ptolemy',['../structPenner_1_1ProjectionParameters.html#ac942bf4aa8ecb81dde14f8ac986b8760',1,'Penner::ProjectionParameters::initial_ptolemy'],['../structAlgorithmParameters.html#aa0937eee2f96248566906ca5818dfdf2',1,'AlgorithmParameters::initial_ptolemy']]],
+  ['input_5fdir_6',['input_dir',['../structPenner_1_1Tools_1_1GenerateFieldOptions.html#a08f3479b194a6aea031727675467a13a',1,'Penner::Tools::GenerateFieldOptions::input_dir'],['../structPenner_1_1Tools_1_1ParameterizeAlignedOptions.html#a2e068ad8be7cbb4ca40322e1fd475f3a',1,'Penner::Tools::ParameterizeAlignedOptions::input_dir']]],
+  ['int_5fe_7',['int_e',['../structPenner_1_1ReductionMaps.html#a16dea2ec3899022ef0ec35bdc6bacf13',1,'Penner::ReductionMaps']]],
+  ['is_5faxis_5faligned_8',['is_axis_aligned',['../classPenner_1_1Feature_1_1AlignedMetricGenerator.html#a0073a10e30f3beed15cff1e09328cf79',1,'Penner::Feature::AlignedMetricGenerator']]],
+  ['is_5fbary_5finit_9',['is_bary_init',['../structPenner_1_1Resolution_1_1SimplificationOverlayMesh_1_1OverlayStructure.html#a769b85681e8500a664a66fee5a0b9da6',1,'Penner::Resolution::SimplificationOverlayMesh::OverlayStructure']]],
+  ['is_5fcut_5forig_10',['is_cut_orig',['../classPenner_1_1Resolution_1_1Simplifier.html#a8fc51627998148f59bcdb0bb15599b90',1,'Penner::Resolution::Simplifier']]],
+  ['is_5fcut_5fsimp_11',['is_cut_simp',['../classPenner_1_1Resolution_1_1VoronoiOverlayMesh.html#a5e549b8e6ceeafb6b897f709f1a1daa1',1,'Penner::Resolution::VoronoiOverlayMesh']]],
+  ['is_5frefined_5fface_12',['is_refined_face',['../classPenner_1_1Resolution_1_1Simplifier.html#a1888f84de554fd81a886ccf32a164b76',1,'Penner::Resolution::Simplifier']]],
+  ['is_5frefined_5fhalfedge_13',['is_refined_halfedge',['../classPenner_1_1Resolution_1_1Simplifier.html#a3194b3c5f702b1ff8c9e44ac41e8e172',1,'Penner::Resolution::Simplifier']]],
+  ['is_5fremoved_5fvertex_14',['is_removed_vertex',['../classPenner_1_1Resolution_1_1Simplifier.html#a62d782eb69d1491700ac9bc2566fa80b',1,'Penner::Resolution::Simplifier']]],
+  ['is_5fstl_15',['is_stl',['../structPenner_1_1Tools_1_1GenerateFieldOptions.html#a4e571160fa361cbaa649471ce3359f2d',1,'Penner::Tools::GenerateFieldOptions']]]
+];

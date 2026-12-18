@@ -1,0 +1,27 @@
+var searchData=
+[
+  ['h_0',['h',['../structConnectivity.html#a2c6dea06097947c12240f67c4aab2dc2',1,'Connectivity::h'],['../classOverlayProblem_1_1Mesh.html#a7d5c90401a40eeb65fd7b62114c57eda',1,'OverlayProblem::Mesh::h']]],
+  ['h0_1',['h0',['../classOverlayProblem_1_1Mesh.html#a6307e52d3ab7c94a64146127a3c07255',1,'OverlayProblem::Mesh']]],
+  ['h1_2',['h1',['../classOverlayProblem_1_1Mesh.html#ade7e695edb2d5ab5b6521030fa114ae6',1,'OverlayProblem::Mesh']]],
+  ['h2e_3',['h2e',['../structPenner_1_1Resolution_1_1SimplificationOverlayMesh_1_1OverlayStructure.html#a09db324d9916e1a07640b1ec4822c1d0',1,'Penner::Resolution::SimplificationOverlayMesh::OverlayStructure::h2e'],['../classPenner_1_1Resolution_1_1HalfedgeMesh.html#a1cbfd06a8ef8ef88de2300dbabe63727',1,'Penner::Resolution::HalfedgeMesh::h2e']]],
+  ['halfedge_4',['halfedge',['../classPenner_1_1Forest.html#a5337a2a8418c8ed1641293b8af4b268d',1,'Penner::Forest::halfedge()'],['../classPenner_1_1Resolution_1_1GeodesicPath.html#a4caf018b10b92a4ca175754e9e28186d',1,'Penner::Resolution::GeodesicPath::halfedge']]],
+  ['halfedge_2eh_5',['halfedge.h',['../halfedge_8h.html',1,'']]],
+  ['halfedge_2ehh_6',['Halfedge.hh',['../Halfedge_8hh.html',1,'']]],
+  ['halfedge_5ffrom_5fface_5fvertex_7',['halfedge_from_face_vertex',['../classPenner_1_1Resolution_1_1HalfedgeMesh.html#aa16c7907a5d20be862b932414a578a9a',1,'Penner::Resolution::HalfedgeMesh']]],
+  ['halfedge_5flength_8',['halfedge_length',['../classPenner_1_1Resolution_1_1SimplificationOverlayMesh.html#ad47ab8d1951acc574329a12e88bba25a',1,'Penner::Resolution::SimplificationOverlayMesh']]],
+  ['halfedge_5fparent_9',['halfedge_parent',['../structPenner_1_1Resolution_1_1SimplificationOverlayMesh_1_1OverlayStructure.html#a2cf51e2d979431b37795da48a4e9047b',1,'Penner::Resolution::SimplificationOverlayMesh::OverlayStructure']]],
+  ['halfedgemap_10',['HalfedgeMap',['../namespacePenner_1_1Holonomy.html#a0d6076fd2f2716c0370943518f537d0b',1,'Penner::Holonomy']]],
+  ['halfedgemesh_11',['halfedgemesh',['../classPenner_1_1Resolution_1_1HalfedgeMesh.html#a686a3868b76534ab17494e24d0d3b15d',1,'Penner::Resolution::HalfedgeMesh::HalfedgeMesh()'],['../classPenner_1_1Resolution_1_1HalfedgeMesh.html#a5f69a0fe2ce50b4ac1919832c3bbe7b9',1,'Penner::Resolution::HalfedgeMesh::HalfedgeMesh(const std::vector&lt; int &gt; &amp;opp_, const std::vector&lt; int &gt; &amp;n_, const std::vector&lt; int &gt; &amp;to_, const std::vector&lt; int &gt; &amp;face_, const std::vector&lt; int &gt; &amp;h2e_)'],['../classPenner_1_1Resolution_1_1HalfedgeMesh.html',1,'Penner::Resolution::HalfedgeMesh']]],
+  ['he2e_12',['he2e',['../classPenner_1_1DifferentiableConeMetric.html#a483a2dc92bc2bdf08076e19c983f5b8e',1,'Penner::DifferentiableConeMetric::he2e'],['../structPenner_1_1ReductionMaps.html#a5cb39f3b46e6e22e37a57a00795a26a1',1,'Penner::ReductionMaps::he2e'],['../classPenner_1_1Forest.html#a33ceb4d6db81c603435b735ebf88cfc0',1,'Penner::Forest::he2e']]],
+  ['he_5flength_13',['he_length',['../classPenner_1_1Resolution_1_1VoronoiOverlayMesh.html#aedda0356ed647b23bddc01fdd5459123',1,'Penner::Resolution::VoronoiOverlayMesh']]],
+  ['he_5fuv_14',['he_uv',['../classPenner_1_1Resolution_1_1Simplifier.html#a37d44d85a3d96147cb07e6f47601e7c9',1,'Penner::Resolution::Simplifier::he_uv'],['../classPenner_1_1Resolution_1_1VoronoiOverlayMesh.html#aab0d605a466ab89114d9ec0e4c534029',1,'Penner::Resolution::VoronoiOverlayMesh::he_uv']]],
+  ['hessian_15',['hessian',['../classConformalIdealDelaunay.html#a9e7e41fda6ebbe93574bec1ffe117ac0',1,'ConformalIdealDelaunay::Hessian()'],['../classPenner_1_1Optimization_1_1EnergyFunctor.html#a3430bad6e183947134746dd79acb69ef',1,'Penner::Optimization::EnergyFunctor::hessian(const DifferentiableConeMetric &amp;cone_metric) const']]],
+  ['hessian_5finverse_16',['hessian_inverse',['../classPenner_1_1Optimization_1_1EnergyFunctor.html#a8d1d5205ac462b9500d6873a1a9fc7f6',1,'Penner::Optimization::EnergyFunctor']]],
+  ['holonomy_2eh_17',['holonomy.h',['../holonomy_8h.html',1,'']]],
+  ['holonomy_5flog_18',['holonomy_log',['../classPenner_1_1Holonomy_1_1OptimizeHolonomyNewton.html#a7e695fc53c3b03ca3c39a48a9643be3c',1,'Penner::Holonomy::OptimizeHolonomyNewton']]],
+  ['holonomynewtonlog_19',['HolonomyNewtonLog',['../structPenner_1_1Holonomy_1_1HolonomyNewtonLog.html',1,'Penner::Holonomy']]],
+  ['homology_5fbasis_2eh_20',['homology_basis.h',['../homology__basis_8h.html',1,'']]],
+  ['homologybasisgenerator_21',['HomologyBasisGenerator',['../namespacePenner_1_1Holonomy.html#ac2dab280308eb0c12d3ce5c69de1753d',1,'Penner::Holonomy']]],
+  ['homotopy_5fbasis_5fhandle_22',['homotopy_basis_handle',['../classPenner_1_1Holonomy_1_1HomotopyBasisGenerator.html#a49d3ae33cbc76937eb560c8014de84f4',1,'Penner::Holonomy::HomotopyBasisGenerator']]],
+  ['homotopybasisgenerator_23',['homotopybasisgenerator',['../classPenner_1_1Holonomy_1_1HomotopyBasisGenerator.html#a6b7c83540839a14c3a0fec10f62a979e',1,'Penner::Holonomy::HomotopyBasisGenerator::HomotopyBasisGenerator()'],['../classPenner_1_1Holonomy_1_1HomotopyBasisGenerator.html',1,'Penner::Holonomy::HomotopyBasisGenerator']]]
+];

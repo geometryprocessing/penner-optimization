@@ -1,0 +1,25 @@
+var searchData=
+[
+  ['f_0',['f',['../classOverlayProblem_1_1Mesh.html#a9753455d50c9c563f938d1a43454ef26',1,'OverlayProblem::Mesh::f'],['../structConnectivity.html#a95fca7e9f94e634c33228f51a7f61a26',1,'Connectivity::f']]],
+  ['f2h_1',['f2h',['../classPenner_1_1Resolution_1_1HalfedgeMesh.html#a273e448074fd414ddb2cb4d9b502262d',1,'Penner::Resolution::HalfedgeMesh']]],
+  ['f_5fid_2',['f_id',['../structPt.html#aa54d9633f0b8df122d3ce4ccd7808a07',1,'Pt']]],
+  ['f_5forig_3',['F_orig',['../classPenner_1_1Resolution_1_1SimplificationOverlayMesh.html#aee1699866cd2e2308cb43922e2407e0b',1,'Penner::Resolution::SimplificationOverlayMesh']]],
+  ['face_4',['face',['../classPenner_1_1Resolution_1_1HalfedgeMesh.html#a915212355673d097fee997ebf5fae47e',1,'Penner::Resolution::HalfedgeMesh']]],
+  ['face_5fparent_5',['face_parent',['../structPenner_1_1Resolution_1_1SimplificationOverlayMesh_1_1OverlayStructure.html#a63f22ad45584e3bd1c62a2bc55d50910',1,'Penner::Resolution::SimplificationOverlayMesh::OverlayStructure']]],
+  ['face_5fregion_6',['face_region',['../structPenner_1_1Resolution_1_1VoronoiOverlayMesh_1_1VoronoiStructure.html#a8a52edd5554a45139e5c506ca3bd6f4f',1,'Penner::Resolution::VoronoiOverlayMesh::VoronoiStructure']]],
+  ['field_7',['field',['../structPenner_1_1Tools_1_1ParametrizeSeamlessOptions.html#a06d6b2a449df4969180982f6d182a2a4',1,'Penner::Tools::ParametrizeSeamlessOptions']]],
+  ['first_5fsegment_8',['first_segment',['../classOverlayProblem_1_1OverlayMesh.html#a3e651982718c69900b4fa5990378e64e',1,'OverlayProblem::OverlayMesh']]],
+  ['fit_5ffield_9',['fit_field',['../structPenner_1_1Tools_1_1ParametrizeSeamlessOptions.html#aa469c319bd8e2d5a5ce20d8a300bd506',1,'Penner::Tools::ParametrizeSeamlessOptions']]],
+  ['fix_5fcone_5fpair_10',['fix_cone_pair',['../structPenner_1_1Field_1_1FieldParameters.html#a9479384b75bf0cfa9a695ba182d12911',1,'Penner::Field::FieldParameters']]],
+  ['fix_5fcones_11',['fix_cones',['../classPenner_1_1Field_1_1IntrinsicNRosyField.html#ab22c9a2d0b172a4c3724e0203390da4c',1,'Penner::Field::IntrinsicNRosyField']]],
+  ['fixed_5fdof_12',['fixed_dof',['../classOverlayProblem_1_1Mesh.html#add80ce21d79e32488b46a7ed298850be',1,'OverlayProblem::Mesh']]],
+  ['fixed_5fe_13',['fixed_e',['../structPenner_1_1ReductionMaps.html#a11438dbd62033d41c417b7fad64722f1',1,'Penner::ReductionMaps']]],
+  ['fixed_5fv_14',['fixed_v',['../structPenner_1_1ReductionMaps.html#a795a762ee9f1ae37d567bd9a81cefa8e',1,'Penner::ReductionMaps']]],
+  ['flip_5fangle_15',['flip_angle',['../classPenner_1_1Resolution_1_1GeodesicFlipper.html#a48cb6445e41a7ab5ea8a15cd44d70a2a',1,'Penner::Resolution::GeodesicFlipper']]],
+  ['flip_5fcount_16',['flip_count',['../structDelaunayStats.html#aadffa0af2dc1c49521ba1c1811dead96',1,'DelaunayStats::flip_count'],['../structStatsParameters.html#a8a10c5c579cd40a054aca8c3e07c1c3b',1,'StatsParameters::flip_count']]],
+  ['flip_5fseq_17',['flip_seq',['../structDelaunayStats.html#a60afc46408b39a92a83e53ffdecb7d7f',1,'DelaunayStats']]],
+  ['free_5fe_18',['free_e',['../structPenner_1_1ReductionMaps.html#aa51d2130140eeb48b2539f7be6c4db64',1,'Penner::ReductionMaps']]],
+  ['free_5finterior_19',['free_interior',['../structPenner_1_1ConeMetricParameters.html#a9cb166525448899c6ecde256adcb5e24',1,'Penner::ConeMetricParameters']]],
+  ['free_5fv_20',['free_v',['../structPenner_1_1ReductionMaps.html#ab039e29e99732a47f7db24af29976331',1,'Penner::ReductionMaps']]],
+  ['full_5fitr_21',['full_itr',['../structPenner_1_1Tools_1_1ParameterizeAlignedOptions.html#ad7dc5ec3ab723966135d7f4125cbac05',1,'Penner::Tools::ParameterizeAlignedOptions']]]
+];

@@ -1,0 +1,26 @@
+var energies_8h =
+[
+    [ "area_distortion_energy", "energies_8h.html#a616ae18f64ce146facb6165434654230", null ],
+    [ "area_distortion_energy_pybind", "energies_8h.html#ab1c5ad46c2376819f4854c71d634f895", null ],
+    [ "first_invariant", "energies_8h.html#a2b5abc241f38c147f0535cb5a7e11f68", null ],
+    [ "first_invariant", "energies_8h.html#ad7a27fc8f88b70b8de81ee46633c3dcf", null ],
+    [ "first_invariant_pybind", "energies_8h.html#a4ed02beba6b640841ee79b2a55b1732b", null ],
+    [ "first_invariant_vf_pybind", "energies_8h.html#a939f78d7b9d0715fb97f919b5d260d9a", null ],
+    [ "metric_distortion_energy", "energies_8h.html#abcee64f947a7dbe0e9d86d282440d357", null ],
+    [ "metric_distortion_energy_pybind", "energies_8h.html#a32eb03710068a9f6d099631e8fe29081", null ],
+    [ "relative_root_mean_square_error", "energies_8h.html#a719de7b2c1a3451e98f77cfbc5f2cd1f", null ],
+    [ "root_mean_square_error", "energies_8h.html#a5f82b3bf822fbbcfbe4ef8753f092780", null ],
+    [ "root_mean_square_relative_error", "energies_8h.html#abc59a8833d2bd0ac67f755799ef2c52c", null ],
+    [ "scale_distortion_direction", "energies_8h.html#a0bc9ee5422fe6331566d6910447a5d78", null ],
+    [ "second_invariant", "energies_8h.html#a08c0be53cb9473dabc6b2eaa357fa356", null ],
+    [ "second_invariant_squared", "energies_8h.html#a0b78d58bad9a3ee952106041ae0dd440", null ],
+    [ "second_invariant_squared_pybind", "energies_8h.html#a4a2c2e17d4c2e773565787d213e44c17", null ],
+    [ "second_invariant_vf_pybind", "energies_8h.html#aeb296a9fc3a9ce458df4c09c88ff7196", null ],
+    [ "surface_hencky_strain_energy", "energies_8h.html#a8d661b7f86aebcd3066e2bfa514692bc", null ],
+    [ "surface_hencky_strain_energy_inverse", "energies_8h.html#a1d93d4756b29aadc9a9bea09bd12c097", null ],
+    [ "surface_hencky_strain_energy_vf", "energies_8h.html#a044e506073eaaf9e06179f5ed5562e41", null ],
+    [ "symmetric_dirichlet_energy", "energies_8h.html#a764671f7d28d113b76d2cd7e67618398", null ],
+    [ "symmetric_dirichlet_energy", "energies_8h.html#acc1f928824ab55927a457bab506f94e8", null ],
+    [ "symmetric_dirichlet_energy_pybind", "energies_8h.html#adade5904a51bd9fa7d996b2ffebb48e6", null ],
+    [ "triangle_surface_hencky_strain_energy", "energies_8h.html#a825c1bdb59f672229df509fa2c72ab5e", null ]
+];

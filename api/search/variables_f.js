@@ -1,0 +1,21 @@
+var searchData=
+[
+  ['parent_0',['parent',['../classPenner_1_1Resolution_1_1VoronoiOverlayMesh_1_1PathTracer.html#a9f7a9156b9847e6a30f2e6ceffad2cf8',1,'Penner::Resolution::VoronoiOverlayMesh::PathTracer::parent'],['../classPenner_1_1Resolution_1_1SimplificationOverlaySimplifier.html#ae0a99e688d48374ebd645543aac2a4b5',1,'Penner::Resolution::SimplificationOverlaySimplifier::parent']]],
+  ['path_5fcurvature_1',['path_curvature',['../classPenner_1_1Resolution_1_1GeodesicFlipper.html#a4d94b294fb3e4ed3852c8a9a3482c1d7',1,'Penner::Resolution::GeodesicFlipper']]],
+  ['path_5fcurvature_5fthreshold_2',['path_curvature_threshold',['../classPenner_1_1Resolution_1_1GeodesicFlipper.html#a960e660a4b3f7765431a4ecf924c1fc3',1,'Penner::Resolution::GeodesicFlipper::path_curvature_threshold'],['../classPenner_1_1Resolution_1_1VoronoiOverlayMesh.html#a9a7f3ad7b7d1093a9122a2436d3bdda5',1,'Penner::Resolution::VoronoiOverlayMesh::path_curvature_threshold']]],
+  ['path_5flength_3',['path_length',['../classPenner_1_1Resolution_1_1GeodesicFlipper.html#a9efba23c4ff5ffa860460f3edaf0c0c1',1,'Penner::Resolution::GeodesicFlipper']]],
+  ['path_5ftracer_4',['path_tracer',['../classPenner_1_1Resolution_1_1VoronoiOverlayMesh.html#aa7bdf1e1714afe549119d0289addd5d4',1,'Penner::Resolution::VoronoiOverlayMesh']]],
+  ['paths_5',['paths',['../classPenner_1_1Resolution_1_1GeodesicFlipper.html#a922845dae052825bd77fa900f17d4266',1,'Penner::Resolution::GeodesicFlipper']]],
+  ['pd1_5fo_6',['PD1_o',['../classPenner_1_1Resolution_1_1VoronoiOverlayMesh.html#a3bb14d2386a68b8752900050d6504bca',1,'Penner::Resolution::VoronoiOverlayMesh']]],
+  ['pd2_5fo_7',['PD2_o',['../classPenner_1_1Resolution_1_1VoronoiOverlayMesh.html#a5bc29a863b099417e9943dc617d84f82',1,'Penner::Resolution::VoronoiOverlayMesh']]],
+  ['period_5fjumps_5forig_8',['period_jumps_orig',['../classPenner_1_1Resolution_1_1SimplificationOverlayMesh.html#a83b82142c47b1f1dcf62cf28d171af80',1,'Penner::Resolution::SimplificationOverlayMesh']]],
+  ['pi_9',['PI',['../namespacePenner.html#ad4ccc2bd6c036304703c2cede9efddcd',1,'Penner']]],
+  ['prev_10',['prev',['../classPenner_1_1Resolution_1_1HalfedgeMesh.html#a276d1e34dee59e2790ec3253c2d2332d',1,'Penner::Resolution::HalfedgeMesh::prev'],['../structConnectivity.html#ac154f9c238ac37e068f508d72052434e',1,'Connectivity::prev'],['../classOverlayProblem_1_1OverlayMesh.html#a42598e006a0c81b1c3c4acacce35def0',1,'OverlayProblem::OverlayMesh::prev'],['../classPenner_1_1Resolution_1_1GeodesicPath.html#a3345bee985a4a1316f872d67887e177b',1,'Penner::Resolution::GeodesicPath::prev']]],
+  ['prev_5fdescent_5fdirection_11',['prev_descent_direction',['../classPenner_1_1Holonomy_1_1OptimizeHolonomyNewton.html#a961a5598e7370b8ac580c796ea9bf76e',1,'Penner::Holonomy::OptimizeHolonomyNewton']]],
+  ['print_5fsummary_12',['print_summary',['../structStatsParameters.html#a8de4e7fe8d1a0ae81981719bcdd44243',1,'StatsParameters']]],
+  ['proj_13',['proj',['../structPenner_1_1ReductionMaps.html#a5d2a87cfe9d76d1ca7199d655998f495',1,'Penner::ReductionMaps']]],
+  ['proj_5fgrad_14',['proj_grad',['../structPenner_1_1Holonomy_1_1HolonomyNewtonLog.html#a67830f88305a2df2147ff92d169ea889',1,'Penner::Holonomy::HolonomyNewtonLog']]],
+  ['projection_15',['projection',['../structPenner_1_1ReductionMaps.html#acd436e6a8386330f51b7c4b11a654375',1,'Penner::ReductionMaps']]],
+  ['pt_5fin_5ff_16',['pt_in_f',['../classOverlayProblem_1_1Mesh.html#a50ecf113f2c828cc73adfc9d532ef4a6',1,'OverlayProblem::Mesh']]],
+  ['pts_17',['pts',['../classOverlayProblem_1_1Mesh.html#a71880e84619db934f2da12c9e205c552',1,'OverlayProblem::Mesh']]]
+];

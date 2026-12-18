@@ -1,0 +1,13 @@
+var searchData=
+[
+  ['l_0',['l',['../classOverlayProblem_1_1Mesh.html#af9c07d7980a79af8593086f2cffa5111',1,'OverlayProblem::Mesh']]],
+  ['l2_5fenergy_1',['l2_energy',['../structPenner_1_1Holonomy_1_1HolonomyNewtonLog.html#a45b6a0151c3b2f8bc86166567609a7d8',1,'Penner::Holonomy::HolonomyNewtonLog::l2_energy'],['../classPenner_1_1Holonomy_1_1OptimizeHolonomyNewton.html#aa10955981839e89c53cd2ed18a6c1697',1,'Penner::Holonomy::OptimizeHolonomyNewton::l2_energy']]],
+  ['lambda_2',['lambda',['../classPenner_1_1Holonomy_1_1OptimizeNewton.html#a3c4d0aa8110586b131e86ca4d9e2481d',1,'Penner::Holonomy::OptimizeNewton']]],
+  ['lambda0_3',['lambda0',['../structPenner_1_1Holonomy_1_1NewtonParameters.html#ab3e0f612da743cc8fb008e34f7333a3b',1,'Penner::Holonomy::NewtonParameters::lambda0'],['../structLineSearchParameters.html#ad1d95ad896177ba7ef0cb05890f94798',1,'LineSearchParameters::lambda0']]],
+  ['layout_5froot_4',['layout_root',['../structAlgorithmParameters.html#ab13bb15cc5cb3642f190714e327b0b88',1,'AlgorithmParameters']]],
+  ['lengths_5',['lengths',['../classPenner_1_1Resolution_1_1GeodesicPath.html#aab043082c59c8fd771f26ea5f9843c81',1,'Penner::Resolution::GeodesicPath']]],
+  ['line_5fsearch_5ftime_6',['line_search_time',['../structPenner_1_1Holonomy_1_1NewtonLog.html#add453369a2968fa0f03f8be1d1e74fff',1,'Penner::Holonomy::NewtonLog']]],
+  ['log_7',['log',['../classPenner_1_1Holonomy_1_1OptimizeNewton.html#a06b573f50c6feef08fce634e1995211d',1,'Penner::Holonomy::OptimizeNewton::log'],['../classPenner_1_1Resolution_1_1VoronoiOverlayMesh.html#a960f7e14027262a3bc2cae47b7fc5149',1,'Penner::Resolution::VoronoiOverlayMesh::log']]],
+  ['log_5ffile_8',['log_file',['../classPenner_1_1Holonomy_1_1OptimizeNewton.html#ac1c2de8571b175d0751fb8f9bd0a7495',1,'Penner::Holonomy::OptimizeNewton']]],
+  ['log_5flevel_9',['log_level',['../structPenner_1_1Holonomy_1_1NewtonParameters.html#aea895d47249d6161509a2531e1ce8a7a',1,'Penner::Holonomy::NewtonParameters::log_level'],['../structPenner_1_1Tools_1_1GenerateFieldOptions.html#ad18518131642be13b35ae295a747be9c',1,'Penner::Tools::GenerateFieldOptions::log_level'],['../structPenner_1_1Tools_1_1ParametrizeSeamlessOptions.html#a2e6c11bd323758d2d61651888ca269e9',1,'Penner::Tools::ParametrizeSeamlessOptions::log_level'],['../structPenner_1_1Tools_1_1GenerateAlignedFieldOptions.html#a1e469af9757847a9b8846f7266fbf342',1,'Penner::Tools::GenerateAlignedFieldOptions::log_level'],['../structPenner_1_1Tools_1_1ParameterizeAlignedOptions.html#a9210916d798333dd098ad612cb36c67e',1,'Penner::Tools::ParameterizeAlignedOptions::log_level'],['../structStatsParameters.html#aed339a931fc04f02695d48e57ca72d76',1,'StatsParameters::log_level']]]
+];

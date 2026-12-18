@@ -1,0 +1,25 @@
+var classPenner_1_1Resolution_1_1GeodesicPath =
+[
+    [ "GeodesicPath", "classPenner_1_1Resolution_1_1GeodesicPath.html#a48323aa3fd42274afecf38691387ecd1", null ],
+    [ "create_next_segment", "classPenner_1_1Resolution_1_1GeodesicPath.html#a93fbf94b6b973fdb798e89f34ecb3e9c", null ],
+    [ "create_segment", "classPenner_1_1Resolution_1_1GeodesicPath.html#a629f5d2f5febfbe64b1dd3083bdc1d43", null ],
+    [ "create_wedge", "classPenner_1_1Resolution_1_1GeodesicPath.html#a3655c93726aabce6978e3876bd820381", null ],
+    [ "get_end", "classPenner_1_1Resolution_1_1GeodesicPath.html#ae70b6a750db5911a22fe67e825e6c318", null ],
+    [ "get_path_halfedges", "classPenner_1_1Resolution_1_1GeodesicPath.html#aa3fa65276055abd32dbd958497c77dd6", null ],
+    [ "get_start", "classPenner_1_1Resolution_1_1GeodesicPath.html#a740a6e5fb2f65028fb55071dbe63584a", null ],
+    [ "is_edge", "classPenner_1_1Resolution_1_1GeodesicPath.html#ab81c85a4789b812060ee53c43347120e", null ],
+    [ "is_end", "classPenner_1_1Resolution_1_1GeodesicPath.html#abecab744f129b78fa60b609955ee3164", null ],
+    [ "is_start", "classPenner_1_1Resolution_1_1GeodesicPath.html#a26ad94f21ada2f0762ac78d572f9c521", null ],
+    [ "is_valid", "classPenner_1_1Resolution_1_1GeodesicPath.html#a5a1f999d492f5219b793968eebaff5f3", null ],
+    [ "is_wedge_valid", "classPenner_1_1Resolution_1_1GeodesicPath.html#a90f810bac44672519b1f24e106a65714", null ],
+    [ "mark_wedge_invalid", "classPenner_1_1Resolution_1_1GeodesicPath.html#a5557eb427084960c5b7f31a3e015f268", null ],
+    [ "set_end", "classPenner_1_1Resolution_1_1GeodesicPath.html#a1bda02156ba83aa00aa1e02d999d9421", null ],
+    [ "set_start", "classPenner_1_1Resolution_1_1GeodesicPath.html#a9d6c2f79f97dedf1f771f91ea7b822bd", null ],
+    [ "halfedge", "classPenner_1_1Resolution_1_1GeodesicPath.html#a4caf018b10b92a4ca175754e9e28186d", null ],
+    [ "in", "classPenner_1_1Resolution_1_1GeodesicPath.html#ad98146313a8400ff11cededea9fac41a", null ],
+    [ "lengths", "classPenner_1_1Resolution_1_1GeodesicPath.html#aab043082c59c8fd771f26ea5f9843c81", null ],
+    [ "next", "classPenner_1_1Resolution_1_1GeodesicPath.html#a948c17c31a45bfa855aa791f570f558f", null ],
+    [ "prev", "classPenner_1_1Resolution_1_1GeodesicPath.html#a3345bee985a4a1316f872d67887e177b", null ],
+    [ "sizes", "classPenner_1_1Resolution_1_1GeodesicPath.html#a18f9d14df7e7ead3ea00c6f6245d69ba", null ],
+    [ "to", "classPenner_1_1Resolution_1_1GeodesicPath.html#a27b19a4ae0e9b66672952ab8cc7392a2", null ]
+];

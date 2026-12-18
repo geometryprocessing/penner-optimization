@@ -1,0 +1,7 @@
+/* The parametrization viewer, <penner-viewer> (docs/viewer): full width, two panels side by side. */
+penner-viewer { display: block; width: 100%; aspect-ratio: 16 / 10; margin: 1em 0; }
+/* The figures (docs/tools/figures.py) are drawn on white: keep them on white in the dark theme. */
+[data-md-color-scheme="slate"] .md-typeset img[src$=".svg"] { background: #fff; border-radius: 4px; padding: 4px; }
+.md-typeset figure img { max-width: 100%; }
+/* Option headings in the tools' reference read as code, without the heading's weight. */
+.md-typeset h2 code { font-weight: 600; }

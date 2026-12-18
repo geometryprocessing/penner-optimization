@@ -1,0 +1,9 @@
+{
+  "title": "Seamless parametrization of a genus 3 surface",
+  "views": {
+    "input": "input.pnv.gz",
+    "output": "output.pnv.gz"
+  },
+  "labels": "Cross field|Seamless parametrization",
+  "layout": "3d"
+}

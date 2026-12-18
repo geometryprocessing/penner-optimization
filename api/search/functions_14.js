@@ -1,0 +1,25 @@
+var searchData=
+[
+  ['undo_5fflips_0',['undo_flips',['../classPenner_1_1Resolution_1_1GeodesicFlipper.html#a72b909335db6e974a03e60df4f7dba58',1,'Penner::Resolution::GeodesicFlipper::undo_flips()'],['../classPenner_1_1DifferentiableConeMetric.html#a12711e1b978d9d75302233224e9140cb',1,'Penner::DifferentiableConeMetric::undo_flips()']]],
+  ['union_5fmaps_1',['union_maps',['../namespacePenner.html#a75b21a7278fda52f812511d92641fcef',1,'Penner']]],
+  ['union_5fmarked_5fmetrics_2',['union_marked_metrics',['../namespacePenner_1_1Feature.html#ad9a4483c13b6386122f27950701f23cc',1,'Penner::Feature']]],
+  ['union_5fmeshes_3',['union_meshes',['../namespacePenner_1_1Feature.html#afad286e9d93cc207049fa42c5b2db4f5',1,'Penner::Feature']]],
+  ['union_5fsets_4',['union_sets',['../classPenner_1_1UnionFind.html#a3904e3e373abdf1061ecd1277deec97f',1,'Penner::UnionFind']]],
+  ['union_5fvectors_5',['union_vectors',['../namespacePenner.html#a1ec89cdec19b0f330366a58d49e0c68c',1,'Penner']]],
+  ['unionfind_6',['UnionFind',['../classPenner_1_1UnionFind.html#a25ab2c97194cbb064a58debbf3fd996a',1,'Penner::UnionFind']]],
+  ['update_5fbc_5fbd_7',['update_bc_bd',['../classOverlayProblem_1_1OverlayMesh.html#a6c6f654562d16de7359bfdc21af8dbeb',1,'OverlayProblem::OverlayMesh']]],
+  ['update_5fbc_5fintersection_8',['update_bc_intersection',['../classOverlayProblem_1_1OverlayMesh.html#a0d44c5f204b9e15b161558dea4985428',1,'OverlayProblem::OverlayMesh']]],
+  ['update_5fbfgs_5fhessian_5finverse_9',['update_bfgs_hessian_inverse',['../namespacePenner_1_1Optimization.html#ae4f4f187dafe5d2eeed6b07f47542aae',1,'Penner::Optimization']]],
+  ['update_5fconstraint_10',['update_constraint',['../classPenner_1_1Holonomy_1_1OptimizeNewton.html#a86236f0d21315a6fcd2806bb7d86fbd2',1,'Penner::Holonomy::OptimizeNewton']]],
+  ['update_5fdescent_5fdirection_11',['update_descent_direction',['../classPenner_1_1Holonomy_1_1OptimizeNewton.html#aff7d6dc7b02c9c75cfb6a391fd5affd7',1,'Penner::Holonomy::OptimizeNewton::update_descent_direction()'],['../classPenner_1_1Holonomy_1_1OptimizeHolonomyNewton.html#a370068bcc90f3245d4a9241a88dec1c7',1,'Penner::Holonomy::OptimizeHolonomyNewton::update_descent_direction()']]],
+  ['update_5fdual_5floop_5funder_5fccw_5fflip_12',['update_dual_loop_under_ccw_flip',['../namespacePenner_1_1Holonomy.html#aa2135cca987291111e776164514b70ad',1,'Penner::Holonomy']]],
+  ['update_5fdual_5floop_5funder_5fccw_5fflip_5fsequence_13',['update_dual_loop_under_ccw_flip_sequence',['../namespacePenner_1_1Holonomy.html#a8fb30fa43fd03bc0319e782c49df5977',1,'Penner::Holonomy']]],
+  ['update_5flambda_14',['update_lambda',['../classPenner_1_1Holonomy_1_1OptimizeNewton.html#af0ef248e0513bb5ecd9ec3c4fdb38beb',1,'Penner::Holonomy::OptimizeNewton']]],
+  ['update_5flog_15',['update_log',['../classPenner_1_1Holonomy_1_1OptimizeNewton.html#adba2d42d8ffc443eeac75e9549975316',1,'Penner::Holonomy::OptimizeNewton::update_log()'],['../classPenner_1_1Holonomy_1_1OptimizeHolonomyNewton.html#af0372fd5b3361542c93d1e3f6b628ed0',1,'Penner::Holonomy::OptimizeHolonomyNewton::update_log()']]],
+  ['update_5freflex_5fvertex_16',['update_reflex_vertex',['../classPenner_1_1Resolution_1_1EarClipper.html#a2f6460806eb85ae21098cdb14f0343f2',1,'Penner::Resolution::EarClipper']]],
+  ['update_5funder_5fccw_5fflip_17',['update_under_ccw_flip',['../classPenner_1_1Holonomy_1_1DualLoop.html#a81abbf38d93f047f90a6c02c8d3527db',1,'Penner::Holonomy::DualLoop::update_under_ccw_flip()'],['../classPenner_1_1Holonomy_1_1DualLoopList.html#a36555780399c30dc90b79ad62ff913e9',1,'Penner::Holonomy::DualLoopList::update_under_ccw_flip()'],['../classPenner_1_1Holonomy_1_1DualLoopConnectivity.html#a2148ff1ca016fa844419112ea95886ef',1,'Penner::Holonomy::DualLoopConnectivity::update_under_ccw_flip()']]],
+  ['update_5fviewer_18',['update_viewer',['../classPenner_1_1Field_1_1IntrinsicNRosyField.html#a91c28a41b670ff59eb5168668025c596',1,'Penner::Field::IntrinsicNRosyField']]],
+  ['uv_5fangle_19',['uv_angle',['../namespacePenner_1_1Holonomy.html#ab9644eaefc85ee58b324e372ad4ae8b9',1,'Penner::Holonomy']]],
+  ['uv_5fcos_5fangle_20',['uv_cos_angle',['../namespacePenner_1_1Holonomy.html#a712e0ba2b4017db1aecb7758a55b63d3',1,'Penner::Holonomy']]],
+  ['uv_5flength_21',['uv_length',['../namespacePenner.html#a103d30dd30cce84ae8be65de3a4b1b8a',1,'Penner']]]
+];

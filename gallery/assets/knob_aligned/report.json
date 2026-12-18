@@ -1,0 +1,35 @@
+{
+  "pipeline": "aligned",
+  "mesh": "data/organic/knob.obj",
+  "seconds": 2.7,
+  "views": {
+    "input": {
+      "vertices": 7657,
+      "triangles": 15314,
+      "cones": 12,
+      "cone_quarter_turns": {
+        "3": 12
+      },
+      "cone_angle_error_max": 2.092721098805179e-15,
+      "feature_edges": 615,
+      "bytes": 126907
+    },
+    "output": {
+      "vertices": 7659,
+      "triangles": 15318,
+      "uv_vertices": 8339,
+      "seam_edges": 673,
+      "flipped_triangles": 0,
+      "seam_length_log_ratio_max": 7.878142582709079e-12,
+      "seam_rotation_error_max": 3.758527093454102e-12,
+      "cones": 24,
+      "cone_quarter_turns": {
+        "3": 12,
+        "5": 12
+      },
+      "cone_angle_error_max": 2.228050396527914e-12,
+      "feature_edges": 615,
+      "bytes": 243804
+    }
+  }
+}

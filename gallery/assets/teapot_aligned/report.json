@@ -1,0 +1,36 @@
+{
+  "pipeline": "aligned",
+  "mesh": "data/organic/teapot.obj",
+  "seconds": 5.8,
+  "views": {
+    "input": {
+      "vertices": 6594,
+      "triangles": 13188,
+      "cones": 22,
+      "cone_quarter_turns": {
+        "3": 8,
+        "5": 14
+      },
+      "cone_angle_error_max": 4.185442197610358e-15,
+      "feature_edges": 22,
+      "bytes": 93182
+    },
+    "output": {
+      "vertices": 6610,
+      "triangles": 13220,
+      "uv_vertices": 7164,
+      "seam_edges": 553,
+      "flipped_triangles": 0,
+      "seam_length_log_ratio_max": 1.1039058556211324e-11,
+      "seam_rotation_error_max": 1.7527236776192977e-11,
+      "cones": 28,
+      "cone_quarter_turns": {
+        "3": 14,
+        "5": 14
+      },
+      "cone_angle_error_max": 1.6127903934791913e-12,
+      "feature_edges": 22,
+      "bytes": 174469
+    }
+  }
+}

@@ -1,0 +1,26 @@
+var searchData=
+[
+  ['n_5fbasis_5fboundaries_0',['n_basis_boundaries',['../classPenner_1_1Holonomy_1_1BoundaryBasisGenerator.html#a755e6018faae7627d9fc2a870e714727',1,'Penner::Holonomy::BoundaryBasisGenerator']]],
+  ['n_5fboundary_5fconstraints_1',['n_boundary_constraints',['../classPenner_1_1Feature_1_1DirichletPennerConeMetric.html#ababc8717b831587b1fcb9c4770a511f8',1,'Penner::Feature::DirichletPennerConeMetric']]],
+  ['n_5fboundary_5fpaths_2',['n_boundary_paths',['../classPenner_1_1Feature_1_1DirichletPennerConeMetric.html#aa64feac8cd970163c14f7567307363e6',1,'Penner::Feature::DirichletPennerConeMetric']]],
+  ['n_5fboundary_5fsegments_3',['n_boundary_segments',['../classPenner_1_1Feature_1_1DirichletPennerConeMetric.html#ab86e07a9ece5632b2bf1b3f313b92912',1,'Penner::Feature::DirichletPennerConeMetric']]],
+  ['n_5fedges_4',['n_edges',['../classPenner_1_1Forest.html#a9fbff735c4e14b658d20f3d8e4604e49',1,'Penner::Forest::n_edges()'],['../classOverlayProblem_1_1Mesh.html#a3ee1f7ec85e6ccba0233dcc857d95861',1,'OverlayProblem::Mesh::n_edges()']]],
+  ['n_5ffaces_5',['n_faces',['../classPenner_1_1RefinementMesh.html#ae3c89cfcd3368df483e3caad2bed03ca',1,'Penner::RefinementMesh::n_faces()'],['../classOverlayProblem_1_1Mesh.html#a6ff4634eac14e1e571aabf0eb093f63f',1,'OverlayProblem::Mesh::n_faces()']]],
+  ['n_5fhalfedges_6',['n_halfedges',['../classPenner_1_1RefinementMesh.html#a4b65221c07e2b1c3640efd0c5d9723a1',1,'Penner::RefinementMesh::n_halfedges()'],['../classOverlayProblem_1_1Mesh.html#a76b06aa60f0fd741ef42a604c181c2ce',1,'OverlayProblem::Mesh::n_halfedges()']]],
+  ['n_5fhomology_5fbasis_5floops_7',['n_homology_basis_loops',['../classPenner_1_1Holonomy_1_1HomotopyBasisGenerator.html#a4de4e5c1fab442040485ea4fef358428',1,'Penner::Holonomy::HomotopyBasisGenerator::n_homology_basis_loops()'],['../classPenner_1_1Holonomy_1_1MarkedPennerConeMetric.html#a221555ec7f77dcb64ff9f5c006c51322',1,'Penner::Holonomy::MarkedPennerConeMetric::n_homology_basis_loops()']]],
+  ['n_5find_5fvertices_8',['n_ind_vertices',['../classOverlayProblem_1_1Mesh.html#ace9ac044297a6fe3372af124d0c90010',1,'OverlayProblem::Mesh']]],
+  ['n_5freduced_5fcoordinates_9',['n_reduced_coordinates',['../classPenner_1_1DifferentiableConeMetric.html#aeb13816742d44d4cb79cef75ee8be8d8',1,'Penner::DifferentiableConeMetric']]],
+  ['n_5fuv_5fvertices_10',['n_uv_vertices',['../classPenner_1_1RefinementMesh.html#ad347692df5cecdadeb522cc0738ef7d0',1,'Penner::RefinementMesh']]],
+  ['n_5fvertices_11',['n_vertices',['../classPenner_1_1RefinementMesh.html#ae482e52953c17990e2912829cb23d7b3',1,'Penner::RefinementMesh::n_vertices()'],['../classPenner_1_1Forest.html#a212945642c86581cec7a81196cf481db',1,'Penner::Forest::n_vertices()'],['../classOverlayProblem_1_1Mesh.html#a2aa114e43b992bd3f48440add3b257d7',1,'OverlayProblem::Mesh::n_vertices()']]],
+  ['next_5forig_5fsegment_12',['next_orig_segment',['../namespacePenner_1_1Resolution.html#a031fe3edbd505fbe7e2a8911bdcd0baf',1,'Penner::Resolution']]],
+  ['next_5fout_13',['next_out',['../classOverlayProblem_1_1OverlayMesh.html#afccfef19d5d5bb6676516f52936983db',1,'OverlayProblem::OverlayMesh']]],
+  ['next_5fsegment_14',['next_segment',['../classOverlayProblem_1_1OverlayMesh.html#aed34828de038cad996f6fb7f37a35886',1,'OverlayProblem::OverlayMesh']]],
+  ['nob_5fto_5fconnectivity_15',['NOB_to_connectivity',['../Halfedge_8hh.html#a1c869ed70eac66bf519b27c723ed74f8',1,'Halfedge.hh']]],
+  ['nob_5fto_5fdouble_16',['NOB_to_double',['../Halfedge_8hh.html#a6eda8953668544d5f7701c20ec1a20cd',1,'Halfedge.hh']]],
+  ['nondelaunay_17',['NonDelaunay',['../classConformalIdealDelaunay.html#a06bc898c1da32a7a6566ec10a8f02262',1,'ConformalIdealDelaunay']]],
+  ['num_5fedges_18',['num_edges',['../classPenner_1_1Forest.html#a8a07a79d30d2e601bf54bdd02c1fbea4',1,'Penner::Forest']]],
+  ['num_5fflips_19',['num_flips',['../classPenner_1_1DifferentiableConeMetric.html#a8f6b3c94977b4c6243d0dfe0ff4b0a85',1,'Penner::DifferentiableConeMetric']]],
+  ['num_5findices_20',['num_indices',['../classPenner_1_1Forest.html#ab5fc07db8fbf87eb4c83d0aa3a591069',1,'Penner::Forest']]],
+  ['num_5fmesh_5fhalfedges_21',['num_mesh_halfedges',['../classPenner_1_1InterpolationMesh.html#a5f5e10e513d7bfbfd88b93ffbf74cd3d',1,'Penner::InterpolationMesh']]],
+  ['num_5fvertices_22',['num_vertices',['../classPenner_1_1Forest.html#ae92f684ef9598b216ad2154c9bdf9989',1,'Penner::Forest']]]
+];

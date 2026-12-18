@@ -1,0 +1,23 @@
+var searchData=
+[
+  ['e2h_0',['e2h',['../structPenner_1_1Resolution_1_1SimplificationOverlayMesh_1_1OverlayStructure.html#ab1ce6cf0c09d2fb1358057bbba4f7752',1,'Penner::Resolution::SimplificationOverlayMesh::OverlayStructure::e2h'],['../classPenner_1_1Resolution_1_1HalfedgeMesh.html#ada21ade38d711f0ff7fff7f74718f17d',1,'Penner::Resolution::HalfedgeMesh::e2h']]],
+  ['e2he_1',['e2he',['../classPenner_1_1DifferentiableConeMetric.html#abca71dc526d996ce00715c6df1528bfb',1,'Penner::DifferentiableConeMetric::e2he'],['../structPenner_1_1ReductionMaps.html#a4397378595dea71ee21fd94f2037474e',1,'Penner::ReductionMaps::e2he'],['../classPenner_1_1Forest.html#a3e697e07c54dffb0b721ba964bf0c429',1,'Penner::Forest::e2he']]],
+  ['edge_5fbase_2',['edge_base',['../structPenner_1_1Resolution_1_1SurfacePoint.html#a1e18894bac29d0fb1505991656dcfbd9',1,'Penner::Resolution::SurfacePoint']]],
+  ['edge_5fregion_3',['edge_region',['../structPenner_1_1Resolution_1_1VoronoiOverlayMesh_1_1VoronoiStructure.html#a1ff69ba42755760d4b6feb1595d2c13d',1,'Penner::Resolution::VoronoiOverlayMesh::VoronoiStructure']]],
+  ['edge_5fsplits_4',['edge_splits',['../classPenner_1_1Resolution_1_1GeodesicFlipper.html#aeecbb1947fa83599bc6c915078e1f0d3',1,'Penner::Resolution::GeodesicFlipper']]],
+  ['edge_5ftip_5',['edge_tip',['../structPenner_1_1Resolution_1_1SurfacePoint.html#a235f9d916f1faf17dcb32292afad991a',1,'Penner::Resolution::SurfacePoint']]],
+  ['edge_5ftype_6',['edge_type',['../structPenner_1_1Resolution_1_1SimplificationOverlayMesh_1_1OverlayStructure.html#aac6171998147aff77d5eef6595845be4',1,'Penner::Resolution::SimplificationOverlayMesh::OverlayStructure::edge_type'],['../structPenner_1_1Resolution_1_1VoronoiOverlayMesh_1_1VoronoiStructure.html#ae1d99f714af3374604ed553f5c013129',1,'Penner::Resolution::VoronoiOverlayMesh::VoronoiStructure::edge_type'],['../classOverlayProblem_1_1OverlayMesh.html#a14ef9098268ce87c3ef544ca34e53311',1,'OverlayProblem::OverlayMesh::edge_type']]],
+  ['edges_7',['edges',['../classPenner_1_1Resolution_1_1EarClipper.html#ac56adae2353f97632c9b4c22353569c1',1,'Penner::Resolution::EarClipper']]],
+  ['ell_5fhat_8',['ell_hat',['../classPenner_1_1Feature_1_1DirichletPennerConeMetric.html#a300d49260c9af3bfffe272e89bdf4078',1,'Penner::Feature::DirichletPennerConeMetric']]],
+  ['embed_9',['embed',['../structPenner_1_1ReductionMaps.html#a55d126467d22f013468c5b0f0d85ebfc',1,'Penner::ReductionMaps']]],
+  ['end_5fhalfedge_10',['end_halfedge',['../classPenner_1_1Resolution_1_1Simplifier.html#a57aa1003e5af1930d1c40487245bc925',1,'Penner::Resolution::Simplifier']]],
+  ['energy_11',['energy',['../structPenner_1_1Optimization_1_1OptimizationLog.html#aa686f809161aa44fec004186085aef65',1,'Penner::Optimization::OptimizationLog']]],
+  ['energy_5fcond_12',['energy_cond',['../structLineSearchParameters.html#a3acff51e18da0c56e4b972f593525fa9',1,'LineSearchParameters']]],
+  ['energy_5ffile_13',['energy_file',['../classPenner_1_1Holonomy_1_1OptimizeHolonomyNewton.html#a9d1d0b75ba8228f3eacf3921eb78c0da',1,'Penner::Holonomy::OptimizeHolonomyNewton']]],
+  ['energy_5fsamples_14',['energy_samples',['../structLineSearchParameters.html#a790687bca56df285cd91d750cc155977',1,'LineSearchParameters']]],
+  ['epsilon_15',['epsilon',['../classPenner_1_1Resolution_1_1EarClipper.html#acee7fe077602849bfc8a9d82a386b5eb',1,'Penner::Resolution::EarClipper']]],
+  ['error_16',['error',['../structPenner_1_1Optimization_1_1OptimizationLog.html#accfaa0c7ad812b989eaa52e7686f59c0',1,'Penner::Optimization::OptimizationLog']]],
+  ['error_5feps_17',['error_eps',['../structPenner_1_1Holonomy_1_1NewtonParameters.html#ad2acff4ea5b729019c3ea2dadcbb3cf3',1,'Penner::Holonomy::NewtonParameters::error_eps'],['../structPenner_1_1ProjectionParameters.html#ae9beb57de3871f58d95946dd2d93c582',1,'Penner::ProjectionParameters::error_eps'],['../structPenner_1_1Tools_1_1ParametrizeSeamlessOptions.html#a946389326abf503f856ce742ac45f9be',1,'Penner::Tools::ParametrizeSeamlessOptions::error_eps'],['../structPenner_1_1Tools_1_1ParameterizeAlignedOptions.html#adf6f49ccfbf7dc5b309f9c3072175a3f',1,'Penner::Tools::ParameterizeAlignedOptions::error_eps'],['../structAlgorithmParameters.html#a6a643782ae75ab37a157af9fa4fdc1be',1,'AlgorithmParameters::error_eps']]],
+  ['error_5flog_18',['error_log',['../structPenner_1_1Holonomy_1_1NewtonParameters.html#a1eaa2b639cc7b31d9e2d41010d5182ac',1,'Penner::Holonomy::NewtonParameters::error_log'],['../structStatsParameters.html#a1c339497dd89535fda166d4adb897e62',1,'StatsParameters::error_log']]],
+  ['error_5fnorm_5fsq_19',['error_norm_sq',['../structPenner_1_1Holonomy_1_1HolonomyNewtonLog.html#a9d0b1c2cadb99ab9d1486d3421dad460',1,'Penner::Holonomy::HolonomyNewtonLog']]]
+];
