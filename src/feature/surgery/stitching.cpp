@@ -209,6 +209,7 @@ private:
     // glued mesh halfedge
     std::vector<int> opposite;
     std::vector<std::pair<int, int>> he_to_corner;
+    int num_boundary_loops;
 
     // vertex maps
     Eigen::SparseMatrix<int> vv2f;
@@ -774,6 +775,7 @@ EdgeSplicer::EdgeSplicer(
     std::vector<int> bnd_loops;
     std::vector<std::vector<int>> corner_to_he;
     FV_to_NOB(F_glued, next_he, opposite, bnd_loops, vtx_reindex, corner_to_he, he_to_corner);
+    num_boundary_loops = bnd_loops.size();
 
     // get barycentric coordinates on each edge
     corner_edge_coords.resize(num_faces);
@@ -826,9 +828,13 @@ void EdgeSplicer::set_feature_corners(const Eigen::MatrixXi& is_feature)
 
 void EdgeSplicer::splice_edges()
 {
+    // the halfedges after the face halfedges are on boundary loops of the glued mesh, so the
+    // edges with one of them are on the boundary and have no other side to splice
     int num_halfedges = opposite.size();
+    int num_face_halfedges = he_to_corner.size();
     for (int hij = 0; hij < num_halfedges; ++hij) {
         if (hij < opposite[hij]) continue;
+        if (hij >= num_face_halfedges) continue;
         bool success = splice_edge(hij);
         if (!success) return;
     }
@@ -858,10 +864,12 @@ EdgeSplicer::get_overlay_mesh() const
     std::vector<std::pair<int, int>> endpoints_r = get_endpoints();
 
 #ifdef CHECK_VALIDITY
-    // check validity
+    // check validity: the stitched mesh has the boundary of the glued mesh
 	std::vector<std::vector<int>> loops;
 	igl::boundary_loop(F_r, loops);
-    if (loops.size() > 0) spdlog::warn("{} loops in stitched mesh", loops.size());
+    if (static_cast<int>(loops.size()) != num_boundary_loops) {
+        spdlog::warn("{} loops in stitched mesh", loops.size());
+    }
 #endif
 
     return std::make_tuple(V_r, F_r, uv_r, Fuv_r, Fn_to_F_r, endpoints_r);

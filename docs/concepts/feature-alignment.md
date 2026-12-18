@@ -51,6 +51,23 @@ On the [gallery's](../gallery/index.md) examples, all the features of the knob (
 The teapot's features (green), two short loops of sharp edges. The field (left) follows them;
 in the parametrization (right) both are isolines of the checkerboard.
 
+## Meshes with boundary
+
+A mesh with boundary is handled as its double: two copies glued along the boundary, one with
+the opposite orientation, which is closed and symmetric. The features are found on the input
+copy and mirrored to the other one; the boundary edges are not features, but the field is
+aligned to them and so is the parametrization, like the hard features: each boundary edge is an
+isoline. The refinement keeps the double symmetric, and the outputs describe only the input
+copy.
+
+The symmetric Dirichlet uv optimization (`--optimize`) keeps this: a boundary edge has no seam
+constraint, and keeps its direction instead. In a seamless parametrization of the double, the
+transition across the boundary is a quarter turn, so every boundary edge is along an axis or a
+diagonal; with a field aligned to the boundary, as `generate_aligned_field` and the intrinsic
+method of `generate_field` compute, along an axis. The optimization keeps each boundary edge on
+its axis, like a hard feature, or on its diagonal; an edge at another angle, as with
+`--use_free_cones`, keeps that angle.
+
 ## In the code
 
 - `Penner::Feature::FeatureFinder` (`include/feature/feature/feature/features.h`): the

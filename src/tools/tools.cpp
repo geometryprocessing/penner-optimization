@@ -89,29 +89,6 @@ using namespace Penner::Feature;
 
 namespace {
 
-// Default settings for the symmetric Dirichlet uv optimization (apps/symdir.json).
-[[maybe_unused]] const char* default_uv_optimization_config = R"json({
-    "max_iters": 500, "projected_newton": true, "max_time": 28800,
-    "smooth_only_iters": 30, "do_feature_alignment": true, "fix_misaligned": false,
-    "do_newton": true, "do_swap": false, "do_collapse": false, "do_split": false,
-    "split_thresh": 2.1, "local_smooth": false, "global_smooth": true,
-    "use_envelope": false, "global_upsample": 0, "ls_iters": 100, "E_target": 0.0,
-    "elen_alpha": 0.03, "do_projection": false, "with_cons": true, "save_meshes": false,
-    "Lp": 2.0, "symdir_weight": 1e-3, "alignment_weight": 1.0, "degenerate_weight": 0.0,
-    "use_rref": true, "percentage_target": 0, "percentage_target_value": 0.0,
-    "p_energy": 2, "precompute_seamless": true, "E_worst_2_target": 1.0,
-    "E_rel_err": 1e-6, "E_abs_err": 1e-6, "grad_abs_err": 1e-4, "grad_rel_err": 1e-4,
-    "cg_rel_err": 1e-2, "cg_iters": 10000, "diff_err": 1e-4, "soft_max": false, "t": 5.0,
-    "use_worst_n_energy_in_ls": false, "percentage_target_converge": false,
-    "energy_diff_converge": true, "max_grad_abs_converge": true,
-    "max_grad_rel_converge": false, "E_abs_converge": false, "E_rel_converge": false,
-    "last_screenshot_after_optimization": false, "screenshot_interval": 1,
-    "output_dir_for_screenshots": "screenshots", "uv_scale_for_screenshots": 0.005,
-    "angle_to_rotate_model_for_screenshots": 180, "screenshot_during_optimization": false,
-    "degenerate_vertices_preconditioner": false, "precond_dim": 2, "triangle_threshold": 5,
-    "percentages": [10.0, 50.0, 100.0], "save_percentages_meshes": false
-})json";
-
 void set_log_level(const std::string& level)
 {
     static const std::map<std::string, spdlog::level::level_enum> levels{
@@ -184,16 +161,18 @@ void read_obj_mesh(const std::string& filename, Eigen::MatrixXd& V, Eigen::Matri
 }
 
 #if USE_UV_OPTIMIZATION
-nlohmann::json read_uv_optimization_config(const std::string& json_file)
+// Settings for the uv optimization: the defaults (those of apps/symdir.json), or a json file's.
+SymDir::Parameters read_uv_optimization_parameters(const std::string& json_file)
 {
-    if (json_file.empty()) return nlohmann::json::parse(default_uv_optimization_config);
+    if (json_file.empty()) return SymDir::Parameters();
     std::ifstream js_in(json_file);
     if (!js_in) throw std::runtime_error("could not open " + json_file);
-    return nlohmann::json::parse(js_in);
+    return Optimization::read_parameters(nlohmann::json::parse(js_in));
 }
 #endif
 
-// Tag the corners of a parametrized mesh at uv cones, treating feature edges as boundary.
+// Tag the corners of a parametrized mesh at uv cones, treating feature edges as boundary (like
+// the edges of the mesh boundary).
 Eigen::MatrixXi tag_cone_corners(
     const Eigen::MatrixXd& V,
     const Eigen::MatrixXi& F,
@@ -218,8 +197,8 @@ Eigen::MatrixXi tag_cone_corners(
         for (int i = 0; i < 3; ++i) {
             int l = (i + 2) % 3;
 
-            // mark feature edges
-            if (is_feature(f, l)) {
+            // mark feature and boundary edges
+            if ((is_feature(f, l)) || (TT(f, i) < 0)) {
                 is_boundary(F(f, i)) = 1;
             }
             // union tips across edge otherwise
@@ -601,9 +580,7 @@ void parametrize_seamless(const ParametrizeSeamlessOptions& options)
         // Optionally optimize parameterization
         if (options.optimize) {
 #if USE_UV_OPTIMIZATION
-            nlohmann::json config = read_uv_optimization_config(options.json);
-            config["model"] = mesh;
-            SymDir::Parameters uv_param = Optimization::read_parameters(config);
+            SymDir::Parameters uv_param = read_uv_optimization_parameters(options.json);
             auto [Du, Dv] =
                 comb_frame_field(V_r, F_r, uv_r, FT_r, reference_field_r, theta_r, period_jump_r);
             uv_r = Optimization::optimize_seamless_parameterization(V_r, F_r, uv_r, FT_r, Du, Dv, uv_param);
@@ -788,8 +765,7 @@ void parameterize_aligned(const ParameterizeAlignedOptions& options)
     // Optionally optimize parameterization
     if (options.optimize) {
 #if USE_UV_OPTIMIZATION
-        nlohmann::json config = read_uv_optimization_config(options.json);
-        config["model"] = mesh;
+        SymDir::Parameters uv_param = read_uv_optimization_parameters(options.json);
 
         int num_features = feature_edges_r.size();
         Eigen::MatrixXi FE(num_features, 2);
@@ -806,7 +782,6 @@ void parameterize_aligned(const ParameterizeAlignedOptions& options)
 
         auto [Du, Dv] =
             comb_frame_field(V_r, F_r, uv_r, FT_r, reference_field_r, theta_r, period_jump_r);
-        SymDir::Parameters uv_param = Optimization::read_parameters(config);
         uv_param.fix_boundary = options.use_free_cones; // fix boundary if using free cones
         uv_r = Optimization::optimize_aligned_parameterization(
             V_r,

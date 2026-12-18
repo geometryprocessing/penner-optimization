@@ -35,9 +35,31 @@
 #include <igl/facet_components.h>
 #include <stdexcept>
 #include <igl/bounding_box_diagonal.h>
+#include <igl/triangle_triangle_adjacency.h>
 
 namespace Penner {
 namespace Feature {
+
+namespace {
+
+// mask of the face corners opposite the boundary edges of a mesh
+Eigen::MatrixXi compute_boundary_mask(const Eigen::MatrixXi& F)
+{
+    Eigen::MatrixXi TT, TTi;
+    igl::triangle_triangle_adjacency(F, TT, TTi);
+    int num_faces = F.rows();
+    Eigen::MatrixXi F_is_boundary = Eigen::MatrixXi::Zero(num_faces, 3);
+    for (int fijk = 0; fijk < num_faces; ++fijk) {
+        for (int i = 0; i < 3; ++i) {
+            // the edge from corner i to corner i + 1 is opposite corner i + 2
+            if (TT(fijk, i) < 0) F_is_boundary(fijk, (i + 2) % 3) = 1;
+        }
+    }
+
+    return F_is_boundary;
+}
+
+} // namespace
 
 std::tuple<
     Eigen::MatrixXd,
@@ -636,8 +658,16 @@ void AlignedMetricGenerator::parameterize(bool use_high_precision, bool use_unif
     Eigen::MatrixXi F_o_is_soft_feature =
         generate_overlay_cut_mask(F_o, endpoints, F_cut, F_is_soft_feature);
 
-    // align the mesh to the hard faetures
-    uv_o = align_to_hard_features(uv_o, FT_o, F_o_is_hard_feature);
+    // align the mesh to the hard features and to the mesh boundary, which is aligned like them
+    // (the cut mesh faces and corners are those of the mesh)
+    Eigen::MatrixXi F_o_is_aligned = F_o_is_hard_feature;
+    Eigen::MatrixXi F_is_boundary = compute_boundary_mask(F);
+    if (F_is_boundary.any()) {
+        Eigen::MatrixXi F_o_is_boundary =
+            generate_overlay_cut_mask(F_o, endpoints, F_cut, F_is_boundary);
+        F_o_is_aligned = F_o_is_aligned.cwiseMax(F_o_is_boundary);
+    }
+    uv_o = align_to_hard_features(uv_o, FT_o, F_o_is_aligned);
     //Holonomy::view_seamless_parameterization(V_o, F_o, uv_o, FT_o, "overlay mesh", true);
 
     // stitch mesh together

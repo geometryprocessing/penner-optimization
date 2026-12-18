@@ -22,6 +22,9 @@
 #include <math.h>       
 
 #include <igl/facet_components.h>
+#include <igl/triangle_triangle_adjacency.h>
+
+#include <set>
 
 #ifdef ENABLE_VISUALIZATION
 #include "polyscope/curve_network.h"
@@ -103,6 +106,7 @@ std::deque<int> edges_to_process;
 std::vector<bool> is_edge_seen;
 std::vector<int> out;
 std::vector<int> in;
+std::vector<int> boundary_next;
 
 void set_independent_leaves(const Eigen::MatrixXi& EE)
 {
@@ -127,6 +131,7 @@ void set_independent_leaves(const Eigen::MatrixXi& EE)
 
 int get_leaf_vertex(const Eigen::MatrixXi& EE)
 {
+    if (EE.rows() == 0) return -1;
     int e_start = 0;
     while ((EE(e_start, 0) != EE(e_start, 3)) && (EE(e_start, 1) != EE(e_start, 2)))
     {
@@ -186,6 +191,18 @@ void build_seam_connectivity(const Eigen::MatrixXi& EE)
     }
 }
 
+// Get the next seam vertex after a vertex of the cut mesh boundary whose outgoing boundary edge is
+// on the mesh boundary, following the mesh boundary, or -1 if the boundary loop is open
+int get_next_seam_vertex(int vi) const
+{
+    int num_vertices = boundary_next.size();
+    int vj = boundary_next[vi];
+    for (int i = 0; (vj >= 0) && (!is_seam_vertex[vj]) && (i < num_vertices); ++i) {
+        vj = boundary_next[vj];
+    }
+    return ((vj >= 0) && (is_seam_vertex[vj])) ? vj : -1;
+}
+
 void make_ind_coord(int index) {
     int i = index;
     coords[2 * i].coeffRef(2 * i) = 1.; 
@@ -240,8 +257,18 @@ std::vector<int> compute_feature_degrees(
     return feature_degrees;
 }
 
+// Build a basis of the uv coordinates satisfying part of the seamless constraints, by walking
+// around the boundary of the cut mesh: a seam vertex is a dependent variable, set by the seam
+// constraint of the edge the walk arrives by, when the other three vertices of that edge are set
+// and it is not at a junction of seams; it is independent otherwise.
+//
+// BE lists the boundary edges of the cut mesh that are on the boundary of the mesh, which have no
+// seam pair: the walk steps across them to the next seam vertex, which is independent. Then
+// every boundary loop of the cut mesh is walked, as a mesh with boundary need not cut to a single
+// disk. The constraints the walk does not use are eliminated afterwards.
 Eigen::SparseMatrix<double> run(
     const Eigen::MatrixXi& EE,
+    const Eigen::MatrixXi& BE,
     const Eigen::MatrixXd& uv,
     const Eigen::MatrixXi& F,
     const std::vector<int>& v_map)
@@ -262,6 +289,12 @@ Eigen::SparseMatrix<double> run(
     seam_vertices.reserve(num_vertices);
     seam_index = std::vector<int>(num_vertices, -1);
     build_seam_connectivity(EE);
+    boundary_next = std::vector<int>(num_vertices, -1);
+    for (int i = 0; i < BE.rows(); ++i)
+    {
+        boundary_next[BE(i, 0)] = BE(i, 1);
+    }
+    bool has_mesh_boundary = (BE.rows() > 0);
     for (int vi = 0; vi < num_vertices; ++vi)
     {
         if (is_seam_vertex[vi])
@@ -313,76 +346,116 @@ Eigen::SparseMatrix<double> run(
     std::vector<bool> is_set_edge(num_seam_edges, false);
     //int safety_count = 0;
 
+    // walk around the boundary loop of the cut mesh from v_start, which is set last
+    auto walk_boundary_loop = [&](int v_start) {
+        int v_curr = v_start;
+        int num_steps = 0;
+        do
+        {
+            if (v_curr < 0)
+            {
+                spdlog::warn("no leaf vertex");
+                break;
+            }
+            if (++num_steps > num_vertices + 1)
+            {
+                spdlog::warn("boundary loop of the cut mesh does not close");
+                break;
+            }
+            int e = out[v_curr];
+
+            // step across the mesh boundary, which has no seam constraint, to the next seam vertex,
+            // which is independent
+            if (e < 0)
+            {
+                v_curr = get_next_seam_vertex(v_curr);
+                if (v_curr < 0)
+                {
+                    spdlog::warn("open boundary loop in the cut mesh");
+                    break;
+                }
+                if (!is_set_vertex[v_curr])
+                {
+                    make_ind_coord(seam_index[v_curr]);
+                    is_set_vertex[v_curr] = true;
+                    seam_order[v_curr] = count;
+                    ++count;
+                }
+                continue;
+            }
+
+            // get next vertex
+            if (EE(e, 0) == v_curr) v_curr = EE(e, 1);
+            else v_curr = EE(e, 3);
+            if (is_set_vertex[v_curr]) continue;
+
+            int degree = feature_degrees[v_map[v_curr]];
+
+            if ((count_set(is_set_vertex, EE, e) != 3) || (degree != 2))
+            {
+                int index = seam_index[v_curr];
+                make_ind_coord(index);
+            }
+            else
+            {
+
+                int A2 = EE(e, 0);
+                int B2 = EE(e, 1);
+                int C2 = EE(e, 2);
+                int D2 = EE(e, 3);
+                int r = get_edge_rotation(uv, EE, e);
+
+                // get current coordinate vectors
+                CoordVector& Au = coords[2 * seam_index[A2]];
+                CoordVector& Bu = coords[2 * seam_index[B2]];
+                CoordVector& Cu = coords[2 * seam_index[C2]];
+                CoordVector& Du = coords[2 * seam_index[D2]];
+                CoordVector& Av = coords[2 * seam_index[A2] + 1];
+                CoordVector& Bv = coords[2 * seam_index[B2] + 1];
+                CoordVector& Cv = coords[2 * seam_index[C2] + 1];
+                CoordVector& Dv = coords[2 * seam_index[D2] + 1];
+
+                // build constrained values
+                if (v_curr == EE(e, 1))
+                {
+                    Bu = Au + r_mat[r](0, 0) * (Du - Cu) + r_mat[r](0, 1) * (Dv - Cv);
+                    Bv = Av + r_mat[r](1, 0) * (Du - Cu) + r_mat[r](1, 1) * (Dv - Cv);
+                }
+                else
+                {
+                    Du = Cu + r_rev[r](0, 0) * (Bu - Au) + r_rev[r](0, 1) * (Bv - Av);
+                    Dv = Cv + r_rev[r](1, 0) * (Bu - Au) + r_rev[r](1, 1) * (Bv - Av);
+                }
+
+                //if (coords[2 * seam_index[v_curr]].nonZeros() > 100)
+                if (false)
+                {
+                    coords[2 * seam_index[v_curr]].setZero();
+                    coords[2 * seam_index[v_curr] + 1].setZero();
+                    make_ind_coord(seam_index[v_curr]);
+                }
+                else
+                {
+                    is_dependent_vertex[v_curr] = true;
+                }
+            }
+
+            is_set_vertex[v_curr] = true;
+            seam_order[v_curr] = count;
+            ++count;
+        } while (v_curr != v_start);
+    };
+
+    // start at the tip of a seam; a mesh with boundary may have none, and every loop is walked
     int v_start = get_leaf_vertex(EE);
-    int v_curr = v_start;
-    do
+    if ((v_start >= 0) || (!has_mesh_boundary)) walk_boundary_loop(v_start);
+    if (has_mesh_boundary)
     {
-        if (v_curr < 0)
+        for (int vi : seam_vertices)
         {
-            spdlog::warn("no leaf vertex");
-            break;
+            if (!is_set_vertex[vi]) walk_boundary_loop(vi);
         }
-        int e = out[v_curr];
-
-        // get next vertex
-        if (EE(e, 0) == v_curr) v_curr = EE(e, 1);
-        else v_curr = EE(e, 3);
-
-        int degree = feature_degrees[v_map[v_curr]];
-
-        if ((count_set(is_set_vertex, EE, e) != 3) || (degree != 2))
-        {
-            int index = seam_index[v_curr];
-            make_ind_coord(index);
-        }
-        else
-        {
-
-            int A2 = EE(e, 0);
-            int B2 = EE(e, 1);
-            int C2 = EE(e, 2);
-            int D2 = EE(e, 3);
-            int r = get_edge_rotation(uv, EE, e);
-
-            // get current coordinate vectors
-            CoordVector& Au = coords[2 * seam_index[A2]];
-            CoordVector& Bu = coords[2 * seam_index[B2]];
-            CoordVector& Cu = coords[2 * seam_index[C2]];
-            CoordVector& Du = coords[2 * seam_index[D2]];
-            CoordVector& Av = coords[2 * seam_index[A2] + 1];
-            CoordVector& Bv = coords[2 * seam_index[B2] + 1];
-            CoordVector& Cv = coords[2 * seam_index[C2] + 1];
-            CoordVector& Dv = coords[2 * seam_index[D2] + 1];
-
-            // build constrained values
-            if (v_curr == EE(e, 1))
-            {
-                Bu = Au + r_mat[r](0, 0) * (Du - Cu) + r_mat[r](0, 1) * (Dv - Cv);
-                Bv = Av + r_mat[r](1, 0) * (Du - Cu) + r_mat[r](1, 1) * (Dv - Cv);
-            }
-            else
-            {
-                Du = Cu + r_rev[r](0, 0) * (Bu - Au) + r_rev[r](0, 1) * (Bv - Av);
-                Dv = Cv + r_rev[r](1, 0) * (Bu - Au) + r_rev[r](1, 1) * (Bv - Av);
-            }
-
-            //if (coords[2 * seam_index[v_curr]].nonZeros() > 100)
-            if (false)
-            {
-                coords[2 * seam_index[v_curr]].setZero();
-                coords[2 * seam_index[v_curr] + 1].setZero();
-                make_ind_coord(seam_index[v_curr]);
-            }
-            else
-            {
-                is_dependent_vertex[v_curr] = true;
-            }
-        }
-
-        is_set_vertex[v_curr] = true;
-        seam_order[v_curr] = count;
-        ++count;
-    } while (v_curr != v_start);
+    }
 
     while (count < num_seam_vertices)
     {
@@ -914,9 +987,107 @@ Eigen::SparseMatrix<double> build_seamless_subspace_(
     return basis;
 }
 
+// Find the edges of the cut mesh boundary that are on the boundary of the mesh: the boundary edges
+// of F that are not a side of a seam (in EE), oriented as in their face
+Eigen::MatrixXi find_mesh_boundary_edges(const Eigen::MatrixXi& F, const Eigen::MatrixXi& EE)
+{
+    std::set<std::pair<int, int>> seam_halfedges;
+    for (int e = 0; e < EE.rows(); ++e)
+    {
+        seam_halfedges.insert({EE(e, 0), EE(e, 1)});
+        seam_halfedges.insert({EE(e, 2), EE(e, 3)});
+    }
+
+    Eigen::MatrixXi TT, TTi;
+    igl::triangle_triangle_adjacency(F, TT, TTi);
+    std::vector<std::array<int, 2>> boundary_edges;
+    for (int f = 0; f < F.rows(); ++f)
+    {
+        for (int i = 0; i < 3; ++i)
+        {
+            if (TT(f, i) >= 0) continue;
+            int vi = F(f, i);
+            int vj = F(f, (i + 1) % 3);
+            if (seam_halfedges.count({vi, vj}) > 0) continue;
+            boundary_edges.push_back({vi, vj});
+        }
+    }
+
+    Eigen::MatrixXi BE(boundary_edges.size(), 2);
+    for (int i = 0; i < BE.rows(); ++i)
+    {
+        BE(i, 0) = boundary_edges[i][0];
+        BE(i, 1) = boundary_edges[i][1];
+    }
+    return BE;
+}
+
+// Add a constraint for each mesh boundary edge keeping its direction. A seamless parametrization
+// of the double of the mesh (two copies glued along the boundary, one reflected) has transitions
+// by quarter turns across the boundary, so its boundary edges are along an axis or a diagonal:
+// with use_quarter_turns, a direction within a small angle of a multiple of pi/4 is kept exactly,
+// along the axis like a feature edge (u or v constant) or along the diagonal. Any other direction,
+// and every direction without use_quarter_turns, is kept as it is.
+void add_mesh_boundary_constraints(
+    const Eigen::MatrixXi& BE,
+    const Eigen::MatrixXd& uv,
+    bool use_quarter_turns,
+    int& c,
+    std::vector<Eigen::Triplet<double>>& trips)
+{
+    typedef Eigen::Triplet<double> Trip;
+    int N = uv.rows();
+    constexpr double angle_tolerance = 1e-6;
+    for (int i = 0; i < BE.rows(); ++i)
+    {
+        int v1 = BE(i, 0);
+        int v2 = BE(i, 1);
+        Eigen::Vector2d e_ab = uv.row(v2) - uv.row(v1);
+
+        // direction modulo pi as a multiple of pi/4
+        double angle = atan2(e_ab[1], e_ab[0]);
+        double k = round(4. * angle / double(igl::PI));
+        int direction = ((static_cast<int>(k) % 4) + 4) % 4;
+        bool is_quarter_turn = (std::abs(angle - k * double(igl::PI) / 4.) < angle_tolerance);
+        if ((use_quarter_turns) && (is_quarter_turn) && (direction == 0))
+        {
+            // along u: constant v
+            trips.push_back(Trip(c, v1 + N, -1));
+            trips.push_back(Trip(c, v2 + N, 1));
+        }
+        else if ((use_quarter_turns) && (is_quarter_turn) && (direction == 2))
+        {
+            // along v: constant u
+            trips.push_back(Trip(c, v1, -1));
+            trips.push_back(Trip(c, v2, 1));
+        }
+        else if ((use_quarter_turns) && (is_quarter_turn))
+        {
+            // along a diagonal: (1, 1) (direction 1) keeps u - v constant, (-1, 1) keeps u + v
+            double sign = (direction == 1) ? -1. : 1.;
+            trips.push_back(Trip(c, v1, -1));
+            trips.push_back(Trip(c, v2, 1));
+            trips.push_back(Trip(c, v1 + N, -sign));
+            trips.push_back(Trip(c, v2 + N, sign));
+        }
+        else
+        {
+            // keep the direction: no change along its normal
+            Eigen::Vector2d normal(-e_ab[1], e_ab[0]);
+            normal /= normal.norm();
+            trips.push_back(Trip(c, v1, -normal[0]));
+            trips.push_back(Trip(c, v2, normal[0]));
+            trips.push_back(Trip(c, v1 + N, -normal[1]));
+            trips.push_back(Trip(c, v2 + N, normal[1]));
+        }
+        c += 1;
+    }
+}
+
 void buildAeq(
     const Eigen::MatrixXi& EE,
     const Eigen::MatrixXi& FE,
+    const Eigen::MatrixXi& BE,
     const Eigen::MatrixXd& uv,
     const Eigen::MatrixXi& F,
     Eigen::SparseMatrix<double>& Aeq,
@@ -932,8 +1103,9 @@ void buildAeq(
     auto [min_v_diffs, min_v_diff_ids, min_v_diff_next_ids] = find_u_aligned_edges(uv, F);
     int num_components = min_v_diffs.size();
 
+    // (the directions of the features and of the mesh boundary fix the rotation)
     int n_fix_dof;
-    bool fix_rotation = ((fes == 0) && (!is_field_aligned));
+    bool fix_rotation = ((fes == 0) && (BE.rows() == 0) && (!is_field_aligned));
     if (fix_rotation)
     {
         n_fix_dof = 3 * num_components;
@@ -1057,13 +1229,17 @@ void buildAeq(
             }
         }
     }
-    Aeq.resize(2 * m + n_fix_dof + fes, uv.rows() * 2);
+
+    // mesh boundary edge constraints
+    add_mesh_boundary_constraints(BE, uv, true, c, trips);
+    Aeq.resize(2 * m + n_fix_dof + fes + BE.rows(), uv.rows() * 2);
     Aeq.setFromTriplets(trips.begin(), trips.end());
 }
 
 void build_free_cone_Aeq(
     const Eigen::MatrixXi& EE,
     const Eigen::MatrixXi& FE,
+    const Eigen::MatrixXi& BE,
     const Eigen::MatrixXd& uv,
     const Eigen::MatrixXi& F,
     Eigen::SparseMatrix<double>& Aeq,
@@ -1079,8 +1255,9 @@ void build_free_cone_Aeq(
     auto [min_v_diffs, min_v_diff_ids, min_v_diff_next_ids] = find_u_aligned_edges(uv, F);
     int num_components = min_v_diffs.size();
 
+    // (the directions of the features and of the mesh boundary fix the rotation)
     int n_fix_dof;
-    bool fix_rotation = ((fes == 0) && (!is_field_aligned));
+    bool fix_rotation = ((fes == 0) && (BE.rows() == 0) && (!is_field_aligned));
     if (fix_rotation)
     {
         n_fix_dof = 3 * num_components;
@@ -1187,7 +1364,10 @@ void build_free_cone_Aeq(
             c += 1;
         }
     }
-    Aeq.resize(2 * m + n_fix_dof + fes, uv.rows() * 2);
+
+    // mesh boundary edge constraints, keeping the free directions
+    add_mesh_boundary_constraints(BE, uv, false, c, trips);
+    Aeq.resize(2 * m + n_fix_dof + fes + BE.rows(), uv.rows() * 2);
     Aeq.setFromTriplets(trips.begin(), trips.end());
 }
 
@@ -1363,16 +1543,24 @@ void ExtremeOpt::do_optimization(json& opt_log)
     // compute gradient operator, using regularized triangles if area is below threshold
     get_grad_op(V, F, G, min_rel_area);
 
+    // the edges of the mesh boundary, if any, which have no seam constraint
+    Eigen::MatrixXi BE(0, 2);
+    if (m_params.with_cons)
+    {
+        BE = find_mesh_boundary_edges(F, EE);
+        if (BE.rows() > 0) spdlog::info("{} mesh boundary edges keep their direction", BE.rows());
+    }
+
     bool is_field_aligned = (m_params.alignment_weight > 1e-12);
     std::vector<double> rhs;
     if (m_params.fix_boundary)
     {
         //build_fixed_boundary_constraints(EE, FE, uv, F, Aeq, rhs);
-        build_free_cone_Aeq(EE, FE, uv, F, Aeq, is_field_aligned);
+        build_free_cone_Aeq(EE, FE, BE, uv, F, Aeq, is_field_aligned);
     }
     else
     {
-        buildAeq(EE, FE, uv, F, Aeq, is_field_aligned);
+        buildAeq(EE, FE, BE, uv, F, Aeq, is_field_aligned);
     }
     buildBeq(ME, uv, Beq);
     AeqT = Aeq.transpose();
@@ -1384,7 +1572,7 @@ void ExtremeOpt::do_optimization(json& opt_log)
         if (m_params.precompute_seamless)
         {
             SeamlessSubspaceGenerator seamless_subspace_generator;
-            Eigen::SparseMatrix<double> Q1 = seamless_subspace_generator.run(EE, uv, F, v_map);
+            Eigen::SparseMatrix<double> Q1 = seamless_subspace_generator.run(EE, BE, uv, F, v_map);
             //seamless_subspace_generator.view(V, F, uv, v_map);
             spdlog::info("partially reduced system matrix has {} nonzeros", Q1.nonZeros());
             Eigen::SparseMatrix<double> Ared = Aeq * Q1;
