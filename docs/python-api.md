@@ -92,6 +92,9 @@ metric: 13312 -> 13322 faces
 `penner.parametrize_seamless(V, F, field_params, alg_params)` does both steps in one call, and
 returns `V_r, F_r, uv_r, FT_r, Du, Dv`: the parametrization, and the field's directions on the
 refined faces, which the uv optimization (`penner.optimize_seamless_parameterization`) takes.
+Its settings, `penner.SymDirParameters()`, are by default those the tools' `--optimize` uses
+(`apps/symdir.json`). Every field can be set, or `penner.load_parameters(path)` reads them from
+a json file.
 
 On the genus 3 surface, `seamless.obj` is byte for byte the file the tools write; the
 [seamless tutorial](tutorials/seamless.md) explains the steps.

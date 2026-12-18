@@ -6,6 +6,7 @@
 #include <igl/predicates/orient2d.h>
 #include <igl/writeOBJ.h>
 #include <algorithm>
+#include <stdexcept>
 #include <igl/grad.h>
 #include "ExtremeOpt.h"
 #include "energy.h"
@@ -880,6 +881,17 @@ Eigen::VectorXd compute_lbfgs_direction(
 
 double ExtremeOpt::smooth_global(bool& failed, std::vector<HessianStats>& hessian_log)
 {
+    // Only the gradient and L-BFGS directions (with use_rref and no misaligned edges) work
+    // without the Hessian; the Newton directions would read an empty one.
+    bool needs_hessian = (ME.rows() > 0) || (!m_params.use_rref) ||
+                         ((m_params.solver_type != "gradient") && (m_params.solver_type != "LBFGS"));
+    if ((needs_hessian) && (!m_params.do_newton))
+    {
+        throw std::invalid_argument(
+            "do_newton = false needs solver_type \"gradient\" or \"LBFGS\", use_rref and no "
+            "misaligned edges: the other directions are Newton directions");
+    }
+
     Eigen::MatrixXd uv;
     export_uv(uv);
     Eigen::MatrixXd Guv = Grad * uv;
