@@ -121,6 +121,13 @@ def test_field_solvers(tmp_path, method, field_solver):
                field_solver=field_solver, log_level="warn")
     output = "mesh.ffield" if method == "intrinsic" else "mesh_Th_hat"
     assert (tmp_path / output).exists()
+    if method == "nrosy":
+        count, order, *vectors = (tmp_path / "mesh.rosy").read_text().splitlines()
+        faces = sum(line.startswith("f ") for line in (tmp_path / "mesh.obj").read_text().splitlines())
+        assert int(count) == len(vectors) == faces
+        assert order == "4"
+        assert all(len(row.split()) == 3 for row in vectors)
+        assert (tmp_path / "mesh_kappa_hat").is_file()
 
 
 @pytest.mark.skipif(penner.features["comiso"], reason="built with CoMISo")

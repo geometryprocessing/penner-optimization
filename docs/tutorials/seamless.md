@@ -116,7 +116,7 @@ page shows how to check that the two sides of every seam match up to a quarter t
 
 | Option | Effect |
 |---|---|
-| `generate_field --method nrosy` | libigl's N-RoSy field instead, written as cone angles (`_Th_hat`) and a rotation form (`_kappa_hat`); pass them as `parametrize_seamless --cones ... --field ...`. |
+| `generate_field --method nrosy` | Use `--cones mesh_Th_hat --field mesh.rosy` for UV optimization. The rotation form `mesh_kappa_hat` remains available for parametrization alone. |
 | `--optimize` | Optimize the uv coordinates for the symmetric Dirichlet energy afterwards, keeping them seamless. |
 | `--error_eps`, `--max_itr` | Newton's stopping criteria. |
 | `--solver cholmod` | SuiteSparse's solver instead of Eigen's LDLT; results are not reproducible bit for bit. |
