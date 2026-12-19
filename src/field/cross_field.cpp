@@ -155,22 +155,18 @@ void write_rosy_field(
     const Eigen::MatrixXd& reference_field,
     const Eigen::VectorXd& theta)
 {
-    Eigen::MatrixXd rosy_field = generate_vector_field(V, F, reference_field, theta);
+    write_rosy_field(output_filename, generate_vector_field(V, F, reference_field, theta));
+}
 
+void write_rosy_field(const std::string& output_filename, const Eigen::MatrixXd& rosy_field)
+{
     std::ofstream field_file(output_filename, std::ios::out | std::ios::trunc);
-    field_file << F.rows() << std::endl;
-    field_file << "4" << std::endl;
-    for (int f = 0; f < F.rows(); ++f)
-    {
-        for (int j : {0 , 1, 2})
-        {
-            field_file << std::fixed << std::setprecision(17) << rosy_field(f, j) << " ";
-        }
-
-        field_file << std::endl;
+    field_file << rosy_field.rows() << "\n4\n" << std::setprecision(17);
+    for (Eigen::Index f = 0; f < rosy_field.rows(); ++f) {
+        field_file << rosy_field(f, 0) << ' ' << rosy_field(f, 1) << ' ' << rosy_field(f, 2) << '\n';
     }
-
     field_file.close();
+    if (!field_file) throw std::runtime_error("Cannot write rosy field " + output_filename);
 }
 
 

@@ -63,6 +63,9 @@ void write_cross_field(
  */
 Eigen::MatrixXd load_rosy_field(const std::string& input_filename);
 
+/// Serialize one representative 3D direction per face without changing its basis.
+void write_rosy_field(const std::string& output_filename, const Eigen::MatrixXd& rosy_field);
+
 /**
  * @brief Write a rotationally symmetric rosy field to file.
  * 

@@ -21,7 +21,7 @@ struct GenerateFieldOptions
     std::string input_dir = "./";
     std::string output_dir = "./";
     /// "intrinsic": intrinsic frame field, writes <mesh>.obj and <mesh>.ffield.
-    /// "nrosy": libigl N-RoSy field, writes <mesh>.obj, <mesh>_Th_hat (cone angles)
+    /// "nrosy": libigl N-RoSy field, writes <mesh>.obj, <mesh>.rosy, <mesh>_Th_hat (cone angles)
     /// and <mesh>_kappa_hat (rotation form), as consumed by parametrize_seamless.
     std::string method = "intrinsic";
     /// mixed-integer solver of the field: "polysolve" (MIT), or "comiso" in builds with

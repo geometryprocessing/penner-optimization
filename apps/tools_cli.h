@@ -30,7 +30,7 @@ inline void add_options(CLI::App& app, GenerateFieldOptions& o)
     app.add_option(
            "--method",
            o.method,
-           "intrinsic: frame field (.ffield); nrosy: libigl N-RoSy field (_Th_hat, _kappa_hat)")
+           "intrinsic: frame field (.ffield); nrosy: libigl N-RoSy field (.rosy, _Th_hat, _kappa_hat)")
         ->check(CLI::IsMember({"intrinsic", "nrosy"}));
     app.add_option(
            "--field_solver",
