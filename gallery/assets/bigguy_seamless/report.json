@@ -1,7 +1,7 @@
 {
   "pipeline": "seamless",
   "mesh": "data/organic/bigguy.obj",
-  "seconds": 2.9,
+  "seconds": 3.8,
   "views": {
     "input": {
       "vertices": 6786,

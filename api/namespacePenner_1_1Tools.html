@@ -100,17 +100,38 @@ $(document).ready(function(){initNavTree('namespacePenner_1_1Tools.html',''); in
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structPenner_1_1Tools_1_1AlignedFieldInput.html">AlignedFieldInput</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="namespacePenner_1_1Feature.html">Feature</a> edges and a field for parameterize_aligned, as it reads them with use_existing_field.  <a href="structPenner_1_1Tools_1_1AlignedFieldInput.html#details">More...</a><br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structPenner_1_1Tools_1_1FrameField.html">FrameField</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A frame field, as a .ffield file holds it (see Field::load_frame_field): a reference direction per face (#F x 3), the angle of the cross from it (#F), the rotation of the reference directions across each face corner's opposite edge (#F x 3) and the period jumps (#F x 3).  <a href="structPenner_1_1Tools_1_1FrameField.html#details">More...</a><br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structPenner_1_1Tools_1_1GenerateAlignedFieldOptions.html">GenerateAlignedFieldOptions</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Options for generate_aligned_field: refine a mesh along sharp features and generate a feature-aligned cross field.  <a href="structPenner_1_1Tools_1_1GenerateAlignedFieldOptions.html#details">More...</a><br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structPenner_1_1Tools_1_1GenerateAlignedFieldResult.html">GenerateAlignedFieldResult</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Outputs of generate_aligned_field: the refined mesh (&lt;mesh&gt;.obj), its feature edges (&lt;mesh&gt;_features) and hard feature edges (&lt;mesh&gt;_hard_features) as #E x 2 vertex pairs, the aligned field (&lt;mesh&gt;.ffield) and the input face of each refined face (&lt;mesh&gt;_fn_to_f_field).  <a href="structPenner_1_1Tools_1_1GenerateAlignedFieldResult.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structPenner_1_1Tools_1_1GenerateFieldOptions.html">GenerateFieldOptions</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Options for generate_field: smooth cross field for a closed mesh.  <a href="structPenner_1_1Tools_1_1GenerateFieldOptions.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structPenner_1_1Tools_1_1GenerateFieldResult.html">GenerateFieldResult</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Outputs of generate_field: the mesh (&lt;mesh&gt;.obj) and, for method "intrinsic", frame_field (&lt;mesh&gt;.ffield), or for "nrosy", rosy_field (&lt;mesh&gt;.rosy), kappa_hat and Th_hat.  <a href="structPenner_1_1Tools_1_1GenerateFieldResult.html#details">More...</a><br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structPenner_1_1Tools_1_1ParameterizeAlignedOptions.html">ParameterizeAlignedOptions</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Options for parameterize_aligned: feature-aligned seamless parametrization.  <a href="structPenner_1_1Tools_1_1ParameterizeAlignedOptions.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structPenner_1_1Tools_1_1ParameterizeAlignedResult.html">ParameterizeAlignedResult</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Outputs of parameterize_aligned: the parametrized mesh (&lt;name&gt;_opt.obj), its feature edges as #E x 2 vertex pairs (the "l" lines of &lt;name&gt;_opt.obj), the field on it (&lt;name&gt;.ffield), the face of the mesh V, F of each of its faces (&lt;name&gt;_fn_to_f), the face of the mesh before feature refinement (&lt;name&gt;_fn_to_f_para; the same as fn_to_f with an existing field) and the corners at uv cones (&lt;name&gt;_uv_cone_corners, <a class="el" href="structPenner_1_1Tools_1_1ParameterizeAlignedResult.html#ab58b8ff7f36bfa7e0d6ca8af4a982f7c">F</a> x 3, 1 at a cone).  <a href="structPenner_1_1Tools_1_1ParameterizeAlignedResult.html#details">More...</a><br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structPenner_1_1Tools_1_1ParametrizeSeamlessOptions.html">ParametrizeSeamlessOptions</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Options for parametrize_seamless: seamless parametrization with prescribed cones and rotation form.  <a href="structPenner_1_1Tools_1_1ParametrizeSeamlessOptions.html#details">More...</a><br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structPenner_1_1Tools_1_1ParametrizeSeamlessResult.html">ParametrizeSeamlessResult</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Outputs of parametrize_seamless: the parametrized mesh (&lt;mesh&gt;&lt;output_suffix&gt;.obj), the input face of each of its faces (&lt;mesh&gt;_fn_to_f_para), the optimized metric coordinates (optimized_metric_coords), and, if the tool writes them, the field on the parametrized mesh (&lt;mesh&gt;.ffield; with write_field, unless the field is a rotation form) and the overlay mesh (&lt;mesh&gt;_overlay.obj; with write_overlay).  <a href="structPenner_1_1Tools_1_1ParametrizeSeamlessResult.html#details">More...</a><br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structPenner_1_1Tools_1_1SeamlessFieldInput.html">SeamlessFieldInput</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">The field and cone angles of parametrize_seamless, as its &ndash;field and &ndash;cones files give them.  <a href="structPenner_1_1Tools_1_1SeamlessFieldInput.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
@@ -130,10 +151,58 @@ Functions</h2></td></tr>
 <tr class="memitem:a9c2dde49274d30e5c170fdc3295b7707" id="r_a9c2dde49274d30e5c170fdc3295b7707"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacePenner_1_1Tools.html#a9c2dde49274d30e5c170fdc3295b7707">parameterize_aligned</a> (const <a class="el" href="structPenner_1_1Tools_1_1ParameterizeAlignedOptions.html">ParameterizeAlignedOptions</a> &amp;options)</td></tr>
 <tr class="memdesc:a9c2dde49274d30e5c170fdc3295b7707"><td class="mdescLeft">&#160;</td><td class="mdescRight">Writes &lt;name&gt;_opt.obj (mesh with uv and feature lines), &lt;name&gt;.ffield, &lt;name&gt;_fn_to_f (face of the input mesh), &lt;name&gt;_fn_to_f_para (face of the mesh before feature refinement; same as _fn_to_f with use_existing_field) and &lt;name&gt;_uv_cone_corners.  <br /></td></tr>
 <tr class="separator:a9c2dde49274d30e5c170fdc3295b7707"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a208cbbd236bb04475bfd1512abfe37b5" id="r_a208cbbd236bb04475bfd1512abfe37b5"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structPenner_1_1Tools_1_1GenerateFieldResult.html">GenerateFieldResult</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacePenner_1_1Tools.html#a208cbbd236bb04475bfd1512abfe37b5">generate_field</a> (const Eigen::MatrixXd &amp;V, const Eigen::MatrixXi &amp;F, const <a class="el" href="structPenner_1_1Tools_1_1GenerateFieldOptions.html">GenerateFieldOptions</a> &amp;options)</td></tr>
+<tr class="memdesc:a208cbbd236bb04475bfd1512abfe37b5"><td class="mdescLeft">&#160;</td><td class="mdescRight">generate_field on the mesh V, F (#V x 3 positions, #F x 3 triangles).  <br /></td></tr>
+<tr class="separator:a208cbbd236bb04475bfd1512abfe37b5"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:abb127617e9242476803ad2ab1f1f4b9e" id="r_abb127617e9242476803ad2ab1f1f4b9e"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structPenner_1_1Tools_1_1ParametrizeSeamlessResult.html">ParametrizeSeamlessResult</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacePenner_1_1Tools.html#abb127617e9242476803ad2ab1f1f4b9e">parametrize_seamless</a> (const Eigen::MatrixXd &amp;V, const Eigen::MatrixXi &amp;F, const <a class="el" href="structPenner_1_1Tools_1_1SeamlessFieldInput.html">SeamlessFieldInput</a> &amp;field, const <a class="el" href="structPenner_1_1Tools_1_1ParametrizeSeamlessOptions.html">ParametrizeSeamlessOptions</a> &amp;options)</td></tr>
+<tr class="memdesc:abb127617e9242476803ad2ab1f1f4b9e"><td class="mdescLeft">&#160;</td><td class="mdescRight">parametrize_seamless on the mesh V, F with the given field.  <br /></td></tr>
+<tr class="separator:abb127617e9242476803ad2ab1f1f4b9e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a47179387b51f4af47879e8cf5b258d46" id="r_a47179387b51f4af47879e8cf5b258d46"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structPenner_1_1Tools_1_1GenerateAlignedFieldResult.html">GenerateAlignedFieldResult</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacePenner_1_1Tools.html#a47179387b51f4af47879e8cf5b258d46">generate_aligned_field</a> (const Eigen::MatrixXd &amp;V, const Eigen::MatrixXi &amp;F, const <a class="el" href="structPenner_1_1Tools_1_1GenerateAlignedFieldOptions.html">GenerateAlignedFieldOptions</a> &amp;options)</td></tr>
+<tr class="memdesc:a47179387b51f4af47879e8cf5b258d46"><td class="mdescLeft">&#160;</td><td class="mdescRight">generate_aligned_field on the mesh V, F.  <br /></td></tr>
+<tr class="separator:a47179387b51f4af47879e8cf5b258d46"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a11d83b822bf22d33a4cc22aaa962d0eb" id="r_a11d83b822bf22d33a4cc22aaa962d0eb"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structPenner_1_1Tools_1_1ParameterizeAlignedResult.html">ParameterizeAlignedResult</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacePenner_1_1Tools.html#a11d83b822bf22d33a4cc22aaa962d0eb">parameterize_aligned</a> (const Eigen::MatrixXd &amp;V, const Eigen::MatrixXi &amp;F, const std::optional&lt; <a class="el" href="structPenner_1_1Tools_1_1AlignedFieldInput.html">AlignedFieldInput</a> &gt; &amp;field, const <a class="el" href="structPenner_1_1Tools_1_1ParameterizeAlignedOptions.html">ParameterizeAlignedOptions</a> &amp;options)</td></tr>
+<tr class="memdesc:a11d83b822bf22d33a4cc22aaa962d0eb"><td class="mdescLeft">&#160;</td><td class="mdescRight">parameterize_aligned on the mesh V, F: with the given feature edges and field (as with use_existing_field), or, without them, with features and a field generated here (as without).  <br /></td></tr>
+<tr class="separator:a11d83b822bf22d33a4cc22aaa962d0eb"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <h2 class="groupheader">Function Documentation</h2>
+<a id="a47179387b51f4af47879e8cf5b258d46" name="a47179387b51f4af47879e8cf5b258d46"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a47179387b51f4af47879e8cf5b258d46">&#9670;&#160;</a></span>generate_aligned_field() <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structPenner_1_1Tools_1_1GenerateAlignedFieldResult.html">GenerateAlignedFieldResult</a> Penner::Tools::generate_aligned_field </td>
+          <td>(</td>
+          <td class="paramtype">const Eigen::MatrixXd &amp;&#160;</td>
+          <td class="paramname"><em>V</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const Eigen::MatrixXi &amp;&#160;</td>
+          <td class="paramname"><em>F</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structPenner_1_1Tools_1_1GenerateAlignedFieldOptions.html">GenerateAlignedFieldOptions</a> &amp;&#160;</td>
+          <td class="paramname"><em>options</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>generate_aligned_field on the mesh V, F. </p>
+
+</div>
+</div>
 <a id="a920a52ff0cd10e7918d478e853c8522e" name="a920a52ff0cd10e7918d478e853c8522e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a920a52ff0cd10e7918d478e853c8522e">&#9670;&#160;</a></span>generate_aligned_field()</h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a920a52ff0cd10e7918d478e853c8522e">&#9670;&#160;</a></span>generate_aligned_field() <span class="overload">[2/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -152,8 +221,44 @@ Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="a208cbbd236bb04475bfd1512abfe37b5" name="a208cbbd236bb04475bfd1512abfe37b5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a208cbbd236bb04475bfd1512abfe37b5">&#9670;&#160;</a></span>generate_field() <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structPenner_1_1Tools_1_1GenerateFieldResult.html">GenerateFieldResult</a> Penner::Tools::generate_field </td>
+          <td>(</td>
+          <td class="paramtype">const Eigen::MatrixXd &amp;&#160;</td>
+          <td class="paramname"><em>V</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const Eigen::MatrixXi &amp;&#160;</td>
+          <td class="paramname"><em>F</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structPenner_1_1Tools_1_1GenerateFieldOptions.html">GenerateFieldOptions</a> &amp;&#160;</td>
+          <td class="paramname"><em>options</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>generate_field on the mesh V, F (#V x 3 positions, #F x 3 triangles). </p>
+
+</div>
+</div>
 <a id="a20a5f91bac378de8c7e90c36abab6b3e" name="a20a5f91bac378de8c7e90c36abab6b3e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a20a5f91bac378de8c7e90c36abab6b3e">&#9670;&#160;</a></span>generate_field()</h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a20a5f91bac378de8c7e90c36abab6b3e">&#9670;&#160;</a></span>generate_field() <span class="overload">[2/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -193,8 +298,50 @@ Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="a11d83b822bf22d33a4cc22aaa962d0eb" name="a11d83b822bf22d33a4cc22aaa962d0eb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a11d83b822bf22d33a4cc22aaa962d0eb">&#9670;&#160;</a></span>parameterize_aligned() <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structPenner_1_1Tools_1_1ParameterizeAlignedResult.html">ParameterizeAlignedResult</a> Penner::Tools::parameterize_aligned </td>
+          <td>(</td>
+          <td class="paramtype">const Eigen::MatrixXd &amp;&#160;</td>
+          <td class="paramname"><em>V</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const Eigen::MatrixXi &amp;&#160;</td>
+          <td class="paramname"><em>F</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::optional&lt; <a class="el" href="structPenner_1_1Tools_1_1AlignedFieldInput.html">AlignedFieldInput</a> &gt; &amp;&#160;</td>
+          <td class="paramname"><em>field</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structPenner_1_1Tools_1_1ParameterizeAlignedOptions.html">ParameterizeAlignedOptions</a> &amp;&#160;</td>
+          <td class="paramname"><em>options</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>parameterize_aligned on the mesh V, F: with the given feature edges and field (as with use_existing_field), or, without them, with features and a field generated here (as without). </p>
+
+</div>
+</div>
 <a id="a9c2dde49274d30e5c170fdc3295b7707" name="a9c2dde49274d30e5c170fdc3295b7707"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a9c2dde49274d30e5c170fdc3295b7707">&#9670;&#160;</a></span>parameterize_aligned()</h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a9c2dde49274d30e5c170fdc3295b7707">&#9670;&#160;</a></span>parameterize_aligned() <span class="overload">[2/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -213,8 +360,50 @@ Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="abb127617e9242476803ad2ab1f1f4b9e" name="abb127617e9242476803ad2ab1f1f4b9e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abb127617e9242476803ad2ab1f1f4b9e">&#9670;&#160;</a></span>parametrize_seamless() <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structPenner_1_1Tools_1_1ParametrizeSeamlessResult.html">ParametrizeSeamlessResult</a> Penner::Tools::parametrize_seamless </td>
+          <td>(</td>
+          <td class="paramtype">const Eigen::MatrixXd &amp;&#160;</td>
+          <td class="paramname"><em>V</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const Eigen::MatrixXi &amp;&#160;</td>
+          <td class="paramname"><em>F</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structPenner_1_1Tools_1_1SeamlessFieldInput.html">SeamlessFieldInput</a> &amp;&#160;</td>
+          <td class="paramname"><em>field</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structPenner_1_1Tools_1_1ParametrizeSeamlessOptions.html">ParametrizeSeamlessOptions</a> &amp;&#160;</td>
+          <td class="paramname"><em>options</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>parametrize_seamless on the mesh V, F with the given field. </p>
+
+</div>
+</div>
 <a id="a4f6caed28b079e785d0750bd0f9b0167" name="a4f6caed28b079e785d0750bd0f9b0167"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a4f6caed28b079e785d0750bd0f9b0167">&#9670;&#160;</a></span>parametrize_seamless()</h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a4f6caed28b079e785d0750bd0f9b0167">&#9670;&#160;</a></span>parametrize_seamless() <span class="overload">[2/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">

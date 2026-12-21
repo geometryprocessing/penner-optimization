@@ -1,7 +1,7 @@
 {
   "pipeline": "seamless",
   "mesh": "tests/data/organic/genus3.obj",
-  "seconds": 1.6,
+  "seconds": 2.1,
   "views": {
     "input": {
       "vertices": 6652,

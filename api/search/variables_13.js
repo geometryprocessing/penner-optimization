@@ -23,5 +23,8 @@ var searchData=
   ['use_5funiform_5fbc_20',['use_uniform_bc',['../structPenner_1_1Tools_1_1ParameterizeAlignedOptions.html#a422301a44d32d1e8f8224219e2c24f8c',1,'Penner::Tools::ParameterizeAlignedOptions']]],
   ['use_5funiform_5foverlay_21',['use_uniform_overlay',['../structPenner_1_1Resolution_1_1ScalableConfig.html#ad97ae7d9b2b90ef6332c7ab3e232ffba',1,'Penner::Resolution::ScalableConfig']]],
   ['use_5funiform_5foverlay_5fedges_22',['use_uniform_overlay_edges',['../classPenner_1_1Resolution_1_1SimplificationOverlayMesh.html#aa4cf6e4269b7aa6dd1b3e9f80de28586',1,'Penner::Resolution::SimplificationOverlayMesh']]],
-  ['use_5fzero_5flengths_23',['use_zero_lengths',['../classPenner_1_1Resolution_1_1SimplificationOverlayMesh.html#a6a48468c57219474340806a054397172',1,'Penner::Resolution::SimplificationOverlayMesh']]]
+  ['use_5fzero_5flengths_23',['use_zero_lengths',['../classPenner_1_1Resolution_1_1SimplificationOverlayMesh.html#a6a48468c57219474340806a054397172',1,'Penner::Resolution::SimplificationOverlayMesh']]],
+  ['uv_24',['uv',['../structPenner_1_1Tools_1_1ParametrizeSeamlessResult.html#add2c40070c0d07fce4fe6c75c27b3d01',1,'Penner::Tools::ParametrizeSeamlessResult::uv'],['../structPenner_1_1Tools_1_1ParameterizeAlignedResult.html#a8b2fae829ca9ef2873fff4692b12fd71',1,'Penner::Tools::ParameterizeAlignedResult::uv']]],
+  ['uv_5fcone_5fcorners_25',['uv_cone_corners',['../structPenner_1_1Tools_1_1ParameterizeAlignedResult.html#ad39a5bad10b3f4a823e74d2534cebb0d',1,'Penner::Tools::ParameterizeAlignedResult']]],
+  ['uv_5foverlay_26',['uv_overlay',['../structPenner_1_1Tools_1_1ParametrizeSeamlessResult.html#a1bd593052ee6e2654b99e4a83d8b166e',1,'Penner::Tools::ParametrizeSeamlessResult']]]
 ];

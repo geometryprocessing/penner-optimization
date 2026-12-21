@@ -1,6 +1,7 @@
 var hierarchy =
 [
     [ "AlgorithmParameters", "structAlgorithmParameters.html", null ],
+    [ "Penner::Tools::AlignedFieldInput", "structPenner_1_1Tools_1_1AlignedFieldInput.html", null ],
     [ "Penner::Feature::AlignedMetricGenerator", "classPenner_1_1Feature_1_1AlignedMetricGenerator.html", null ],
     [ "Penner::Feature::AngleConstraintMatrixRelaxer", "classPenner_1_1Feature_1_1AngleConstraintMatrixRelaxer.html", null ],
     [ "Penner::Holonomy::BoundaryBasisGenerator", "classPenner_1_1Holonomy_1_1BoundaryBasisGenerator.html", null ],
@@ -49,8 +50,11 @@ var hierarchy =
         [ "Penner::PrimalCotree", "classPenner_1_1PrimalCotree.html", null ]
       ] ]
     ] ],
+    [ "Penner::Tools::FrameField", "structPenner_1_1Tools_1_1FrameField.html", null ],
     [ "Penner::Tools::GenerateAlignedFieldOptions", "structPenner_1_1Tools_1_1GenerateAlignedFieldOptions.html", null ],
+    [ "Penner::Tools::GenerateAlignedFieldResult", "structPenner_1_1Tools_1_1GenerateAlignedFieldResult.html", null ],
     [ "Penner::Tools::GenerateFieldOptions", "structPenner_1_1Tools_1_1GenerateFieldOptions.html", null ],
+    [ "Penner::Tools::GenerateFieldResult", "structPenner_1_1Tools_1_1GenerateFieldResult.html", null ],
     [ "Penner::Resolution::GeodesicFlipper", "classPenner_1_1Resolution_1_1GeodesicFlipper.html", null ],
     [ "Penner::Resolution::GeodesicPath", "classPenner_1_1Resolution_1_1GeodesicPath.html", null ],
     [ "Penner::Resolution::HalfedgeMesh", "classPenner_1_1Resolution_1_1HalfedgeMesh.html", [
@@ -94,7 +98,9 @@ var hierarchy =
     ] ],
     [ "Penner::Resolution::SimplificationOverlayMesh::OverlayStructure", "structPenner_1_1Resolution_1_1SimplificationOverlayMesh_1_1OverlayStructure.html", null ],
     [ "Penner::Tools::ParameterizeAlignedOptions", "structPenner_1_1Tools_1_1ParameterizeAlignedOptions.html", null ],
+    [ "Penner::Tools::ParameterizeAlignedResult", "structPenner_1_1Tools_1_1ParameterizeAlignedResult.html", null ],
     [ "Penner::Tools::ParametrizeSeamlessOptions", "structPenner_1_1Tools_1_1ParametrizeSeamlessOptions.html", null ],
+    [ "Penner::Tools::ParametrizeSeamlessResult", "structPenner_1_1Tools_1_1ParametrizeSeamlessResult.html", null ],
     [ "Penner::Resolution::PathStraightener", "classPenner_1_1Resolution_1_1PathStraightener.html", null ],
     [ "Penner::Resolution::VoronoiOverlayMesh::PathTracer", "classPenner_1_1Resolution_1_1VoronoiOverlayMesh_1_1PathTracer.html", [
       [ "Penner::Resolution::VoronoiOverlayMesh::PathTracerCommonList", "classPenner_1_1Resolution_1_1VoronoiOverlayMesh_1_1PathTracerCommonList.html", null ],
@@ -108,6 +114,7 @@ var hierarchy =
     [ "Penner::Resolution::ResolutionMetricGenerator", "classPenner_1_1Resolution_1_1ResolutionMetricGenerator.html", null ],
     [ "Penner::Field::Rounder", "classPenner_1_1Field_1_1Rounder.html", null ],
     [ "Penner::Resolution::ScalableConfig", "structPenner_1_1Resolution_1_1ScalableConfig.html", null ],
+    [ "Penner::Tools::SeamlessFieldInput", "structPenner_1_1Tools_1_1SeamlessFieldInput.html", null ],
     [ "Penner::Resolution::Simplifier", "classPenner_1_1Resolution_1_1Simplifier.html", [
       [ "Penner::Resolution::OverlaySimplifier", "classPenner_1_1Resolution_1_1OverlaySimplifier.html", null ],
       [ "Penner::Resolution::SimplificationOverlaySimplifier", "classPenner_1_1Resolution_1_1SimplificationOverlaySimplifier.html", null ]

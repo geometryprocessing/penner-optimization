@@ -1,7 +1,5 @@
 var searchData=
 [
-  ['ve_0',['VE',['../classPenner_1_1Resolution_1_1SimplificationOverlayMesh.html#a79db401e30c03f3053250109e90d22b0aa99877f71bd9b0fa0159103dbedb5c0f',1,'Penner::Resolution::SimplificationOverlayMesh']]],
-  ['vertex_1',['Vertex',['../structPenner_1_1Resolution_1_1SurfacePoint.html#a95555e45561ce527b340295841fe2163ab22b929ba52471a02d18bb3a4e4472e6',1,'Penner::Resolution::SurfacePoint']]],
-  ['vf_2',['VF',['../classPenner_1_1Resolution_1_1SimplificationOverlayMesh.html#a79db401e30c03f3053250109e90d22b0af7418a2d329fe5b71c39192049094cf9',1,'Penner::Resolution::SimplificationOverlayMesh']]],
-  ['vv_3',['VV',['../classPenner_1_1Resolution_1_1SimplificationOverlayMesh.html#a79db401e30c03f3053250109e90d22b0ac0055fa4cdc19a2690bfee3643413a7d',1,'Penner::Resolution::SimplificationOverlayMesh']]]
+  ['rosy_5ffield_0',['rosy_field',['../structPenner_1_1Tools_1_1SeamlessFieldInput.html#aa1a21014211ec1ee51e3a6c840c129e9a58de421bff78f6d20f8893e3c22b0eb2',1,'Penner::Tools::SeamlessFieldInput']]],
+  ['rotation_5fform_1',['rotation_form',['../structPenner_1_1Tools_1_1SeamlessFieldInput.html#aa1a21014211ec1ee51e3a6c840c129e9a5651ff91c97c1764d820503083460bea',1,'Penner::Tools::SeamlessFieldInput']]]
 ];

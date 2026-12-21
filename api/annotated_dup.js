@@ -77,10 +77,17 @@ var annotated_dup =
         [ "VoronoiOverlayMesh", "classPenner_1_1Resolution_1_1VoronoiOverlayMesh.html", "classPenner_1_1Resolution_1_1VoronoiOverlayMesh" ]
       ] ],
       [ "Tools", "namespacePenner_1_1Tools.html", [
+        [ "AlignedFieldInput", "structPenner_1_1Tools_1_1AlignedFieldInput.html", "structPenner_1_1Tools_1_1AlignedFieldInput" ],
+        [ "FrameField", "structPenner_1_1Tools_1_1FrameField.html", "structPenner_1_1Tools_1_1FrameField" ],
         [ "GenerateAlignedFieldOptions", "structPenner_1_1Tools_1_1GenerateAlignedFieldOptions.html", "structPenner_1_1Tools_1_1GenerateAlignedFieldOptions" ],
+        [ "GenerateAlignedFieldResult", "structPenner_1_1Tools_1_1GenerateAlignedFieldResult.html", "structPenner_1_1Tools_1_1GenerateAlignedFieldResult" ],
         [ "GenerateFieldOptions", "structPenner_1_1Tools_1_1GenerateFieldOptions.html", "structPenner_1_1Tools_1_1GenerateFieldOptions" ],
+        [ "GenerateFieldResult", "structPenner_1_1Tools_1_1GenerateFieldResult.html", "structPenner_1_1Tools_1_1GenerateFieldResult" ],
         [ "ParameterizeAlignedOptions", "structPenner_1_1Tools_1_1ParameterizeAlignedOptions.html", "structPenner_1_1Tools_1_1ParameterizeAlignedOptions" ],
-        [ "ParametrizeSeamlessOptions", "structPenner_1_1Tools_1_1ParametrizeSeamlessOptions.html", "structPenner_1_1Tools_1_1ParametrizeSeamlessOptions" ]
+        [ "ParameterizeAlignedResult", "structPenner_1_1Tools_1_1ParameterizeAlignedResult.html", "structPenner_1_1Tools_1_1ParameterizeAlignedResult" ],
+        [ "ParametrizeSeamlessOptions", "structPenner_1_1Tools_1_1ParametrizeSeamlessOptions.html", "structPenner_1_1Tools_1_1ParametrizeSeamlessOptions" ],
+        [ "ParametrizeSeamlessResult", "structPenner_1_1Tools_1_1ParametrizeSeamlessResult.html", "structPenner_1_1Tools_1_1ParametrizeSeamlessResult" ],
+        [ "SeamlessFieldInput", "structPenner_1_1Tools_1_1SeamlessFieldInput.html", "structPenner_1_1Tools_1_1SeamlessFieldInput" ]
       ] ],
       [ "ConeMetricParameters", "structPenner_1_1ConeMetricParameters.html", "structPenner_1_1ConeMetricParameters" ],
       [ "DifferentiableConeMetric", "classPenner_1_1DifferentiableConeMetric.html", "classPenner_1_1DifferentiableConeMetric" ],

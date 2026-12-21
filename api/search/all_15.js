@@ -30,7 +30,7 @@ var searchData=
   ['use_5fdelaunay_27',['use_delaunay',['../structPenner_1_1Tools_1_1ParametrizeSeamlessOptions.html#a1da578bc3ab3f5a27ff6eba89584f02a',1,'Penner::Tools::ParametrizeSeamlessOptions']]],
   ['use_5fedge_5fflips_28',['use_edge_flips',['../structAlgorithmParameters.html#a1459f5a3c4add16fac0a81ed82617289',1,'AlgorithmParameters::use_edge_flips'],['../structPenner_1_1ProjectionParameters.html#a04683f07d6c5d4abdaac940ef16c39ef',1,'Penner::ProjectionParameters::use_edge_flips']]],
   ['use_5fexisting_5ffield_29',['use_existing_field',['../structPenner_1_1Tools_1_1ParameterizeAlignedOptions.html#aeffd408a701fb47e293144abd3c9c5fc',1,'Penner::Tools::ParameterizeAlignedOptions']]],
-  ['use_5ffree_5fcones_30',['use_free_cones',['../structPenner_1_1ConeMetricParameters.html#a683c583d64f5da203db67d375b20ea93',1,'Penner::ConeMetricParameters::use_free_cones'],['../structPenner_1_1Tools_1_1ParametrizeSeamlessOptions.html#a106fff9f4791580fd9db498279e3bc17',1,'Penner::Tools::ParametrizeSeamlessOptions::use_free_cones'],['../structPenner_1_1Tools_1_1ParameterizeAlignedOptions.html#a5d6b6545c8de6e936ba7c8d45ace8ee8',1,'Penner::Tools::ParameterizeAlignedOptions::use_free_cones']]],
+  ['use_5ffree_5fcones_30',['use_free_cones',['../structPenner_1_1Tools_1_1ParameterizeAlignedOptions.html#a5d6b6545c8de6e936ba7c8d45ace8ee8',1,'Penner::Tools::ParameterizeAlignedOptions::use_free_cones'],['../structPenner_1_1Tools_1_1ParametrizeSeamlessOptions.html#a106fff9f4791580fd9db498279e3bc17',1,'Penner::Tools::ParametrizeSeamlessOptions::use_free_cones'],['../structPenner_1_1ConeMetricParameters.html#a683c583d64f5da203db67d375b20ea93',1,'Penner::ConeMetricParameters::use_free_cones']]],
   ['use_5fgeodesic_5fedges_31',['use_geodesic_edges',['../structPenner_1_1Resolution_1_1ScalableConfig.html#aa6257abcfa756300a6bc4fa0de294c0d',1,'Penner::Resolution::ScalableConfig']]],
   ['use_5fgeodesic_5frefinement_32',['use_geodesic_refinement',['../classPenner_1_1Resolution_1_1VoronoiOverlayMesh.html#a4ff6ec8d4068bf54ba309d7fc2d06c7e',1,'Penner::Resolution::VoronoiOverlayMesh']]],
   ['use_5fharmonic_5foverlay_33',['use_harmonic_overlay',['../structPenner_1_1Resolution_1_1ScalableConfig.html#ab1bdd34b9759bddac6409c9d86104ac1',1,'Penner::Resolution::ScalableConfig']]],
@@ -46,8 +46,11 @@ var searchData=
   ['use_5funiform_5foverlay_43',['use_uniform_overlay',['../structPenner_1_1Resolution_1_1ScalableConfig.html#ad97ae7d9b2b90ef6332c7ab3e232ffba',1,'Penner::Resolution::ScalableConfig']]],
   ['use_5funiform_5foverlay_5fedges_44',['use_uniform_overlay_edges',['../classPenner_1_1Resolution_1_1SimplificationOverlayMesh.html#aa4cf6e4269b7aa6dd1b3e9f80de28586',1,'Penner::Resolution::SimplificationOverlayMesh']]],
   ['use_5fzero_5flengths_45',['use_zero_lengths',['../classPenner_1_1Resolution_1_1SimplificationOverlayMesh.html#a6a48468c57219474340806a054397172',1,'Penner::Resolution::SimplificationOverlayMesh']]],
-  ['uv_5fangle_46',['uv_angle',['../namespacePenner_1_1Holonomy.html#ab9644eaefc85ee58b324e372ad4ae8b9',1,'Penner::Holonomy']]],
-  ['uv_5fcos_5fangle_47',['uv_cos_angle',['../namespacePenner_1_1Holonomy.html#a712e0ba2b4017db1aecb7758a55b63d3',1,'Penner::Holonomy']]],
-  ['uv_5flength_48',['uv_length',['../namespacePenner.html#a103d30dd30cce84ae8be65de3a4b1b8a',1,'Penner']]],
-  ['uv_5foptimization_2eh_49',['uv_optimization.h',['../uv__optimization_8h.html',1,'']]]
+  ['uv_46',['uv',['../structPenner_1_1Tools_1_1ParameterizeAlignedResult.html#a8b2fae829ca9ef2873fff4692b12fd71',1,'Penner::Tools::ParameterizeAlignedResult::uv'],['../structPenner_1_1Tools_1_1ParametrizeSeamlessResult.html#add2c40070c0d07fce4fe6c75c27b3d01',1,'Penner::Tools::ParametrizeSeamlessResult::uv']]],
+  ['uv_5fangle_47',['uv_angle',['../namespacePenner_1_1Holonomy.html#ab9644eaefc85ee58b324e372ad4ae8b9',1,'Penner::Holonomy']]],
+  ['uv_5fcone_5fcorners_48',['uv_cone_corners',['../structPenner_1_1Tools_1_1ParameterizeAlignedResult.html#ad39a5bad10b3f4a823e74d2534cebb0d',1,'Penner::Tools::ParameterizeAlignedResult']]],
+  ['uv_5fcos_5fangle_49',['uv_cos_angle',['../namespacePenner_1_1Holonomy.html#a712e0ba2b4017db1aecb7758a55b63d3',1,'Penner::Holonomy']]],
+  ['uv_5flength_50',['uv_length',['../namespacePenner.html#a103d30dd30cce84ae8be65de3a4b1b8a',1,'Penner']]],
+  ['uv_5foptimization_2eh_51',['uv_optimization.h',['../uv__optimization_8h.html',1,'']]],
+  ['uv_5foverlay_52',['uv_overlay',['../structPenner_1_1Tools_1_1ParametrizeSeamlessResult.html#a1bd593052ee6e2654b99e4a83d8b166e',1,'Penner::Tools::ParametrizeSeamlessResult']]]
 ];
