@@ -77,7 +77,10 @@
 
 #include <filesystem>
 #include <fstream>
+#include <functional>
+#include <iomanip>
 #include <map>
+#include <sstream>
 #include <stdexcept>
 
 namespace Penner {
@@ -103,6 +106,121 @@ void set_log_level(const std::string& level)
     auto it = levels.find(level);
     if (it == levels.end()) throw std::runtime_error("unknown log level " + level);
     spdlog::set_level(it->second);
+}
+
+// Sets the log level for the duration of an in-memory tool call.
+class ScopedLogLevel
+{
+public:
+    explicit ScopedLogLevel(const std::string& level)
+        : m_previous(spdlog::get_level())
+    {
+        set_log_level(level);
+    }
+    ~ScopedLogLevel() { spdlog::set_level(m_previous); }
+    ScopedLogLevel(const ScopedLogLevel&) = delete;
+    ScopedLogLevel& operator=(const ScopedLogLevel&) = delete;
+
+private:
+    spdlog::level::level_enum m_previous;
+};
+
+// The value a frame field file gives back for x: write_frame_field writes 17 decimal places,
+// and load_frame_field reads them with a stream.
+double as_written_in_frame_field(double x)
+{
+    std::ostringstream out;
+    out << std::fixed << std::setprecision(17) << x;
+    std::istringstream in(out.str());
+    double y;
+    in >> y;
+    return y;
+}
+
+// A frame field as its file gives it back.
+FrameField as_written(FrameField field)
+{
+    field.reference_field = field.reference_field.unaryExpr(&as_written_in_frame_field);
+    field.theta = field.theta.unaryExpr(&as_written_in_frame_field);
+    field.kappa = field.kappa.unaryExpr(&as_written_in_frame_field);
+    return field;
+}
+
+void write_frame_field_file(const std::string& filename, const FrameField& field)
+{
+    Field::write_frame_field(
+        filename,
+        field.reference_field,
+        field.theta,
+        field.kappa,
+        field.period_jump);
+}
+
+FrameField load_frame_field_file(const std::string& filename)
+{
+    FrameField field;
+    std::tie(field.reference_field, field.theta, field.kappa, field.period_jump) =
+        Field::load_frame_field(filename);
+    return field;
+}
+
+Eigen::MatrixXi edge_matrix(const std::vector<VertexEdge>& edges)
+{
+    Eigen::MatrixXi matrix(edges.size(), 2);
+    for (size_t i = 0; i < edges.size(); ++i) {
+        matrix(i, 0) = edges[i][0];
+        matrix(i, 1) = edges[i][1];
+    }
+    return matrix;
+}
+
+std::vector<VertexEdge> edge_list(const Eigen::MatrixXi& matrix)
+{
+    if (matrix.size() > 0 && matrix.cols() != 2) {
+        throw std::runtime_error("edges must be pairs of vertices (#E x 2)");
+    }
+    std::vector<VertexEdge> edges(matrix.rows());
+    for (Eigen::Index i = 0; i < matrix.rows(); ++i) {
+        edges[i] = {matrix(i, 0), matrix(i, 1)};
+    }
+    return edges;
+}
+
+// The checks of an in-memory tool's mesh, which the file tools get from reading an OBJ file.
+void check_mesh(const Eigen::MatrixXd& V, const Eigen::MatrixXi& F)
+{
+    if (V.rows() == 0 || F.rows() == 0) throw std::runtime_error("the mesh is empty");
+    if (V.cols() != 3) throw std::runtime_error("V must be #V x 3");
+    if (F.cols() != 3) throw std::runtime_error("F must be #F x 3 (triangles)");
+    if (F.minCoeff() < 0 || F.maxCoeff() >= V.rows()) {
+        throw std::runtime_error("F has a vertex index out of range");
+    }
+}
+
+void check_frame_field(const FrameField& field, Eigen::Index num_faces)
+{
+    if (field.reference_field.rows() != num_faces || field.reference_field.cols() != 3 ||
+        field.theta.size() != num_faces || field.kappa.rows() != num_faces ||
+        field.kappa.cols() != 3 || field.period_jump.rows() != num_faces ||
+        field.period_jump.cols() != 3) {
+        throw std::runtime_error(
+            "the frame field must have one row per face: reference_field, kappa and period_jump "
+            "#F x 3, theta #F");
+    }
+}
+
+// The uv optimization is in builds with USE_UV_OPTIMIZATION: fails before any work otherwise.
+void check_uv_optimization(bool optimize)
+{
+#if !USE_UV_OPTIMIZATION
+    if (optimize) {
+        throw std::runtime_error(
+            "uv optimization (optimize) is not in this build: it needs PENNER_WITH_GPL=ON and "
+            "HDF5's C++ library (USE_UV_OPTIMIZATION)");
+    }
+#else
+    (void)optimize;
+#endif
 }
 
 void write_error_record(const std::filesystem::path& filepath, const std::string& error_message)
@@ -263,69 +381,51 @@ FieldParameters field_solver_parameters(
     return field_params;
 }
 
-} // namespace
-
-void generate_field(const GenerateFieldOptions& options)
+void check_field_method(const std::string& method)
 {
-    set_log_level(options.log_level);
-    if (options.method != "intrinsic" && options.method != "nrosy") {
-        throw std::runtime_error("unknown field method " + options.method);
+    if (method != "intrinsic" && method != "nrosy") {
+        throw std::runtime_error("unknown field method " + method);
     }
-    FieldParameters field_params =
-        field_solver_parameters(options.field_solver, options.field_linear_solver);
+}
 
-    // get mesh name from file (keeps the directory part of the mesh path)
-    std::string mesh_name = std::filesystem::path(options.mesh).replace_extension().string();
-    create_output_dir(join_path(options.output_dir, mesh_name).parent_path());
-
-    // get input mesh
-    Eigen::MatrixXd V;
-    Eigen::MatrixXi F;
-    std::string mesh_filename = join_path(options.input_dir, options.mesh).string();
-    spdlog::info("Using mesh at {}", mesh_filename);
-    if (options.is_stl) {
-        std::ifstream input_stream(mesh_filename);
-        Eigen::MatrixXd V_stl, N_stl;
-        Eigen::MatrixXi F_stl;
-        Eigen::VectorXi I, J;
-        igl::readSTL(input_stream, V_stl, F_stl, N_stl);
-        igl::remove_duplicate_vertices(V_stl, F_stl, 1e-14, V, I, J, F);
-        if (V.rows() == 0) throw std::runtime_error("could not read " + mesh_filename);
-    } else {
-        read_obj_mesh(mesh_filename, V, F);
-    }
-
+// generate_field on a mesh. A problem found is passed to `record` (the file tool appends it to
+// error_mesh_list), and an invalid mesh throws, with `mesh_label` in the message.
+GenerateFieldResult compute_field(
+    const Eigen::MatrixXd& V,
+    const Eigen::MatrixXi& F,
+    const std::string& method,
+    FieldParameters field_params,
+    const std::function<void(const std::string&)>& record,
+    const std::string& mesh_label)
+{
     // check validity
     Eigen::MatrixXd bd;
     Eigen::VectorXi components;
     igl::boundary_facets(F, bd);
     igl::facet_components(F, components);
-    std::string error_filename = join_path(options.output_dir, "error_mesh_list").string();
     auto fail = [&](const std::string& message) {
         spdlog::error("Mesh {}", message);
-        write_error_record(error_filename, mesh_name + " " + message);
-        throw std::runtime_error(mesh_filename + ": mesh " + message);
+        record(message);
+        throw std::runtime_error(mesh_label + "mesh " + message);
     };
     if (bd.size() > 1) {
         spdlog::warn("Mesh has boundary");
-        write_error_record(error_filename, mesh_name + " has boundary");
+        record("has boundary");
     }
     if (components.maxCoeff() != 0) fail("has multiple components");
     if (!igl::is_edge_manifold(F)) fail("is not edge manifold");
     Eigen::VectorXi B;
     if (!igl::is_vertex_manifold(F, B)) fail("is not vertex manifold");
 
-    if (options.method == "intrinsic") {
+    GenerateFieldResult result;
+    result.V = V;
+    result.F = F;
+    if (method == "intrinsic") {
         field_params.use_principal_directions = true;
-        auto [reference_field, theta, kappa, period_jump] = generate_frame_field(V, F, field_params);
-        write_obj_checked(join_path(options.output_dir, mesh_name + ".obj").string(), V, F);
-        write_frame_field(
-            join_path(options.output_dir, mesh_name + ".ffield").string(),
-            reference_field,
-            theta,
-            kappa,
-            period_jump);
-        return;
+        FrameField& field = result.frame_field;
+        std::tie(field.reference_field, field.theta, field.kappa, field.period_jump) =
+            generate_frame_field(V, F, field_params);
+        return result;
     }
 
     // libigl N-RoSy cross field and its cones
@@ -365,33 +465,25 @@ void generate_field(const GenerateFieldOptions& options)
     for (int vi = 0; vi < num_vertices; ++vi) {
         if (!float_equal(form_Th_hat[vi], field_Th_hat[vi], 1e-6)) {
             spdlog::warn("Inconsistent cones {} and {}", form_Th_hat[vi], field_Th_hat[vi]);
-            write_error_record(error_filename, mesh_name + " has inconsistent cones");
+            record("has inconsistent cones");
         }
     }
 
-    write_obj_checked(join_path(options.output_dir, mesh_name + ".obj").string(), V, F);
-    write_rosy_field(join_path(options.output_dir, mesh_name + ".rosy").string(), frame_field);
-    write_vector(rotation_form, join_path(options.output_dir, mesh_name + "_kappa_hat").string());
-    write_vector(form_Th_hat, join_path(options.output_dir, mesh_name + "_Th_hat").string());
+    result.rosy_field = frame_field;
+    result.kappa_hat = rotation_form;
+    result.Th_hat = form_Th_hat;
+    return result;
 }
 
-void parametrize_seamless(const ParametrizeSeamlessOptions& options)
+// The Newton parameters of parametrize_seamless; its logs go to log_dir, if not empty.
+NewtonParameters seamless_newton_parameters(
+    const ParametrizeSeamlessOptions& options,
+    const std::string& log_dir)
 {
-    set_log_level(options.log_level);
-    std::filesystem::path mesh_filename = options.mesh;
-    std::filesystem::path field_filename = options.field;
-    std::filesystem::path output_dir = options.output_dir;
-    std::string mesh = mesh_filename.stem().string();
-    create_output_dir(output_dir);
-
-    MarkedMetricParameters marked_metric_params;
-    marked_metric_params.remove_loop_constraints = options.remove_loop_constraints;
-    marked_metric_params.use_initial_zero = options.use_initial_zero;
-    marked_metric_params.use_free_cones = options.use_free_cones;
     NewtonParameters alg_params;
     alg_params.max_itr = options.max_itr;
     alg_params.error_eps = options.error_eps;
-    alg_params.output_dir = output_dir.string();
+    alg_params.output_dir = log_dir;
     alg_params.error_log = true;
     if (options.solver != "ldlt" && options.solver != "cholmod") {
         throw std::runtime_error("Unknown solver " + options.solver + "; use ldlt or cholmod");
@@ -402,17 +494,24 @@ void parametrize_seamless(const ParametrizeSeamlessOptions& options)
     }
 #endif
     alg_params.solver = options.solver;
+    return alg_params;
+}
 
-    // Get input mesh
-    Eigen::MatrixXd V;
-    Eigen::MatrixXi F;
-    spdlog::info("Using mesh at {}", mesh_filename.string());
-    read_obj_mesh(mesh_filename.string(), V, F);
-    if (!options.fit_field && !options.field.empty()) require_file(options.field, "field");
-    if (!options.cones.empty()) require_file(options.cones, "cone angle");
+// parametrize_seamless on a mesh, with the given Newton parameters.
+ParametrizeSeamlessResult compute_seamless_parametrization(
+    const Eigen::MatrixXd& V,
+    const Eigen::MatrixXi& F,
+    const SeamlessFieldInput& input,
+    const ParametrizeSeamlessOptions& options,
+    const NewtonParameters& alg_params)
+{
+    using Kind = SeamlessFieldInput::Kind;
+    MarkedMetricParameters marked_metric_params;
+    marked_metric_params.remove_loop_constraints = options.remove_loop_constraints;
+    marked_metric_params.use_initial_zero = options.use_initial_zero;
+    marked_metric_params.use_free_cones = options.use_free_cones;
 
-    // Get input angles from cross field or file
-    std::string field_format = field_filename.extension().string();
+    // Get input angles from the cross field
     MarkedPennerConeMetric marked_metric;
     std::vector<int> vtx_reindex;
     std::vector<Scalar> Th_hat;
@@ -421,7 +520,7 @@ void parametrize_seamless(const ParametrizeSeamlessOptions& options)
     Eigen::VectorXd theta;
     Eigen::MatrixXd kappa;
     Eigen::MatrixXi period_jump;
-    if ((options.fit_field) || (options.field.empty())) {
+    if ((options.fit_field) || (input.kind == Kind::none)) {
         FieldParameters field_params =
             field_solver_parameters(options.field_solver, options.field_linear_solver);
         field_params.use_principal_directions = true;
@@ -429,13 +528,16 @@ void parametrize_seamless(const ParametrizeSeamlessOptions& options)
             generate_frame_field(V, F, field_params);
         std::tie(marked_metric, vtx_reindex, rotation_form, Th_hat) =
             generate_metric_from_field(V, F, theta, kappa, period_jump, marked_metric_params);
-    } else if (field_format == ".ffield") {
-        std::tie(reference_field, theta, kappa, period_jump) = load_frame_field(field_filename.string());
+    } else if (input.kind == Kind::frame_field) {
+        reference_field = input.frame_field.reference_field;
+        theta = input.frame_field.theta;
+        kappa = input.frame_field.kappa;
+        period_jump = input.frame_field.period_jump;
         std::tie(marked_metric, vtx_reindex, rotation_form, Th_hat) =
             generate_metric_from_field(V, F, theta, kappa, period_jump, marked_metric_params);
-    } else if (field_format == ".rosy") {
+    } else if (input.kind == Kind::rosy_field) {
         auto [m, m_vtx_reindex] = generate_mesh(V, F, V, F, Th_hat);
-        auto rosy_field = load_rosy_field(field_filename.string());
+        const Eigen::MatrixXd& rosy_field = input.rosy_field;
         if (rosy_field.rows() != F.rows()) {
             throw std::runtime_error("Rosy field face count does not match mesh");
         }
@@ -458,7 +560,7 @@ void parametrize_seamless(const ParametrizeSeamlessOptions& options)
         // get field
         field_generator.get_field(m, m_vtx_reindex, F, reference_corner, theta, kappa, period_jump);
         reference_field = generate_reference_field(V, F, reference_corner);
-        if (options.cones.empty()) {
+        if (!input.Th_hat) {
             rotation_form = field_generator.compute_rotation_form(m);
             Th_hat = generate_cones_from_rotation_form(m, m_vtx_reindex, rotation_form);
         } else {
@@ -468,7 +570,7 @@ void parametrize_seamless(const ParametrizeSeamlessOptions& options)
             igl::boundary_facets(F, boundary);
             const auto expected = generate_cones_from_rotation_form(
                 m, m_vtx_reindex, rotation_form, boundary.size() > 1);
-            read_vector_from_file(options.cones, Th_hat);
+            Th_hat = *input.Th_hat;
             if (Th_hat.size() != expected.size()) {
                 throw std::runtime_error("Cone angle count does not match rosy field");
             }
@@ -483,14 +585,9 @@ void parametrize_seamless(const ParametrizeSeamlessOptions& options)
             generate_marked_metric(V, F, V, F, Th_hat, rotation_form, free_cones, marked_metric_params);
     } else {
         // Get input rotation form
-        std::vector<Scalar> rotation_form_vec;
-        spdlog::info("Using rotation_form at {}", field_filename.string());
-        read_vector_from_file(field_filename.string(), rotation_form_vec);
-        convert_std_to_eigen_vector(rotation_form_vec, rotation_form);
-
-        if (!options.cones.empty()) {
-            spdlog::info("Using cone angles at {}", options.cones);
-            read_vector_from_file(options.cones, Th_hat);
+        rotation_form = input.rotation_form;
+        if (input.Th_hat) {
+            Th_hat = *input.Th_hat;
         } else {
             auto [m, m_vtx_reindex] = generate_mesh(V, F, V, F, Th_hat);
             Th_hat = generate_cones_from_rotation_form(m, m_vtx_reindex, rotation_form);
@@ -539,10 +636,9 @@ void parametrize_seamless(const ParametrizeSeamlessOptions& options)
         opt_marked_metric.flip_ccw(h, true);
     }
 
-    // Write the output metric coordinates
-    write_vector(
-        opt_marked_metric.get_reduced_metric_coordinates(),
-        join_path(output_dir, "optimized_metric_coords").string());
+    // The output metric coordinates
+    ParametrizeSeamlessResult result;
+    result.metric_coords = opt_marked_metric.get_reduced_metric_coordinates();
 
     // Generate full overlay
     std::vector<bool> is_cut = {};
@@ -562,7 +658,11 @@ void parametrize_seamless(const ParametrizeSeamlessOptions& options)
     std::vector<std::pair<int, int>> endpoints_o = std::get<8>(vf_res);
 
     if (options.write_overlay) {
-        write_obj_with_uv_checked(join_path(output_dir, mesh + "_overlay.obj").string(), V_o, F_o, uv_o, FT_o);
+        result.has_overlay = true;
+        result.V_overlay = V_o;
+        result.F_overlay = F_o;
+        result.uv_overlay = uv_o;
+        result.FT_overlay = FT_o;
     }
 
     // Generate minimal refinement
@@ -570,14 +670,13 @@ void parametrize_seamless(const ParametrizeSeamlessOptions& options)
     refinement_mesh.refine_mesh();
     refinement_mesh.simplify_mesh();
     auto [V_r, F_r, uv_r, FT_r, fn_to_f_r, endpoints_r] = refinement_mesh.get_VF_mesh();
-    write_vector(fn_to_f_r, join_path(output_dir, mesh + "_fn_to_f_para").string());
 
     // Transfer the frame field to the output mesh, if there is one
     if ((options.write_field || options.optimize) && !has_frame_field) {
         if (options.optimize) {
             throw std::runtime_error("uv optimization needs a frame field (.ffield or .rosy input)");
         }
-        spdlog::info("No frame field for a rotation form input; not writing {}.ffield", mesh);
+        spdlog::info("No frame field for a rotation form input; not writing the .ffield");
     }
     if ((options.write_field || options.optimize) && has_frame_field) {
         auto [reference_field_r, theta_r, kappa_r, period_jump_r] = refine_frame_field(
@@ -591,12 +690,7 @@ void parametrize_seamless(const ParametrizeSeamlessOptions& options)
             kappa,
             period_jump);
         if (options.write_field) {
-            write_frame_field(
-                join_path(output_dir, mesh + ".ffield").string(),
-                reference_field_r,
-                theta_r,
-                kappa_r,
-                period_jump_r);
+            result.frame_field = FrameField{reference_field_r, theta_r, kappa_r, period_jump_r};
         }
 
         // Optionally optimize parameterization
@@ -613,7 +707,7 @@ void parametrize_seamless(const ParametrizeSeamlessOptions& options)
                 comb_frame_field(V_r, F_r, uv_r, FT_r, reference_field_r, theta_r, period_jump_r);
             uv_r = Optimization::optimize_seamless_parameterization(V_r, F_r, uv_r, FT_r, Du, Dv, uv_param);
 #else
-            throw std::runtime_error("uv optimization is not available in this build (USE_UV_OPTIMIZATION)");
+            check_uv_optimization(true);
 #endif
         }
     }
@@ -622,34 +716,28 @@ void parametrize_seamless(const ParametrizeSeamlessOptions& options)
         view_seamless_parameterization(V_r, F_r, uv_r, FT_r, "simplified");
     }
 
-    // Write the output mesh
-    write_obj_with_uv_checked(
-        join_path(output_dir, mesh + options.output_suffix + ".obj").string(),
-        V_r,
-        F_r,
-        uv_r,
-        FT_r);
+    result.V = V_r;
+    result.F = F_r;
+    result.uv = uv_r;
+    result.FT = FT_r;
+    result.fn_to_f = fn_to_f_r;
+    return result;
 }
 
-void generate_aligned_field(const GenerateAlignedFieldOptions& options)
+// generate_aligned_field on a mesh.
+GenerateAlignedFieldResult compute_aligned_field(
+    const Eigen::MatrixXd& V_in,
+    const Eigen::MatrixXi& F_in,
+    const GenerateAlignedFieldOptions& options,
+    const FieldParameters& field_params)
 {
-    set_log_level(options.log_level);
-    FieldParameters field_params =
-        field_solver_parameters(options.field_solver, options.field_linear_solver);
-    create_output_dir(options.output_dir);
-    std::string mesh = std::filesystem::path(options.mesh).stem().string();
-
-    // Get input mesh
+    // refine input mesh
     Eigen::MatrixXd V;
     Eigen::MatrixXi F;
-    spdlog::info("optimizing mesh at {}", options.mesh);
-    read_obj_mesh(options.mesh, V, F);
-
-    // refine input mesh
     std::vector<VertexEdge> feature_edges, hard_feature_edges;
     std::vector<int> fn_to_f;
     std::tie(V, F, feature_edges, hard_feature_edges, fn_to_f) =
-        generate_refined_feature_mesh(V, F, false, options.dihedral_angle);
+        generate_refined_feature_mesh(V_in, F_in, false, options.dihedral_angle);
 
     // get cut feature mesh
     FeatureFinder feature_finder(V, F);
@@ -660,71 +748,56 @@ void generate_aligned_field(const GenerateAlignedFieldOptions& options)
     std::tie(V_cut, F_cut, V_map, F_is_feature) = feature_finder.generate_feature_cut_mesh();
 
     // generate field
-    auto [reference_field, theta, kappa, period_jump] = generate_refined_feature_field(
-        V_cut,
-        F_cut,
-        V_map,
-        options.collapse_cones,
-        options.move_cones,
-        field_params);
-    if (options.view) view_cross_field(V, F, reference_field, theta, kappa, period_jump);
+    GenerateAlignedFieldResult result;
+    FrameField& field = result.frame_field;
+    std::tie(field.reference_field, field.theta, field.kappa, field.period_jump) =
+        generate_refined_feature_field(
+            V_cut,
+            F_cut,
+            V_map,
+            options.collapse_cones,
+            options.move_cones,
+            field_params);
+    if (options.view) {
+        view_cross_field(V, F, field.reference_field, field.theta, field.kappa, field.period_jump);
+    }
 
-    // write output
-    write_obj_checked(join_path(options.output_dir, mesh + ".obj").string(), V, F);
-    write_feature_edges(join_path(options.output_dir, mesh + "_features").string(), feature_edges);
-    write_feature_edges(
-        join_path(options.output_dir, mesh + "_hard_features").string(),
-        hard_feature_edges);
-    write_frame_field(
-        join_path(options.output_dir, mesh + ".ffield").string(),
-        reference_field,
-        theta,
-        kappa,
-        period_jump);
-    write_vector(fn_to_f, join_path(options.output_dir, mesh + "_fn_to_f_field").string());
+    result.V = V;
+    result.F = F;
+    result.feature_edges = edge_matrix(feature_edges);
+    result.hard_feature_edges = edge_matrix(hard_feature_edges);
+    result.fn_to_f = fn_to_f;
+    return result;
 }
 
-void parameterize_aligned(const ParameterizeAlignedOptions& options)
+// parameterize_aligned on a mesh, with the given features and field or, without them, with
+// generated ones (field_params is then the generated field's solver); Newton's logs and
+// checkpoints go to log_dir, if not empty.
+ParameterizeAlignedResult compute_aligned_parametrization(
+    const Eigen::MatrixXd& V_in,
+    const Eigen::MatrixXi& F_in,
+    const std::optional<AlignedFieldInput>& input,
+    const ParameterizeAlignedOptions& options,
+    const FieldParameters& field_params,
+    const std::string& log_dir,
+    int checkpoint_frequency)
 {
-    set_log_level(options.log_level);
-    create_output_dir(options.output_dir);
-    const std::string& mesh = options.name;
-    const std::string& input_dir = options.input_dir;
-    const std::string& output_dir = options.output_dir;
-
-    // create filepaths for input data
-    std::string mesh_filename = join_path(input_dir, mesh + ".obj").string();
-    std::string feature_filename = join_path(input_dir, mesh + "_features").string();
-    std::string hard_feature_filename = join_path(input_dir, mesh + "_hard_features").string();
-    std::string field_filename = join_path(input_dir, mesh + ".ffield").string();
-
-    // Get input mesh
-    Eigen::MatrixXd V;
-    Eigen::MatrixXi F;
-    spdlog::info("optimizing mesh at {}", mesh_filename);
-    read_obj_mesh(mesh_filename, V, F);
-
     // Get features and field
+    Eigen::MatrixXd V = V_in;
+    Eigen::MatrixXi F = F_in;
     std::vector<VertexEdge> feature_edges, hard_feature_edges;
     std::vector<int> fn_to_f = arange(F.rows());
     Eigen::MatrixXd reference_field;
     Eigen::VectorXd theta;
     Eigen::MatrixXd kappa;
     Eigen::MatrixXi period_jump;
-    FieldParameters field_params;
-    if (!options.use_existing_field) {
-        field_params = field_solver_parameters(options.field_solver, options.field_linear_solver);
-    }
-    if (options.use_existing_field) {
-        require_file(feature_filename, "feature edge");
-        require_file(hard_feature_filename, "hard feature edge");
-        require_file(field_filename, "field");
-        spdlog::info("loading feature edges");
-        feature_edges = load_feature_edges(feature_filename);
-        hard_feature_edges = load_feature_edges(hard_feature_filename);
-
-        spdlog::info("loading constraints");
-        std::tie(reference_field, theta, kappa, period_jump) = load_frame_field(field_filename);
+    if (input) {
+        feature_edges = edge_list(input->feature_edges);
+        hard_feature_edges = edge_list(input->hard_feature_edges);
+        reference_field = input->frame_field.reference_field;
+        theta = input->frame_field.theta;
+        kappa = input->frame_field.kappa;
+        period_jump = input->frame_field.period_jump;
     } else {
         spdlog::info("generating feature edges");
         std::tie(V, F, feature_edges, hard_feature_edges, fn_to_f) =
@@ -742,13 +815,13 @@ void parameterize_aligned(const ParameterizeAlignedOptions& options)
     // get optimized metric
     spdlog::info("projecting to feature constraints");
     NewtonParameters alg_params;
-    alg_params.output_dir = output_dir;
+    alg_params.output_dir = log_dir;
     alg_params.error_eps = options.error_eps;
     alg_params.solver = options.solver;
     alg_params.do_reduction = options.do_reduction;
     alg_params.reset_lambda = options.reset_lambda;
     alg_params.bound_norm_thres = options.bound_norm_thres;
-    alg_params.checkpoint_frequency = options.checkpoint_frequency;
+    alg_params.checkpoint_frequency = checkpoint_frequency;
     MarkedMetricParameters marked_metric_params;
     if (options.use_free_cones) {
         marked_metric_params.use_free_cones = true;
@@ -782,7 +855,9 @@ void parameterize_aligned(const ParameterizeAlignedOptions& options)
     auto [feature_face_edges, misaligned_edges] = aligned_metric_generator.get_refined_features();
     auto feature_edges_r = compute_face_edge_endpoints(feature_face_edges, F_r);
     [[maybe_unused]] auto misaligned_edges_r = compute_face_edge_endpoints(misaligned_edges, F_r);
-    auto [reference_field_r, theta_r, kappa_r, period_jump_r] =
+    ParameterizeAlignedResult result;
+    FrameField& field_r = result.frame_field;
+    std::tie(field_r.reference_field, field_r.theta, field_r.kappa, field_r.period_jump) =
         aligned_metric_generator.get_refined_field();
 
     // for free cones, mark all feature edges
@@ -808,8 +883,14 @@ void parameterize_aligned(const ParameterizeAlignedOptions& options)
             ME(eij, 1) = misaligned_edges_r[eij][1];
         }
 
-        auto [Du, Dv] =
-            comb_frame_field(V_r, F_r, uv_r, FT_r, reference_field_r, theta_r, period_jump_r);
+        auto [Du, Dv] = comb_frame_field(
+            V_r,
+            F_r,
+            uv_r,
+            FT_r,
+            field_r.reference_field,
+            field_r.theta,
+            field_r.period_jump);
         uv_param.fix_boundary = options.use_free_cones; // fix boundary if using free cones
         uv_r = Optimization::optimize_aligned_parameterization(
             V_r,
@@ -822,7 +903,7 @@ void parameterize_aligned(const ParameterizeAlignedOptions& options)
             Dv,
             uv_param);
 #else
-        throw std::runtime_error("uv optimization is not available in this build (USE_UV_OPTIMIZATION)");
+        check_uv_optimization(true);
 #endif
     }
 
@@ -830,21 +911,318 @@ void parameterize_aligned(const ParameterizeAlignedOptions& options)
         view_seamless_parameterization(V_r, F_r, uv_r, FT_r, "refined mesh", true);
     }
 
-    std::string output_filename = join_path(output_dir, mesh + "_opt.obj").string();
-    write_obj_with_uv_checked(output_filename, V_r, F_r, uv_r, FT_r);
-    write_mesh_edges(output_filename, feature_edges_r);
-    write_frame_field(
-        join_path(output_dir, mesh + ".ffield").string(),
-        reference_field_r,
-        theta_r,
-        kappa_r,
-        period_jump_r);
-    write_vector(fn_to_f_r, join_path(output_dir, mesh + "_fn_to_f").string());
-    write_vector(vector_compose(fn_to_f, fn_to_f_r), join_path(output_dir, mesh + "_fn_to_f_para").string());
-
     // tag uv cone corners
-    Eigen::MatrixXi is_cone_corner = tag_cone_corners(V_r, F_r, uv_r, FT_r, feature_face_edges);
-    write_integer_matrix(is_cone_corner, join_path(output_dir, mesh + "_uv_cone_corners").string(), " ");
+    result.uv_cone_corners = tag_cone_corners(V_r, F_r, uv_r, FT_r, feature_face_edges);
+    result.V = V_r;
+    result.F = F_r;
+    result.uv = uv_r;
+    result.FT = FT_r;
+    result.feature_edges = edge_matrix(feature_edges_r);
+    result.fn_to_f = fn_to_f_r;
+    result.fn_to_f_para = vector_compose(fn_to_f, fn_to_f_r);
+    return result;
+}
+
+} // namespace
+
+// ---------------------------------------------------------------------------------------------
+// The file tools: read the inputs, compute, write the outputs
+
+void generate_field(const GenerateFieldOptions& options)
+{
+    set_log_level(options.log_level);
+    check_field_method(options.method);
+    FieldParameters field_params =
+        field_solver_parameters(options.field_solver, options.field_linear_solver);
+
+    // get mesh name from file (keeps the directory part of the mesh path)
+    std::string mesh_name = std::filesystem::path(options.mesh).replace_extension().string();
+    create_output_dir(join_path(options.output_dir, mesh_name).parent_path());
+
+    // get input mesh
+    Eigen::MatrixXd V;
+    Eigen::MatrixXi F;
+    std::string mesh_filename = join_path(options.input_dir, options.mesh).string();
+    spdlog::info("Using mesh at {}", mesh_filename);
+    if (options.is_stl) {
+        std::ifstream input_stream(mesh_filename);
+        Eigen::MatrixXd V_stl, N_stl;
+        Eigen::MatrixXi F_stl;
+        Eigen::VectorXi I, J;
+        igl::readSTL(input_stream, V_stl, F_stl, N_stl);
+        igl::remove_duplicate_vertices(V_stl, F_stl, 1e-14, V, I, J, F);
+        if (V.rows() == 0) throw std::runtime_error("could not read " + mesh_filename);
+    } else {
+        read_obj_mesh(mesh_filename, V, F);
+    }
+
+    std::string error_filename = join_path(options.output_dir, "error_mesh_list").string();
+    auto record = [&](const std::string& problem) {
+        write_error_record(error_filename, mesh_name + " " + problem);
+    };
+    GenerateFieldResult result =
+        compute_field(V, F, options.method, field_params, record, mesh_filename + ": ");
+
+    write_obj_checked(join_path(options.output_dir, mesh_name + ".obj").string(), result.V, result.F);
+    if (options.method == "intrinsic") {
+        write_frame_field_file(
+            join_path(options.output_dir, mesh_name + ".ffield").string(),
+            result.frame_field);
+        return;
+    }
+    write_rosy_field(join_path(options.output_dir, mesh_name + ".rosy").string(), result.rosy_field);
+    write_vector(result.kappa_hat, join_path(options.output_dir, mesh_name + "_kappa_hat").string());
+    write_vector(result.Th_hat, join_path(options.output_dir, mesh_name + "_Th_hat").string());
+}
+
+void parametrize_seamless(const ParametrizeSeamlessOptions& options)
+{
+    set_log_level(options.log_level);
+    std::filesystem::path mesh_filename = options.mesh;
+    std::filesystem::path field_filename = options.field;
+    std::filesystem::path output_dir = options.output_dir;
+    std::string mesh = mesh_filename.stem().string();
+    create_output_dir(output_dir);
+    NewtonParameters alg_params = seamless_newton_parameters(options, output_dir.string());
+    check_uv_optimization(options.optimize);
+
+    // Get input mesh
+    Eigen::MatrixXd V;
+    Eigen::MatrixXi F;
+    spdlog::info("Using mesh at {}", mesh_filename.string());
+    read_obj_mesh(mesh_filename.string(), V, F);
+    if (!options.fit_field && !options.field.empty()) require_file(options.field, "field");
+    if (!options.cones.empty()) require_file(options.cones, "cone angle");
+
+    // Get the field (by its file extension) and the cone angles
+    using Kind = SeamlessFieldInput::Kind;
+    SeamlessFieldInput input;
+    std::string field_format = field_filename.extension().string();
+    if ((options.fit_field) || (options.field.empty())) {
+        input.kind = Kind::none;
+    } else if (field_format == ".ffield") {
+        input.kind = Kind::frame_field;
+        input.frame_field = load_frame_field_file(field_filename.string());
+    } else if (field_format == ".rosy") {
+        input.kind = Kind::rosy_field;
+        input.rosy_field = load_rosy_field(field_filename.string());
+    } else {
+        input.kind = Kind::rotation_form;
+        std::vector<Scalar> rotation_form_vec;
+        spdlog::info("Using rotation_form at {}", field_filename.string());
+        read_vector_from_file(field_filename.string(), rotation_form_vec);
+        convert_std_to_eigen_vector(rotation_form_vec, input.rotation_form);
+    }
+    if (!options.cones.empty() && (input.kind == Kind::rosy_field || input.kind == Kind::rotation_form)) {
+        if (input.kind == Kind::rotation_form) spdlog::info("Using cone angles at {}", options.cones);
+        input.Th_hat.emplace();
+        read_vector_from_file(options.cones, *input.Th_hat);
+    }
+
+    ParametrizeSeamlessResult result =
+        compute_seamless_parametrization(V, F, input, options, alg_params);
+
+    // Write the outputs
+    write_vector(result.metric_coords, join_path(output_dir, "optimized_metric_coords").string());
+    if (result.has_overlay) {
+        write_obj_with_uv_checked(
+            join_path(output_dir, mesh + "_overlay.obj").string(),
+            result.V_overlay,
+            result.F_overlay,
+            result.uv_overlay,
+            result.FT_overlay);
+    }
+    write_vector(result.fn_to_f, join_path(output_dir, mesh + "_fn_to_f_para").string());
+    if (result.frame_field) {
+        write_frame_field_file(join_path(output_dir, mesh + ".ffield").string(), *result.frame_field);
+    }
+    write_obj_with_uv_checked(
+        join_path(output_dir, mesh + options.output_suffix + ".obj").string(),
+        result.V,
+        result.F,
+        result.uv,
+        result.FT);
+}
+
+void generate_aligned_field(const GenerateAlignedFieldOptions& options)
+{
+    set_log_level(options.log_level);
+    FieldParameters field_params =
+        field_solver_parameters(options.field_solver, options.field_linear_solver);
+    create_output_dir(options.output_dir);
+    std::string mesh = std::filesystem::path(options.mesh).stem().string();
+
+    // Get input mesh
+    Eigen::MatrixXd V;
+    Eigen::MatrixXi F;
+    spdlog::info("optimizing mesh at {}", options.mesh);
+    read_obj_mesh(options.mesh, V, F);
+
+    GenerateAlignedFieldResult result = compute_aligned_field(V, F, options, field_params);
+
+    // write output
+    write_obj_checked(join_path(options.output_dir, mesh + ".obj").string(), result.V, result.F);
+    write_feature_edges(
+        join_path(options.output_dir, mesh + "_features").string(),
+        edge_list(result.feature_edges));
+    write_feature_edges(
+        join_path(options.output_dir, mesh + "_hard_features").string(),
+        edge_list(result.hard_feature_edges));
+    write_frame_field_file(join_path(options.output_dir, mesh + ".ffield").string(), result.frame_field);
+    write_vector(result.fn_to_f, join_path(options.output_dir, mesh + "_fn_to_f_field").string());
+}
+
+void parameterize_aligned(const ParameterizeAlignedOptions& options)
+{
+    set_log_level(options.log_level);
+    create_output_dir(options.output_dir);
+    check_uv_optimization(options.optimize);
+    const std::string& mesh = options.name;
+    const std::string& input_dir = options.input_dir;
+    const std::string& output_dir = options.output_dir;
+
+    // create filepaths for input data
+    std::string mesh_filename = join_path(input_dir, mesh + ".obj").string();
+    std::string feature_filename = join_path(input_dir, mesh + "_features").string();
+    std::string hard_feature_filename = join_path(input_dir, mesh + "_hard_features").string();
+    std::string field_filename = join_path(input_dir, mesh + ".ffield").string();
+
+    // Get input mesh
+    Eigen::MatrixXd V;
+    Eigen::MatrixXi F;
+    spdlog::info("optimizing mesh at {}", mesh_filename);
+    read_obj_mesh(mesh_filename, V, F);
+
+    // Get features and field
+    std::optional<AlignedFieldInput> input;
+    FieldParameters field_params;
+    if (options.use_existing_field) {
+        require_file(feature_filename, "feature edge");
+        require_file(hard_feature_filename, "hard feature edge");
+        require_file(field_filename, "field");
+        input.emplace();
+        spdlog::info("loading feature edges");
+        input->feature_edges = edge_matrix(load_feature_edges(feature_filename));
+        input->hard_feature_edges = edge_matrix(load_feature_edges(hard_feature_filename));
+
+        spdlog::info("loading constraints");
+        input->frame_field = load_frame_field_file(field_filename);
+    } else {
+        field_params = field_solver_parameters(options.field_solver, options.field_linear_solver);
+    }
+
+    ParameterizeAlignedResult result =
+        compute_aligned_parametrization(
+            V,
+            F,
+            input,
+            options,
+            field_params,
+            output_dir,
+            options.checkpoint_frequency);
+
+    std::string output_filename = join_path(output_dir, mesh + "_opt.obj").string();
+    write_obj_with_uv_checked(output_filename, result.V, result.F, result.uv, result.FT);
+    write_mesh_edges(output_filename, edge_list(result.feature_edges));
+    write_frame_field_file(join_path(output_dir, mesh + ".ffield").string(), result.frame_field);
+    write_vector(result.fn_to_f, join_path(output_dir, mesh + "_fn_to_f").string());
+    write_vector(result.fn_to_f_para, join_path(output_dir, mesh + "_fn_to_f_para").string());
+    write_integer_matrix(
+        result.uv_cone_corners,
+        join_path(output_dir, mesh + "_uv_cone_corners").string(),
+        " ");
+}
+
+// ---------------------------------------------------------------------------------------------
+// The in-memory tools: the same computations, on arrays
+
+GenerateFieldResult generate_field(
+    const Eigen::MatrixXd& V,
+    const Eigen::MatrixXi& F,
+    const GenerateFieldOptions& options)
+{
+    ScopedLogLevel log_level(options.log_level);
+    check_field_method(options.method);
+    FieldParameters field_params =
+        field_solver_parameters(options.field_solver, options.field_linear_solver);
+    check_mesh(V, F);
+    std::vector<std::string> warnings;
+    auto record = [&](const std::string& problem) { warnings.push_back(problem); };
+    GenerateFieldResult result = compute_field(V, F, options.method, field_params, record, "");
+    if (options.method == "intrinsic") result.frame_field = as_written(result.frame_field);
+    result.warnings = warnings;
+    return result;
+}
+
+ParametrizeSeamlessResult parametrize_seamless(
+    const Eigen::MatrixXd& V,
+    const Eigen::MatrixXi& F,
+    const SeamlessFieldInput& field,
+    const ParametrizeSeamlessOptions& options)
+{
+    using Kind = SeamlessFieldInput::Kind;
+    ScopedLogLevel log_level(options.log_level);
+    NewtonParameters alg_params = seamless_newton_parameters(options, "");
+    check_uv_optimization(options.optimize);
+    check_mesh(V, F);
+    if (!options.fit_field) {
+        if (field.kind == Kind::frame_field) check_frame_field(field.frame_field, F.rows());
+        if (field.kind == Kind::rosy_field && field.rosy_field.cols() != 3) {
+            throw std::runtime_error("the rosy field must be #F x 3");
+        }
+        if (field.kind == Kind::rotation_form && field.rotation_form.size() != 3 * F.rows()) {
+            throw std::runtime_error("the rotation form must have 3 angles per face");
+        }
+        bool uses_cones = (field.kind == Kind::rosy_field || field.kind == Kind::rotation_form);
+        if (uses_cones && field.Th_hat && field.Th_hat->size() != static_cast<size_t>(V.rows())) {
+            throw std::runtime_error("Th_hat must have one cone angle per vertex");
+        }
+    }
+    ParametrizeSeamlessResult result =
+        compute_seamless_parametrization(V, F, field, options, alg_params);
+    if (result.frame_field) result.frame_field = as_written(*result.frame_field);
+    return result;
+}
+
+GenerateAlignedFieldResult generate_aligned_field(
+    const Eigen::MatrixXd& V,
+    const Eigen::MatrixXi& F,
+    const GenerateAlignedFieldOptions& options)
+{
+    ScopedLogLevel log_level(options.log_level);
+    FieldParameters field_params =
+        field_solver_parameters(options.field_solver, options.field_linear_solver);
+    check_mesh(V, F);
+    GenerateAlignedFieldResult result = compute_aligned_field(V, F, options, field_params);
+    result.frame_field = as_written(result.frame_field);
+    return result;
+}
+
+ParameterizeAlignedResult parameterize_aligned(
+    const Eigen::MatrixXd& V,
+    const Eigen::MatrixXi& F,
+    const std::optional<AlignedFieldInput>& field,
+    const ParameterizeAlignedOptions& options)
+{
+    ScopedLogLevel log_level(options.log_level);
+    check_uv_optimization(options.optimize);
+    check_mesh(V, F);
+    FieldParameters field_params;
+    if (field) {
+        check_frame_field(field->frame_field, F.rows());
+        for (const Eigen::MatrixXi* edges : {&field->feature_edges, &field->hard_feature_edges}) {
+            edge_list(*edges); // checks the shape
+            if (edges->size() > 0 && (edges->minCoeff() < 0 || edges->maxCoeff() >= V.rows())) {
+                throw std::runtime_error("a feature edge has a vertex index out of range");
+            }
+        }
+    } else {
+        field_params = field_solver_parameters(options.field_solver, options.field_linear_solver);
+    }
+    ParameterizeAlignedResult result =
+        compute_aligned_parametrization(V, F, field, options, field_params, "", 0);
+    result.frame_field = as_written(result.frame_field);
+    return result;
 }
 
 } // namespace Tools

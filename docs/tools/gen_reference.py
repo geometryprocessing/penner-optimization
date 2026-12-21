@@ -291,8 +291,9 @@ def bindings():
         line_of = lambda pos: text.count("\n", 0, pos)
         # without line comments (blanked, so that offsets and line numbers stay)
         body = re.sub(r"//[^\n]*", lambda c: " " * len(c.group()), text[a:b])
-        # module functions (m.def), not the methods chained on a class_
-        for m in re.finditer(r'\bm\.def\(\s*"(\w+)"|add_tool<\w+>\(\s*\w+,\s*"(\w+)"', body):
+        # module functions (m.def, and tools.def in penner.tools), not the methods chained on a
+        # class_
+        for m in re.finditer(r'\b(?:m|tools)\.def\(\s*"(\w+)"|add_tool<\w+>\(\s*\w+,\s*"(\w+)"', body):
             out[f].append(("function", m.group(1) or m.group(2), lines[line_of(a + m.start())]))
         # class_<T>(m, "Name") or class_<T> variable(m, "Name")
         for m in re.finditer(r'class_<.*?>\s*(?:\w+\s*)?\(\s*\w+\s*,\s*"(\w+)"', body, re.S):

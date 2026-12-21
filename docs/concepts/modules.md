@@ -14,7 +14,7 @@ to build; the ones they depend on come with them.
 | Holonomy | `Penner::Holonomy` | Dual loops, homology bases, rotation forms, cones, holonomy constraints, the Newton solver: seamless parametrization. | Seamless |
 | Feature | `Penner::Feature` | Feature detection, refinement, aligned fields, alignment constraints and their relaxation. | Feature-Aligned |
 | Resolution | `Penner::Resolution` | A hierarchical method for large meshes (`parametrize_scalable`), quad quality measures. Needs `USE_UV_OPTIMIZATION`. | |
-| Tools | `Penner::Tools` | The command line tools as functions, called by the executables and by `penner.tools`. | |
+| Tools | `Penner::Tools` | The command line tools as functions, called by the executables and by `penner.tools`, and their in-memory versions (`penner.tools.<tool>_arrays`). | |
 
 Two libraries come from the papers' earlier repositories:
 
