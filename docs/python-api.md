@@ -3,7 +3,8 @@
 The `penner` module has two layers:
 
 - **`penner.tools`**: the command line tools as functions. They read and write files, and give
-  the same results as the executables.
+  the same results as the executables. Each also has an in-memory version, `<tool>_arrays`,
+  that takes and returns arrays and gives the same results, bit for bit.
 - **the in-memory API**: the steps of the pipelines as functions on NumPy arrays, without files.
 
 Install it with `pip install .` (or `pip install -Ccmake.define.PENNER_WITH_GPL=ON .` for the GPL parts)
@@ -64,6 +65,51 @@ release the GIL while they run. Errors are raised as
 `RuntimeError`, with two exceptions: a missing feature file ends the process, and an output
 directory that does not exist only logs an `IOError`
 ([troubleshooting](getting-started/troubleshooting.md)).
+
+### The tools on arrays
+
+`penner.tools.generate_field_arrays`, `parametrize_seamless_arrays`,
+`generate_aligned_field_arrays` and `parameterize_aligned_arrays` run the tools on a mesh given as
+arrays, `V` (\(\#V \times 3\)) and `F` (\(\#F \times 3\)), and return a dict with the contents
+of the files the tool would write; nothing is written to disk. They run the same code as the tools
+(the file tools read their inputs, call it, and write what it returns), with the tool's keyword
+options, except those that name files: `mesh`, `input_dir`, `output_dir`, `name`, the field and
+cone files, `output_suffix`, `is_stl`, `use_existing_field` and `checkpoint_frequency`.
+`log_level` applies during the call only.
+
+```python
+V, F = read_obj("tests/data/organic/dino1.obj")  # see below
+
+field = penner.tools.generate_field_arrays(V, F, method="nrosy", log_level="warn")
+param = penner.tools.parametrize_seamless_arrays(
+    V, F, rosy_field=field["rosy_field"], Th_hat=field["Th_hat"], error_eps=1e-12,
+    use_initial_zero=True, use_free_cones=True, remove_loop_constraints=True,
+    write_field=False, log_level="warn")
+param["V"], param["F"], param["uv"], param["FT"], param["fn_to_f_para"]
+
+aligned = penner.tools.generate_aligned_field_arrays(V, F, collapse_cones=True, move_cones=True)
+inputs = {k: aligned[k] for k in ["feature_edges", "hard_feature_edges", "reference_field",
+                                   "theta", "kappa", "period_jump"]}
+param = penner.tools.parameterize_aligned_arrays(aligned["V"], aligned["F"], **inputs)
+```
+
+| Function | Inputs, besides `V`, `F` | Returns (the file it stands for) |
+|---|---|---|
+| `generate_field_arrays` | | `V`, `F` (`<mesh>.obj`); with `method="nrosy"`: `rosy_field` (`.rosy`), `kappa_hat` (`_kappa_hat`), `Th_hat` (`_Th_hat`); with `"intrinsic"`: `reference_field`, `theta`, `kappa`, `period_jump` (`.ffield`); `warnings` (`error_mesh_list`) |
+| `parametrize_seamless_arrays` | one field: `rosy_field`, `kappa_hat` or a frame field (`reference_field`, `theta`, `kappa`, `period_jump`), or none to generate one; `Th_hat`, with `rosy_field` or `kappa_hat` | `V`, `F`, `uv`, `FT` (`<mesh>_param.obj`), `fn_to_f_para`, `optimized_metric_coords`; the frame field on the output mesh (`.ffield`), with `write_field` and no `kappa_hat`; `V_overlay`, `F_overlay`, `uv_overlay`, `FT_overlay` with `write_overlay` |
+| `generate_aligned_field_arrays` | | `V`, `F` (the refined mesh), `feature_edges`, `hard_feature_edges`, the frame field, `fn_to_f_field` |
+| `parameterize_aligned_arrays` | `feature_edges`, `hard_feature_edges` and a frame field, or none to generate them | `V`, `F`, `uv`, `FT` (`<name>_opt.obj`), `feature_edges` (its `l` lines), the frame field, `fn_to_f`, `fn_to_f_para`, `uv_cone_corners` |
+
+Positions, uv coordinates, angles and directions are `float64`; indices and period jumps
+`int32`. The input arrays are not modified. The values are those the tool's files give back when
+read: the files hold doubles with 17 significant digits, which read back exactly, but a `.ffield`
+file holds its directions and angles with 17 decimal places, and the frame fields returned are
+rounded in the same way. Passing the outputs of one function to the next (the field of
+`generate_aligned_field_arrays` to `parameterize_aligned_arrays`, say) thus gives the results
+of the file tools run one after the other.
+
+`optimize=True` needs a build with the uv optimization (`penner.features["uv_optimization"]`);
+without it, the call fails at once with a `RuntimeError`.
 
 ## The in-memory API
 
