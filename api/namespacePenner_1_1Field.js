@@ -46,5 +46,6 @@ var namespacePenner_1_1Field =
     [ "view_vector_field", "namespacePenner_1_1Field.html#af0af4292fedb84dcb4ce886f694e6afb", null ],
     [ "write_cross_field", "namespacePenner_1_1Field.html#a7f3188fe7f96a7b6147e771b70ef2b2f", null ],
     [ "write_frame_field", "namespacePenner_1_1Field.html#a174190873604a0d389b21ca5d882c243", null ],
+    [ "write_rosy_field", "namespacePenner_1_1Field.html#ad829f208ee7e647226699a7be0d0adb0", null ],
     [ "write_rosy_field", "namespacePenner_1_1Field.html#a605d7c16db9cea47a781d4528bcc2be4", null ]
 ];

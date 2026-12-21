@@ -1,5 +1,7 @@
 var NAVTREEINDEX18 =
 {
+"vector_8h.html#a636c523a744df293d030bba3ebecfa7f":[3,0,1,8,0,9,22],
+"vector_8h.html#a68a558b81f59db661d54a5be241b924e":[3,0,1,8,0,9,13],
 "vector_8h.html#a6c697b708d2de6972ab28df8c2f318f8":[3,0,1,8,0,9,9],
 "vector_8h.html#a6d328469df4bdaf42fe98f8636ce040f":[3,0,1,8,0,9,8],
 "vector_8h.html#a70d1a69a92a5c3d4578f6fed90b12eaa":[3,0,1,8,0,9,2],

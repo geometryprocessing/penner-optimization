@@ -145,6 +145,9 @@ Functions</h2></td></tr>
 <tr class="memitem:ae44bf557351203128b4a3d57143ffcd1" id="r_ae44bf557351203128b4a3d57143ffcd1"><td class="memItemLeft" align="right" valign="top">Eigen::MatrixXd&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacePenner_1_1Field.html#ae44bf557351203128b4a3d57143ffcd1">load_rosy_field</a> (const std::string &amp;input_filename)</td></tr>
 <tr class="memdesc:ae44bf557351203128b4a3d57143ffcd1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Load a rosy field from file.  <br /></td></tr>
 <tr class="separator:ae44bf557351203128b4a3d57143ffcd1"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ad829f208ee7e647226699a7be0d0adb0" id="r_ad829f208ee7e647226699a7be0d0adb0"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacePenner_1_1Field.html#ad829f208ee7e647226699a7be0d0adb0">write_rosy_field</a> (const std::string &amp;output_filename, const Eigen::MatrixXd &amp;rosy_field)</td></tr>
+<tr class="memdesc:ad829f208ee7e647226699a7be0d0adb0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Serialize one representative 3D direction per face without changing its basis.  <br /></td></tr>
+<tr class="separator:ad829f208ee7e647226699a7be0d0adb0"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a605d7c16db9cea47a781d4528bcc2be4" id="r_a605d7c16db9cea47a781d4528bcc2be4"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacePenner_1_1Field.html#a605d7c16db9cea47a781d4528bcc2be4">write_rosy_field</a> (const std::string &amp;output_filename, const Eigen::MatrixXd &amp;V, const Eigen::MatrixXi &amp;F, const Eigen::MatrixXd &amp;reference_field, const Eigen::VectorXd &amp;theta)</td></tr>
 <tr class="memdesc:a605d7c16db9cea47a781d4528bcc2be4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Write a rotationally symmetric rosy field to file.  <br /></td></tr>
 <tr class="separator:a605d7c16db9cea47a781d4528bcc2be4"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -2147,8 +2150,38 @@ face sharp values </dd></dl>
 
 </div>
 </div>
+<a id="ad829f208ee7e647226699a7be0d0adb0" name="ad829f208ee7e647226699a7be0d0adb0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad829f208ee7e647226699a7be0d0adb0">&#9670;&#160;</a></span>write_rosy_field() <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void Penner::Field::write_rosy_field </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;&#160;</td>
+          <td class="paramname"><em>output_filename</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const Eigen::MatrixXd &amp;&#160;</td>
+          <td class="paramname"><em>rosy_field</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Serialize one representative 3D direction per face without changing its basis. </p>
+
+</div>
+</div>
 <a id="a605d7c16db9cea47a781d4528bcc2be4" name="a605d7c16db9cea47a781d4528bcc2be4"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a605d7c16db9cea47a781d4528bcc2be4">&#9670;&#160;</a></span>write_rosy_field()</h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a605d7c16db9cea47a781d4528bcc2be4">&#9670;&#160;</a></span>write_rosy_field() <span class="overload">[2/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">

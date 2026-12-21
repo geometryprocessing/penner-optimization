@@ -1,7 +1,7 @@
 {
   "pipeline": "aligned",
   "mesh": "data/organic/teapot.obj",
-  "seconds": 4.0,
+  "seconds": 5.0,
   "views": {
     "input": {
       "vertices": 6594,

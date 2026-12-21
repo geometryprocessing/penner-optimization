@@ -1671,11 +1671,20 @@ the parametrization tools, read by <code>parametrize_seamless --field</code> and
 <p>Together these determine the field's singularities and its rotation across every edge
 (<a href="../../concepts/cross-fields/">cross fields</a>). In Python: <code>penner.load_frame_field(path)</code> and
 <code>penner.write_frame_field(path, reference_field, theta, kappa, period_jump)</code>.</p>
-<p><code>generate_field --method nrosy</code> writes libigl's N-RoSy field in another form, the two inputs
-<code>parametrize_seamless</code> needs:</p>
+<p><code>generate_field --method nrosy</code> writes three files. To optimize UVs with the same field
+and cone targets, pass <code>--field mesh.rosy --cones mesh_Th_hat</code> to
+<code>parametrize_seamless</code>. Penner checks that the cone targets agree with the field.
+With <code>--use_free_cones</code>, UV optimization preserves the solved seam rotations
+even when they differ from quarter turns.</p>
 <ul>
-<li><code>&lt;mesh&gt;_Th_hat</code>: the cone angle at each vertex, one number per line, in radians (2π at a
-  regular vertex);</li>
+<li>
+<p><code>&lt;mesh&gt;.rosy</code> stores the face count and symmetry order (4) on separate lines,
+  followed by one 3D direction per face in mesh order.</p>
+</li>
+<li>
+<p><code>&lt;mesh&gt;_Th_hat</code>: the cone angle at each vertex, one number per line, in radians (2π at a
+  regular vertex);</p>
+</li>
 <li><code>&lt;mesh&gt;_kappa_hat</code>: the rotation form, one number per halfedge (three per face, in face
   order).</li>
 </ul>

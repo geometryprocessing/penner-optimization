@@ -1,7 +1,7 @@
 {
   "pipeline": "aligned",
   "mesh": "tests/data/organic/dino1.obj",
-  "seconds": 0.3,
+  "seconds": 0.4,
   "views": {
     "input": {
       "vertices": 758,

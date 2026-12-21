@@ -75,15 +75,15 @@ var NAVTREEINDEX =
 "classPenner_1_1Resolution_1_1HalfedgeMesh.html#adcd59a462076cad50a427f7652237f5f",
 "classPenner_1_1Resolution_1_1SimplificationOverlayMesh.html#a6116ba10ee212143694b57542c3c7cfc",
 "classPenner_1_1Resolution_1_1VoronoiOverlayMesh.html#a38e4b23c71509438bbc34e1f7a1fa76b",
-"dual__lengths_8h.html#aa95a93670a124b6612f0c726903cc29b",
-"functions_vars_c.html",
-"namespaceOverlayProblem.html#aa76cbf8f04b581f687b5ab0dc637dea4",
-"namespacePenner.html#af9b9a027f67ec86c2993f407681868fb",
-"namespacePenner_1_1Optimization.html#a257ae4d0a9e33fe678d708b207c5d740",
-"projection_8h.html#a39478bc6973d499c7fc4fe5e205cacac",
-"structPenner_1_1Holonomy_1_1NewtonLog.html#adea7d1a5f6bc662550decb7e52850155",
-"structPenner_1_1Resolution_1_1VoronoiOverlayMesh_1_1VoronoiStructure.html#ab3cd455ed239077c772f6aa9223dec2b",
-"vector_8h.html#a6c697b708d2de6972ab28df8c2f318f8"
+"dual__lengths_8h.html#aa1af808cd16dfca2e9c7a6ce4168b81c",
+"functions_vars_b.html",
+"namespaceOverlayProblem.html#a6bae3298f485e4282bd6d8cdd40fd4bd",
+"namespacePenner.html#af8853a3681213f30638f946923b2af05",
+"namespacePenner_1_1Optimization.html#a0bc9ee5422fe6331566d6910447a5d78",
+"projection_8h.html#a0097d60af42c4d4bb6e59b6353ad88de",
+"structPenner_1_1Holonomy_1_1NewtonLog.html#add453369a2968fa0f03f8be1d1e74fff",
+"structPenner_1_1Resolution_1_1VoronoiOverlayMesh_1_1VoronoiStructure.html#ab28ba24f3534b3af8564fb9e28bfc4ca",
+"vector_8h.html#a636c523a744df293d030bba3ebecfa7f"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronisation';

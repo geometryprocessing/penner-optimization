@@ -1,7 +1,7 @@
 {
   "pipeline": "aligned",
   "mesh": "tests/data/organic/shark.obj",
-  "seconds": 0.9,
+  "seconds": 1.0,
   "views": {
     "input": {
       "vertices": 1512,

@@ -1,5 +1,6 @@
 var NAVTREEINDEX11 =
 {
+"functions_vars_b.html":[2,3,2,2],
 "functions_vars_c.html":[2,3,2,3],
 "functions_vars_d.html":[2,3,2,4],
 "functions_vars_e.html":[2,3,2,5],
@@ -248,6 +249,5 @@ var NAVTREEINDEX11 =
 "metric_2metric_2viewer_8h_source.html":[3,0,1,3,0,9],
 "namespaceOverlayProblem.html":[1,0,0],
 "namespaceOverlayProblem.html#a2a6997a14a1d35e3322ee3483ef2f988":[1,0,0,7],
-"namespaceOverlayProblem.html#a40d5fd5cd39eecca07019ea7195a2a8e":[1,0,0,6],
-"namespaceOverlayProblem.html#a6bae3298f485e4282bd6d8cdd40fd4bd":[1,0,0,4]
+"namespaceOverlayProblem.html#a40d5fd5cd39eecca07019ea7195a2a8e":[1,0,0,6]
 };

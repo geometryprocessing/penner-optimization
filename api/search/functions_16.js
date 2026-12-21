@@ -18,7 +18,7 @@ var searchData=
   ['write_5fmatrix_15',['write_matrix',['../namespacePenner.html#a4e41199b505041990a8087d477ab6dd0',1,'Penner']]],
   ['write_5fmesh_5fedges_16',['write_mesh_edges',['../namespacePenner_1_1Feature.html#a55e0be5a60314ffe9d674e2c89f8e347',1,'Penner::Feature']]],
   ['write_5fobj_5fwith_5fuv_17',['write_obj_with_uv',['../namespacePenner.html#aead0869ac4d50ee658f70c9ec7b8afb1',1,'Penner']]],
-  ['write_5frosy_5ffield_18',['write_rosy_field',['../namespacePenner_1_1Field.html#a605d7c16db9cea47a781d4528bcc2be4',1,'Penner::Field']]],
+  ['write_5frosy_5ffield_18',['write_rosy_field',['../namespacePenner_1_1Field.html#a605d7c16db9cea47a781d4528bcc2be4',1,'Penner::Field::write_rosy_field(const std::string &amp;output_filename, const Eigen::MatrixXd &amp;V, const Eigen::MatrixXi &amp;F, const Eigen::MatrixXd &amp;reference_field, const Eigen::VectorXd &amp;theta)'],['../namespacePenner_1_1Field.html#ad829f208ee7e647226699a7be0d0adb0',1,'Penner::Field::write_rosy_field(const std::string &amp;output_filename, const Eigen::MatrixXd &amp;rosy_field)']]],
   ['write_5fseams_19',['write_seams',['../namespacePenner_1_1Feature.html#a44f1fdf9cd79b4cb2ff300990c00d4ec',1,'Penner::Feature']]],
   ['write_5fsparse_5fmatrix_20',['write_sparse_matrix',['../namespacePenner.html#a1815c5aaaf524517898062112f604b94',1,'Penner']]],
   ['write_5fstability_5flog_5fentry_21',['write_stability_log_entry',['../classPenner_1_1Holonomy_1_1OptimizeHolonomyNewton.html#a0c681a14c0f917778038535122c3bc90',1,'Penner::Holonomy::OptimizeHolonomyNewton']]],
