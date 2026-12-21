@@ -32,7 +32,7 @@ optimization (`parametrize_seamless --optimize`) then improves the alignment.
 | Tool | Field | Files |
 |---|---|---|
 | `generate_field --method intrinsic` | Smooth, aligned with the principal curvature directions. | `.ffield` |
-| `generate_field --method nrosy` | libigl's N-RoSy field. | `_Th_hat`, `_kappa_hat` |
+| `generate_field --method nrosy` | libigl's N-RoSy field. | `.rosy`, `_Th_hat`, `_kappa_hat` |
 | `generate_aligned_field` | Aligned with the features, which act as a boundary. | `.ffield` |
 
 Each finds the field's angles and its integer period jumps together, a mixed-integer problem,

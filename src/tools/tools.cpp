@@ -370,6 +370,7 @@ void generate_field(const GenerateFieldOptions& options)
     }
 
     write_obj_checked(join_path(options.output_dir, mesh_name + ".obj").string(), V, F);
+    write_rosy_field(join_path(options.output_dir, mesh_name + ".rosy").string(), frame_field);
     write_vector(rotation_form, join_path(options.output_dir, mesh_name + "_kappa_hat").string());
     write_vector(form_Th_hat, join_path(options.output_dir, mesh_name + "_Th_hat").string());
 }
@@ -435,6 +436,9 @@ void parametrize_seamless(const ParametrizeSeamlessOptions& options)
     } else if (field_format == ".rosy") {
         auto [m, m_vtx_reindex] = generate_mesh(V, F, V, F, Th_hat);
         auto rosy_field = load_rosy_field(field_filename.string());
+        if (rosy_field.rows() != F.rows()) {
+            throw std::runtime_error("Rosy field face count does not match mesh");
+        }
 
         // initialize field generator with the given theta
         int num_faces = F.rows();
@@ -454,8 +458,26 @@ void parametrize_seamless(const ParametrizeSeamlessOptions& options)
         // get field
         field_generator.get_field(m, m_vtx_reindex, F, reference_corner, theta, kappa, period_jump);
         reference_field = generate_reference_field(V, F, reference_corner);
-        rotation_form = field_generator.compute_rotation_form(m);
-        Th_hat = generate_cones_from_rotation_form(m, m_vtx_reindex, rotation_form);
+        if (options.cones.empty()) {
+            rotation_form = field_generator.compute_rotation_form(m);
+            Th_hat = generate_cones_from_rotation_form(m, m_vtx_reindex, rotation_form);
+        } else {
+            // Use the same rotation convention as generate_field --method nrosy.
+            rotation_form = generate_rotation_form_from_cross_field(m, m_vtx_reindex, V, F, rosy_field);
+            Eigen::MatrixXi boundary;
+            igl::boundary_facets(F, boundary);
+            const auto expected = generate_cones_from_rotation_form(
+                m, m_vtx_reindex, rotation_form, boundary.size() > 1);
+            read_vector_from_file(options.cones, Th_hat);
+            if (Th_hat.size() != expected.size()) {
+                throw std::runtime_error("Cone angle count does not match rosy field");
+            }
+            for (size_t v = 0; v < expected.size(); ++v) {
+                if (!float_equal(Th_hat[v], expected[v], 1e-6)) {
+                    throw std::runtime_error("Rosy field disagrees with cone at vertex " + std::to_string(v));
+                }
+            }
+        }
         std::vector<int> free_cones = {};
         std::tie(marked_metric, vtx_reindex) =
             generate_marked_metric(V, F, V, F, Th_hat, rotation_form, free_cones, marked_metric_params);
@@ -581,6 +603,12 @@ void parametrize_seamless(const ParametrizeSeamlessOptions& options)
         if (options.optimize) {
 #if USE_UV_OPTIMIZATION
             SymDir::Parameters uv_param = read_uv_optimization_parameters(options.json);
+            if (options.use_free_cones) {
+                // Free cones have arbitrary seam rotations. Preserve them with
+                // build_free_cone_Aeq and skip the quarter-turn subspace.
+                uv_param.fix_boundary = true;
+                uv_param.precompute_seamless = false;
+            }
             auto [Du, Dv] =
                 comb_frame_field(V_r, F_r, uv_r, FT_r, reference_field_r, theta_r, period_jump_r);
             uv_r = Optimization::optimize_seamless_parameterization(V_r, F_r, uv_r, FT_r, Du, Dv, uv_param);

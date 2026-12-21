@@ -68,7 +68,7 @@ installs the `penner` module and the command line tools into the environment (pa
 
 | Tool | What it does |
 |---|---|
-| `generate_field` | A smooth cross field for a mesh: `--method intrinsic` (frame field, `.ffield`) or `nrosy` (cones `_Th_hat` and rotation form `_kappa_hat`) |
+| `generate_field` | A smooth cross field for a mesh: `--method intrinsic` (frame field, `.ffield`) or `nrosy` (directions `.rosy`, cones `_Th_hat` and rotation form `_kappa_hat`) |
 | `parametrize_seamless` | A seamless parametrization with the cones and holonomy of a field |
 | `generate_aligned_field` | Refine a mesh along its features and generate a feature-aligned cross field |
 | `parameterize_aligned` | A feature-aligned seamless parametrization |
