@@ -68,7 +68,7 @@ installs the `penner` module and the command line tools into the environment (pa
 
 | Tool | What it does |
 |---|---|
-| `generate_field` | A smooth cross field for a mesh: `--method intrinsic` (frame field, `.ffield`) or `nrosy` (cones `_Th_hat` and rotation form `_kappa_hat`) |
+| `generate_field` | A smooth cross field for a mesh: `--method intrinsic` (frame field, `.ffield`) or `nrosy` (directions `.rosy`, cones `_Th_hat` and rotation form `_kappa_hat`) |
 | `parametrize_seamless` | A seamless parametrization with the cones and holonomy of a field |
 | `generate_aligned_field` | Refine a mesh along its features and generate a feature-aligned cross field |
 | `parameterize_aligned` | A feature-aligned seamless parametrization |
@@ -88,9 +88,19 @@ penner.tools.generate_aligned_field(mesh="mesh.obj", output_dir=".", collapse_co
 penner.tools.parameterize_aligned(name="mesh", input_dir=".", output_dir=".", use_existing_field=True)
 ```
 
+Each also has an in-memory version, `penner.tools.<tool>_arrays`, that takes the mesh and the other inputs as NumPy arrays and returns the contents of the files the tool writes, bit for bit, as a dict of arrays, without writing files ([Python API](docs/python-api.md#the-tools-on-arrays)):
+
+```python
+field = penner.tools.generate_aligned_field_arrays(V, F, collapse_cones=True)
+inputs = {k: field[k] for k in ["feature_edges", "hard_feature_edges", "reference_field",
+                                 "theta", "kappa", "period_jump"]}
+param = penner.tools.parameterize_aligned_arrays(field["V"], field["F"], **inputs)
+param["uv"], param["FT"]
+```
+
 ## Tests
 
-`scripts/ci/build_and_test.sh [build-dir] [cmake options]` builds and runs what CI runs: the C++ tests (`ctest`) and the Python tests (`pytest tests/python`, which also check that the command line tools and `penner.tools` give byte-identical outputs).
+`scripts/ci/build_and_test.sh [build-dir] [cmake options]` builds and runs what CI runs: the C++ tests (`ctest`) and the Python tests (`pytest tests/python`, which also check that the command line tools and `penner.tools` give byte-identical outputs, and that the in-memory tools return exactly what the files hold).
 
 ## License
 

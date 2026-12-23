@@ -20,6 +20,7 @@ These are the field's "holonomy signature". The field's directions themselves ar
 | Tool | Field | Files |
 |---|---|---|
 | `generate_field --method intrinsic` | Smooth, aligned with the principal curvature directions. | `.ffield` |
+| `generate_field --method nrosy` | libigl's N-RoSy field. | `.rosy`, `_Th_hat`, `_kappa_hat` |
 | `generate_aligned_field` | Aligned with the features, which act as a boundary. | `.ffield` |
 TODO: Scalable field
 

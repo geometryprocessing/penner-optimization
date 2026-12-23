@@ -9,6 +9,8 @@
 
 #include <Eigen/Sparse>
 #include <array>
+#include <cmath>
+#include <stdexcept>
 
 #include <igl/upsample.h>
 #include <igl/writeOBJ.h>
@@ -1190,7 +1192,16 @@ void buildAeq(
                 continue;
             }
             spdlog::info("for component {}, fixing rotation {}", ci, min_v_diff_next_ids[ci]);
-            trips.push_back(Trip(c, min_v_diff_next_ids[ci], 1));
+            // The first endpoint is pinned. Restrict the second to motion along the edge.
+            const int j = min_v_diff_next_ids[ci];
+            Eigen::Vector2d d = (uv.row(j) - uv.row(min_v_diff_id)).transpose();
+            const double length = d.norm();
+            if (!(length > 0.0) || !std::isfinite(length)) {
+                throw std::runtime_error("Invalid UV edge for rotation constraint");
+            }
+            d /= length;
+            trips.push_back(Trip(c, j, -d.y()));
+            trips.push_back(Trip(c, j + N, d.x()));
             c = c + 1;
         }
     }
@@ -1341,7 +1352,16 @@ void build_free_cone_Aeq(
                 continue;
             }
             spdlog::info("for component {}, fixing rotation {}", ci, min_v_diff_next_ids[ci]);
-            trips.push_back(Trip(c, min_v_diff_next_ids[ci], 1));
+            // The first endpoint is pinned. Restrict the second to motion along the edge.
+            const int j = min_v_diff_next_ids[ci];
+            Eigen::Vector2d d = (uv.row(j) - uv.row(min_v_diff_id)).transpose();
+            const double length = d.norm();
+            if (!(length > 0.0) || !std::isfinite(length)) {
+                throw std::runtime_error("Invalid UV edge for rotation constraint");
+            }
+            d /= length;
+            trips.push_back(Trip(c, j, -d.y()));
+            trips.push_back(Trip(c, j + N, d.x()));
             c = c + 1;
         }
     }
