@@ -1,18 +1,14 @@
 # Papers and citing
 
-The repository implements four papers. If you use it, please cite the ones whose methods you
-use. Each paper's directory, `papers/<name>/`, has its README, the scripts of its figures and
-its BibTeX.
+The repository implements the following four papers.
 
-| Method | Paper | Directory |
-|---|---|---|
-| Conformal maps with prescribed cone angles (`src/cid`) | Marcel Campen, Ryan Capouellez, Hanxiao Shen, Leyi Zhu, Daniele Panozzo, Denis Zorin. *Efficient and Robust Discrete Conformal Equivalence with Boundary.* ACM Transactions on Graphics 40(6), SIGGRAPH Asia 2021. | `papers/conformal-ideal-delaunay` |
-| Metric optimization, Penner coordinates (`Optimization`, the core) | Ryan Capouellez, Denis Zorin. *[Metric Optimization in Penner Coordinates](https://doi.org/10.1145/3618394).* ACM Transactions on Graphics 42(6), SIGGRAPH Asia 2023. | `papers/metric-optimization` |
-| Seamless parametrization (`Holonomy`, `Field`, `src/uv`) | Ryan Capouellez, Denis Zorin. *[Seamless Parametrization in Penner Coordinates](https://doi.org/10.1145/3658202).* ACM Transactions on Graphics 43(4), SIGGRAPH 2024. | `papers/seamless-parametrization` |
-| Feature-aligned parametrization (`Feature`) | Ryan Capouellez, Rodrigo Singh, Martin Heistermann, David Bommes, Denis Zorin. *[Feature-Aligned Parametrization in Penner Coordinates](https://doi.org/10.1145/3731216).* ACM Transactions on Graphics 44(4), SIGGRAPH 2025. | `papers/feature-aligned` |
-
-The seamless and the feature-aligned tools ([tutorials](../tutorials/index.md)) build on all
-the earlier methods.
+| Method | Paper |
+|---|---|
+| Conformal maps with prescribed cone angles (`src/cid`) | Marcel Campen, Ryan Capouellez, Hanxiao Shen, Leyi Zhu, Daniele Panozzo, Denis Zorin. *Efficient and Robust Discrete Conformal Equivalence with Boundary.* ACM Transactions on Graphics 40(6), SIGGRAPH Asia 2021. |
+| Constrained metric optimization (`Optimization`, the core) | Ryan Capouellez, Denis Zorin. *[Metric Optimization in Penner Coordinates](https://doi.org/10.1145/3618394).* ACM Transactions on Graphics 42(6), SIGGRAPH Asia 2023. | 
+| Seamless parametrization (`Holonomy`, `Field`, `src/uv`) | Ryan Capouellez, Denis Zorin. *[Seamless Parametrization in Penner Coordinates](https://doi.org/10.1145/3658202).* ACM Transactions on Graphics 43(4), SIGGRAPH 2024. | 
+| Feature-aligned parametrization (`Feature`) | Ryan Capouellez, Rodrigo Singh, Martin Heistermann, David Bommes, Denis Zorin. *[Feature-Aligned Parametrization in Penner Coordinates](https://doi.org/10.1145/3731216).* ACM Transactions on Graphics 44(4), SIGGRAPH 2025. | 
+| Scalable seamless parametrization (`Resolution`) | Ryan Capouellez, Alisher Aikyn, Denis Zorin. *[Efficient and Robust Seamless Parametrization](https://dl.acm.org/doi/10.1145/3842536).* ACM Transactions on Graphics 45(6), SIGGRAPH Asia 2026. |
 
 ## BibTeX
 
@@ -79,5 +75,24 @@ journal = {ACM Trans. Graph.},
 month = jul,
 articleno = {110},
 numpages = {21},
+}
+
+@article{capouellez2026efficient,
+author = {Capouellez, Ryan and Aikyn, Alisher and Zorin, Denis},
+title = {Efficient and Robust Seamless Parametrization},
+year = {2026},
+issue_date = {December 2026},
+publisher = {Association for Computing Machinery},
+address = {New York, NY, USA},
+volume = {45},
+number = {6},
+issn = {0730-0301},
+url = {https://doi.org/10.1145/3842536},
+doi = {10.1145/3842536},
+journal = {ACM Trans. Graph.},
+month = nov,
+articleno = {251},
+numpages = {21},
+keywords = {parametrization, seamless, cross-field, multiscale, hierarchical, discrete metrics, intrinsic triangulation, penner coordinates, quadrangulation}
 }
 ```

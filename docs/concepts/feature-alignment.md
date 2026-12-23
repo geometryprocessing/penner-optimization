@@ -1,9 +1,7 @@
 # Feature alignment
 
-Sharp edges, creases and corners of a model are **features**: a parametrization that follows
-them has one of its coordinates constant along each feature edge, so that the edge is an isoline
-of the checkerboard. Quad meshes and spline surfaces built from it then keep the features
-sharp.
+Sharp edges and creases of a model are **features**: a parametrization that follows
+them has one of its coordinates constant along each feature edge, so that the edge is an isoline of the checkerboard. Quad meshes and spline surfaces built from it can keep the features sharp.
 
 ## Finding the features
 
