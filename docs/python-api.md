@@ -198,3 +198,63 @@ $ python docs/examples/python/check.py knot1/param/knot1_param.obj
 
 On the metric of the previous section, it finds rotation errors up to 0.64 radians: that
 parametrization is not seamless.
+
+## Prescribed feature chains
+
+Install with `pip install ".[chains]"` to use the optional Python module
+`penner_chains` with SciPy. It calls the existing Penner field and array
+functions on a closed, consistently oriented triangle mesh. The ordinary
+`penner.tools` functions keep their defaults.
+
+```python
+from penner_chains import parameterize
+
+# V and F are the arrays from cylinder() in tests/python/test_chains.py.
+field, result = parameterize(V, F, [[13, 25, 37], [37, 38, 39]])
+# Require the same four edges to continue straight through vertex 37 as well.
+field, result = parameterize(V, F, [[13, 25, 37, 38, 39]], strict=True)
+uv, FT = result["uv"], result["FT"]
+
+# Alternatively, group detected features by their turns in 3D.
+field, result = parameterize(V, F, "auto", turn=60)
+print(result["chain_report"]["exceptions"])
+```
+
+Each explicit path lists zero-based mesh vertices in order. Paths may share
+vertices. Every undirected edge must exist and occur only once. Repeat the
+first vertex at the end to include the closing edge and constrain the turn
+at the start. Explicit paths bypass detection and pruning. An empty list
+selects no features. The solver subdivides an isolated single edge so the
+cut has two sides.
+
+With `"auto"`, Penner marks features at a 60° dihedral threshold and applies
+`prune_small_components(4)` and `prune_small_features(5)`. At each junction
+the solver pairs the straightest available rays first. A turn of 0° goes
+straight ahead. Turns above `turn` split a path. A path returning to its
+start at a sharp corner retains its closing edge and leaves that corner
+free. Its index appears in `open_loops`.
+
+The solver cuts along the features and assigns angles in quarter turns to
+the resulting sectors. A straight continuation needs 180° on each side.
+A T-junction can use 180°, 90°, 90°. Each integer change to an interior
+period jump transfers a quarter turn between its endpoints. A minimum-cost
+flow adjusts these jumps before the metric solve and can introduce cones.
+Cone collapse and movement default to off. Pass `collapse=True` to enable both.
+Other solver options such as `optimize=True, json=...` go to
+`penner.tools.parameterize_aligned_arrays` (defaults here are
+`full_itr=0, max_itr=0, do_reduction=False`).
+
+Both modes require both UV copies of every feature edge to follow a U or V
+axis. The axis can change across a seam. The final audit sums UV triangle
+angles on each side of every requested continuation, including across seams.
+By default, straightness may relax at difficult junctions. For example,
+pairing adjacent rays at a four-way junction leaves three sectors competing
+for 180°. Inspect `result["chain_report"]["exceptions"]` for chain indices,
+vertices, neighbors and measured angles in degrees. With `strict=True`,
+incompatible or infeasible constraints and failed straightness checks raise
+`ValueError`. Either mode can fail if Penner cannot produce a valid map.
+
+`field["input_chains"]` uses the original vertex IDs. Each returned dictionary
+has `feature_chains` on its own mesh after subdivision. `field["fn_to_f_field"]`
+maps field faces to input faces. For the field alone use
+`penner_chains.generate_field(V, F, chains)`.

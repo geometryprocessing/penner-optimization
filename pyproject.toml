@@ -10,7 +10,11 @@ readme = "README.md"
 requires-python = ">=3.9"
 dependencies = ["numpy"]
 
+[project.optional-dependencies]
+chains = ["scipy>=1.9"]
+
 [tool.scikit-build]
+wheel.packages = ["py/penner_chains"]
 cmake.version = ">=3.25"
 cmake.build-type = "Release"
 build-dir = "build/{wheel_tag}"
