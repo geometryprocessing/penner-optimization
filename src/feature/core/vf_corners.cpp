@@ -388,10 +388,11 @@ Eigen::MatrixXi generate_overlay_cut_mask(
                 e1 = vi;
             }
             // case: both vi and vj are splits on the same segment; use either endpoints
-            else if ((ei0 == ej0) && (ei1 == ej1))
+            else if (((ei0 == ej0) && (ei1 == ej1)) ||
+                     ((ei0 == ej1) && (ei1 == ej0)))
             {
                 e0 = ei0;
-                e1 = ej1;
+                e1 = ei1;
             }
             // case: vi is original and vj is a split; use endpoints of vj
             else if ((ei0 == -1) && (ei1 == -1) && ((ej0 == vi) || (ej1 == vi)))

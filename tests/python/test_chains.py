@@ -5,7 +5,7 @@ import unittest
 import numpy as np
 import pytest
 
-pytest.importorskip("penner")
+penner = pytest.importorskip("penner")
 pytest.importorskip("scipy")
 
 from penner_chains import _sector_targets, generate_field, parameterize, transfer_chains
@@ -33,6 +33,16 @@ def cylinder():
 
 
 class FeatureChainsTest(unittest.TestCase):
+    def test_reversed_split_endpoints_preserve_feature(self):
+        # Split feature 0-1 into 0-3-4-1. The middle segment has two
+        # split vertices that record the same parent edge in opposite orders.
+        faces = np.array([[0, 1, 2]], dtype=np.int32)
+        overlay = np.array([[0, 3, 2], [3, 4, 2], [4, 1, 2]], dtype=np.int32)
+        endpoints = [(-1, -1)] * 3 + [(0, 1), (1, 0)]
+        mask = np.array([[0, 0, 1]], dtype=np.int32)
+        result = penner.generate_overlay_cut_mask(overlay, endpoints, faces, mask)
+        np.testing.assert_array_equal(result, np.repeat(mask, 3, axis=0))
+
     def test_branch_and_edge_order(self):
         vertices = [[-2, 0, 0], [-1, 0, 0], [0, 0, 0], [1, 0, 0],
                     [2, 0, 0], [0, 0, 1], [0, 0, 2]]
