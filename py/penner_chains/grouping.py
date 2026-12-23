@@ -15,7 +15,7 @@ def feature_chains(vertices, edges, max_turn_degrees=60.0):
     return group_chains(vertices, edges, max_turn_degrees)[0]
 
 
-def group_chains(vertices, edges, max_turn_degrees):
+def group_chains(vertices, edges, max_turn_degrees, *, adjacent_sectors=None):
     """Also identify paths returning to their start without a continuation there."""
     vertices = np.asarray(vertices, dtype=float)
     if not 0 <= max_turn_degrees <= 180:
@@ -31,6 +31,9 @@ def group_chains(vertices, edges, max_turn_degrees):
     continuation = {}
     for v, adjacent in neighbors.items():
         ids = sorted(adjacent)
+        # More than four positive quarter-turn sectors cannot fit at a straight join.
+        if adjacent_sectors is not None and len(ids) > 4:
+            continue
         rays = vertices[ids] - vertices[v]
         lengths = np.linalg.norm(rays, axis=1)
         if not np.all(lengths > 0):
@@ -38,6 +41,9 @@ def group_chains(vertices, edges, max_turn_degrees):
         rays /= lengths[:, None]
         candidates = []
         for i, j in combinations(range(len(ids)), 2):
+            if adjacent_sectors is not None and len(ids) == 4:
+                if (v, ids[i], ids[j]) in adjacent_sectors:
+                    continue
             turn = np.degrees(np.arctan2(np.linalg.norm(np.cross(rays[i], rays[j])),
                                          -np.dot(rays[i], rays[j])))
             if turn <= max_turn_degrees + 1e-9:

@@ -44,6 +44,14 @@ class FeatureChainsTest(unittest.TestCase):
         vertices[5:] = [[1, 0, 1], [2, 0, 2]]
         self.assertEqual(feature_chains(vertices, edges), expected)
 
+    def test_crossing_uses_opposite_spokes_only(self):
+        # 1 and 2 look straightest in 3D, but are adjacent in the surface fan.
+        vertices = [[0, 0, 0], [1, 0, 0], [-1, 0, 0], [-1, 0.2, 0], [0, 1, 0]]
+        edges = [(0, i) for i in range(1, 5)]
+        adjacent = {(0, 1, 2), (0, 2, 3), (0, 3, 4), (0, 1, 4)}
+        paths, _ = group_chains(vertices, edges, 60, adjacent_sectors=adjacent)
+        self.assertCountEqual(paths, [[1, 0, 3], [0, 2], [0, 4]])
+
     def test_inclusive_threshold(self):
         vertices = [[-1, 0, 0], [0, 0, 0], [1, np.sqrt(3), 0]]
         edges = [(0, 1), (1, 2)]
@@ -101,7 +109,13 @@ def test_closed_rim(tmp_path, monkeypatch, automatic):
     assert result["feature_chains"] == [loop]
     assert result["chain_report"] == dict(
         chains=1, edges=12, continuations=12, open_loops=[], exceptions=[])
-    assert len(field["hard_feature_edges"]) == 12
+    import penner
+
+    original = penner.tools.generate_aligned_field_arrays(V, F)
+    forest = {tuple(sorted(e)) for e in original["hard_feature_edges"]}
+    assert len(forest) == 11
+    assert {tuple(sorted(e)) for e in field["hard_feature_edges"]} == forest
+    assert len(field["feature_edges"]) == 12
     # Both UV copies, including the closing edge.
     uv = result["uv"][result["FT"]]
     sides = {(a, tri[i-1]): xy[i] - xy[i-1]
@@ -128,6 +142,18 @@ def test_same_edges_different_continuations(tmp_path, monkeypatch):
     split, separate = parameterize(V, F, [path[:3], path[2:]], strict=True)
     joined, straight = parameterize(V, F, [path], strict=True)
     np.testing.assert_array_equal(split["feature_edges"], joined["feature_edges"])
+    assert len(joined["hard_feature_edges"]) == 4
     assert separate["chain_report"]["continuations"] == 2
     assert straight["chain_report"]["continuations"] == 3
     assert straight["chain_report"]["exceptions"] == []
+
+
+def test_default_rejects_incompatible_explicit_chains(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    V, F, _ = cylinder()
+    paths = [[38, 37, 50], [49, 37, 48]]
+    with pytest.raises(ValueError, match="vertex 37"):
+        parameterize(V, F, paths)
+    _, result = parameterize(V, F, paths, strict=False)
+    assert result["feature_chains"] == paths
+    assert result["chain_report"]["exceptions"]

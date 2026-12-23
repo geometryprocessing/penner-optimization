@@ -229,7 +229,10 @@ cut has two sides.
 
 With `"auto"`, Penner marks features at a 60° dihedral threshold and applies
 `prune_small_components(4)` and `prune_small_features(5)`. At each junction
-the solver pairs the straightest available rays first. A turn of 0° goes
+the solver pairs the straightest compatible rays first. At degree four
+only opposite rays in surface order can pair. Higher degrees end each path.
+Automatic grouping reuses the native field and forest. The only field array
+the correction can modify is `period_jump`. Explicit paths are never regrouped. A turn of 0° goes
 straight ahead. Turns above `turn` split a path. A path returning to its
 start at a sharp corner retains its closing edge and leaves that corner
 free. Its index appears in `open_loops`.
@@ -241,13 +244,20 @@ period jump transfers a quarter turn between its endpoints. A minimum-cost
 flow adjusts these jumps before the metric solve and can introduce cones.
 Cone collapse and movement default to off. Pass `collapse=True` to enable both.
 Other solver options such as `optimize=True, json=...` go to
-`penner.tools.parameterize_aligned_arrays` (defaults here are
-`full_itr=0, max_itr=0, do_reduction=False`).
+`penner.tools.parameterize_aligned_arrays`. The wrapper disables reduction
+and inherits Penner's iteration limits (100 full, 500 relaxed).
+
+The field uses every feature edge. Penner's spanning forest selects the
+hard constraints across all paths. Edges outside the forest remain soft
+so the relaxed solve can release one edge per independent cycle. For
+example, the 12-edge cylinder rim has 11 hard edges. All 12 edges and
+all 12 turns still participate in the final audit.
 
 Both modes require both UV copies of every feature edge to follow a U or V
 axis. The axis can change across a seam. The final audit sums UV triangle
 angles on each side of every requested continuation, including across seams.
-By default, straightness may relax at difficult junctions. For example,
+Every requested join must be straight on both sides by default, within
+1e-6 radians after UV optimization. Set `strict=False` to allow bends. For example,
 pairing adjacent rays at a four-way junction leaves three sectors competing
 for 180°. Inspect `result["chain_report"]["exceptions"]` for chain indices,
 vertices, neighbors and measured angles in degrees. With `strict=True`,

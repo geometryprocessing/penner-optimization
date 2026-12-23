@@ -118,7 +118,7 @@ def _dual_edges(faces):
     return (a.flat[left], b.flat[left], (f.flat[left], i.flat[left]), (f.flat[right], i.flat[right]))
 
 
-def _sector_targets(cut, original, chains, strict, open_loops=()):
+def _boundary_rays(cut, original):
     # Each boundary vertex of the cut mesh represents a sector between two
     # feature rays. A through pair needs two quarter turns on either side.
     rays = defaultdict(set)
@@ -129,6 +129,11 @@ def _sector_targets(cut, original, chains, strict, open_loops=()):
         rays[b].add(original[a])
         incident[original[a]].add(original[b])
         incident[original[b]].add(original[a])
+    return rays, incident
+
+
+def _sector_targets(cut, original, chains, strict, open_loops=()):
+    rays, incident = _boundary_rays(cut, original)
     pairs = defaultdict(list)
     for index, a, v, b in _turns(chains, open_loops):
         pairs[v].append((index, {a, b}))
@@ -141,7 +146,7 @@ def _sector_targets(cut, original, chains, strict, open_loops=()):
         if degree > 4 or (degree == 4 and any(pair == ends for _, pair in pairs[v])):
             if not strict:
                 continue
-            index = pairs[v][0][0]
+            index = next((i for i, pair in pairs[v] if pair == ends), pairs[v][0][0])
             raise ValueError(f"Chain {index}, vertex {v}: incompatible straight axis-aligned junction")
         targets[u] = 2 if degree == 2 or ends == pairs[v][0][1] else 1
     return targets, rays
@@ -169,10 +174,10 @@ def _constrain_jumps(points, cut, original, chains, theta, kappa, jumps, strict,
     if np.max(abs(quarters - np.rint(quarters))) > 1e-5:
         raise ValueError("Penner field has non-integral sector angles")
     quarters = np.rint(quarters)
+    if all(quarters[u] == target for u, target in targets.items()):
+        return jumps
     goal = np.maximum(quarters, 1.)
     goal[list(targets)] = list(targets.values())
-    if np.array_equal(quarters, goal):
-        return jumps
 
     # Min-cost flow. Each unit of jump moves one quarter turn between the
     # endpoints. Slack arcs permit new cones away from prescribed vertices.
@@ -204,7 +209,7 @@ def _constrain_jumps(points, cut, original, chains, theta, kappa, jumps, strict,
 
 
 def generate_field(vertices, faces, chains, *, turn=60., field_solver="polysolve",
-                   collapse=False, strict=False):
+                   collapse=False, strict=True):
     """Reuse Penner detection for 'auto', or bypass detection for explicit input."""
     import penner
 
@@ -220,34 +225,49 @@ def generate_field(vertices, faces, chains, *, turn=60., field_solver="polysolve
     if (np.any(counts != 2) or len(np.unique(directed, axis=0)) != len(directed)
             or len(np.unique(faces)) != len(vertices)):
         raise ValueError("Prescribed chains require a closed oriented surface with no unused vertices")
-    open_loops = []
-    if isinstance(chains, str):
+    automatic = isinstance(chains, str)
+    if automatic:
         if chains != "auto":
             raise ValueError("Expected ordered vertex chains or 'auto'")
+        # Preserve Penner's mesh, frame field and hard/soft edge selection.
+        field = penner.tools.generate_aligned_field_arrays(
+            vertices, faces, field_solver=field_solver, collapse_cones=collapse, move_cones=collapse)
+        V, F, edges = field["V"], field["F"], field["feature_edges"]
+    else:
+        open_loops = []
+        source = _validate_chains(edges, chains)
+        vertices, faces, paths, parents = _split_isolated(vertices, faces, source)
         finder = penner.FeatureFinder(vertices, faces)
-        finder.mark_dihedral_angle_features(60.)
-        finder.prune_small_components(4)
-        finder.prune_small_features(5)
-        _, _, detected, _ = penner.refine_corner_feature_faces(finder)
-        chains, open_loops = group_chains(vertices, detected, turn)
-    source = _validate_chains(edges, chains)
-    vertices, faces, paths, parents = _split_isolated(vertices, faces, source)
-    finder = penner.FeatureFinder(vertices, faces)
-    finder.mark_features(_edges(paths))
-    V, F, edges, parent = penner.refine_corner_feature_faces(finder)
-    paths = transfer_chains(paths, edges, len(vertices))
+        finder.mark_features(_edges(paths))
+        V, F, edges, parent = penner.refine_corner_feature_faces(finder)
+        paths = transfer_chains(paths, edges, len(vertices))
+
     finder = penner.FeatureFinder(V, F)
     finder.mark_features(edges)
     points, cut, original, _ = finder.generate_feature_cut_mesh()
-    params = penner.FieldParameters()
-    params.mixed_integer_solver = field_solver
-    reference, theta, kappa, jumps = penner.generate_refined_feature_field(
-        points, cut, original, collapse, collapse, params)
-    jumps = _constrain_jumps(points, cut, original, paths, theta, kappa, jumps, strict, open_loops)
-    edges = np.asarray(edges, dtype=np.int32).reshape(-1, 2)
-    return dict(V=V, F=F, feature_edges=edges, hard_feature_edges=edges,
-                reference_field=reference, theta=theta, kappa=kappa, period_jump=jumps,
-                fn_to_f_field=parents[parent], feature_chains=paths, input_chains=source, open_loops=open_loops)
+    if automatic:
+        # At a four-way crossing only opposite rays can continue straight.
+        rays, _ = _boundary_rays(cut, original)
+        adjacent = {(original[u], *sorted(pair)) for u, pair in rays.items() if len(pair) == 2}
+        paths, open_loops = group_chains(V, edges, turn, adjacent_sectors=adjacent)
+        source = [[v for v in path if v < len(vertices)] for path in paths]
+    else:
+        # Explicit paths bypass detection. Select the forest only after cutting.
+        finder.prune_cycles()
+        _, _, hard_edges, _ = penner.refine_corner_feature_faces(finder)
+        params = penner.FieldParameters()
+        params.mixed_integer_solver = field_solver
+        reference, theta, kappa, jumps = penner.generate_refined_feature_field(
+            points, cut, original, collapse, collapse, params)
+        field = dict(V=V, F=F, fn_to_f_field=parents[parent],
+                     feature_edges=np.asarray(edges, dtype=np.int32).reshape(-1, 2),
+                     hard_feature_edges=np.asarray(hard_edges, dtype=np.int32).reshape(-1, 2),
+                     reference_field=reference, theta=theta, kappa=kappa, period_jump=jumps)
+    field["period_jump"] = _constrain_jumps(
+        points, cut, original, paths, field["theta"], field["kappa"], field["period_jump"],
+        strict, open_loops)
+    field.update(feature_chains=paths, input_chains=source, open_loops=open_loops)
+    return field
 
 
 def audit_chains(result, paths, tolerance=1e-6, *, open_loops=()):
@@ -290,12 +310,12 @@ def audit_chains(result, paths, tolerance=1e-6, *, open_loops=()):
 
 
 def parameterize(vertices, faces, chains, *, turn=60., field_solver="polysolve",
-                 collapse=False, strict=False, **options):
+                 collapse=False, strict=True, **options):
     """Return (field, result) for ordered vertex paths or automatic grouping.
 
     Pass extra keyword options such as optimize and json to
     penner.tools.parameterize_aligned_arrays. Both UV copies of every feature
-    must be axis aligned. With strict=True every continuation must also be straight.
+    must be axis aligned. By default every continuation must also be straight.
     """
     import penner
 
@@ -303,7 +323,7 @@ def parameterize(vertices, faces, chains, *, turn=60., field_solver="polysolve",
                            collapse=collapse, strict=strict)
     keys = ("feature_edges", "hard_feature_edges", "reference_field", "theta",
             "kappa", "period_jump")
-    settings = dict(full_itr=0, max_itr=0, do_reduction=False)
+    settings = dict(do_reduction=False)
     settings.update(options)
     result = penner.tools.parameterize_aligned_arrays(
         field["V"], field["F"], field_solver=field_solver,
