@@ -88,6 +88,8 @@ penner.tools.generate_aligned_field(mesh="mesh.obj", output_dir=".", collapse_co
 penner.tools.parameterize_aligned(name="mesh", input_dir=".", output_dir=".", use_existing_field=True)
 ```
 
+For ordered paths and automatic grouping at sharp turns, see [Prescribed feature chains](docs/python-api.md#prescribed-feature-chains) (optional SciPy extra).
+
 Each also has an in-memory version, `penner.tools.<tool>_arrays`, that takes the mesh and the other inputs as NumPy arrays and returns the contents of the files the tool writes, bit for bit, as a dict of arrays, without writing files ([Python API](docs/python-api.md#the-tools-on-arrays)):
 
 ```python
