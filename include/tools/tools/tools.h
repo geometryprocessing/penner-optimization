@@ -128,6 +128,10 @@ struct ParameterizeAlignedOptions
     bool reset_lambda = true;
     double bound_norm_thres = 1e-10;
     int checkpoint_frequency = 0;
+    bool error_log = false; ///< write per-iteration Newton logs (iteration_*_log.csv) to output_dir
+    /// if the metric optimization does not converge (error above error_eps), rerun it from zero
+    /// metric coordinates with greedily pruned hard features, and use that result
+    bool zero_fallback = true;
     std::string log_level = "info";
 };
 

@@ -91,6 +91,25 @@ bool constraint_with_jacobian(
     bool need_jacobian = true,
     bool only_free_vertices = true);
 
+/// Find the vertices whose cone angle differs from its target angle Th_hat by more than a
+/// tolerance. Vertices marked free in fixed_dof (e.g., free cones) have no angle constraint and
+/// are skipped.
+///
+/// @param[in] cone_metric: mesh with differentiable metric and target angles
+/// @param[in] tolerance: largest allowed absolute difference, in radians
+/// @return independent indices of the constrained vertices with an incorrect angle
+std::vector<int> find_unsatisfied_cone_vertices(
+    const DifferentiableConeMetric& cone_metric,
+    Scalar tolerance);
+
+/// Count the vertices whose cone angle differs from its target angle Th_hat by more than a
+/// tolerance, ignoring the vertices marked free in fixed_dof (e.g., free cones).
+///
+/// @param[in] cone_metric: mesh with differentiable metric and target angles
+/// @param[in] tolerance: largest allowed absolute difference, in radians
+/// @return number of constrained vertices with an incorrect angle
+int count_unsatisfied_cone_angles(const DifferentiableConeMetric& cone_metric, Scalar tolerance);
+
 /// Build a map from independent vertices to only vertices marked as free in the mesh
 ///
 /// @param[in] m: mesh

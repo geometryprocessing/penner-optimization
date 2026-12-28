@@ -1,6 +1,7 @@
 #include <igl/readOBJ.h>
 #include "feature/interface.h"
 #include "feature/core/io.h"
+#include "feature/feature/error.h"
 #include "field/frame_field.h"
 #include "util/io.h"
 #include "util.h"
@@ -9,13 +10,16 @@
 #include "util/vf_mesh.h"
 
 #include <CLI/CLI.hpp>
+#include <nlohmann/json.hpp>
 #include <igl/triangle_triangle_adjacency.h>
 #include <igl/bounding_box_diagonal.h>
 #include <igl/internal_angles.h>
 
 #include "optimization/metric_optimization/uv_optimization.h"
 
+#ifdef ENABLE_VISUALIZATION
 #include "polyscope/surface_mesh.h"
+#endif
 
 using namespace Penner;
 using namespace Penner::Field;
@@ -129,6 +133,7 @@ using namespace Penner::Feature;
         }
     }
 
+#ifdef ENABLE_VISUALIZATION
     bool show_uv_cones = false;
     if (show_uv_cones)
     {
@@ -174,6 +179,7 @@ using namespace Penner::Feature;
 
         polyscope::show();
     }
+#endif
 
     return is_cone;
 }
@@ -194,9 +200,12 @@ int main(int argc, char* argv[])
     bool optimize = false;
     MarkedMetricParameters marked_metric_params;
 
-    int full_itr = 100;
+    // Newton parameters: the defaults of this tool, which the command line options override
     NewtonParameters alg_params;
-    int max_itr = alg_params.max_itr;
+    alg_params.max_itr = 100;
+    alg_params.error_eps = 1e-10;
+    alg_params.solver = "ldlt";
+    alg_params.do_reduction = true;
     spdlog::level::level_enum log_level = spdlog::level::info;
 
     // IO Parameters
@@ -204,6 +213,8 @@ int main(int argc, char* argv[])
     bool collapse_cones = false;
     bool show_field = false;
     bool show_parameterization = false;
+    double angle_tolerance = 1e-10;
+    bool use_zero_fallback = true;
     app.add_option("--name", mesh, "Mesh name (without obj suffix, e.g., fandisk)")->required();
     app.add_option("-i,--input", input_dir, "Input directory")->check(CLI::ExistingDirectory)->required();
     app.add_option("-o,--output", output_dir, "Output directory");
@@ -212,15 +223,27 @@ int main(int argc, char* argv[])
     app.add_flag("--optimize", optimize, "Optimize uv coordinates");
     app.add_flag("--show_field", show_field, "Show field constraints");
     app.add_flag("--show_parameterization", show_parameterization, "Show aligned parameterization");
+    app.add_flag(
+        "--error_log",
+        alg_params.error_log,
+        "Write per-iteration Newton logs (iteration_*_log.csv) to the output directory");
+    app.add_option(
+           "--angle_tolerance",
+           angle_tolerance,
+           "Largest cone angle error (radians) counted as correct, ignoring free cones")
+        ->check(CLI::NonNegativeNumber);
+    app.add_flag(
+        "--zero_fallback,!--no_zero_fallback",
+        use_zero_fallback,
+        "If cone angles are still wrong after the optimization, rerun it from zero metric "
+        "coordinates (default: on)");
     app.add_option("--log_level", log_level, "Level of logging")
         ->transform(CLI::CheckedTransformer(log_level_map, CLI::ignore_case));
 
+    add_newton_parameters(app, alg_params);
+
     CLI11_PARSE(app, argc, argv);
     spdlog::set_level(log_level);
-
-    // Marked Metric Parameters
-    add_newton_parameters(app, alg_params);
-    CLI11_PARSE(app, argc, argv);
 
     std::filesystem::create_directory(output_dir);
 
@@ -285,9 +308,6 @@ int main(int argc, char* argv[])
     // get optimized metric
     spdlog::info("projecting to feature constraints");
     alg_params.output_dir = output_dir;
-    alg_params.error_eps = 1e-10;
-    alg_params.solver = "ldlt";
-    alg_params.do_reduction = true;
 
     // Free cone configuration
     // TODO migrate some of this code to AlignedMetricGenerator
@@ -309,9 +329,48 @@ int main(int argc, char* argv[])
         marked_metric_params);
 
     // run iterations of fully optimized method
-    alg_params.max_itr = full_itr;
-    aligned_metric_generator.optimize_full(alg_params);
     aligned_metric_generator.is_axis_aligned = false;
+    aligned_metric_generator.optimize_full(alg_params);
+    int num_unsatisfied_cones = aligned_metric_generator.count_unsatisfied_cone_angles(angle_tolerance);
+    int first_num_iterations = aligned_metric_generator.get_num_newton_iterations();
+    int first_num_unsatisfied_cones = num_unsatisfied_cones;
+
+    // fallback: if the optimization did not converge, rerun it from zero metric coordinates and
+    // use that result
+    bool used_zero_fallback = false;
+    if (use_zero_fallback && (num_unsatisfied_cones > 0)) {
+        spdlog::warn(
+            "{} constrained cone angles differ from their targets by more than {} after {} "
+            "iterations; rerunning from zero metric coordinates",
+            num_unsatisfied_cones,
+            angle_tolerance,
+            first_num_iterations);
+        aligned_metric_generator.reset_to_zero_coordinates();
+        aligned_metric_generator.optimize_full(alg_params);
+        num_unsatisfied_cones = aligned_metric_generator.count_unsatisfied_cone_angles(angle_tolerance);
+        used_zero_fallback = true;
+    }
+    if (num_unsatisfied_cones > 0) {
+        spdlog::warn(
+            "{} constrained cone angles differ from their targets by more than {}",
+            num_unsatisfied_cones,
+            angle_tolerance);
+    } else {
+        spdlog::info("all constrained cone angles are within {} of their targets", angle_tolerance);
+    }
+
+    // write the cone check to a json log now, so that it is there even if a later stage fails
+    nlohmann::json log;
+    log["mesh"] = mesh;
+    log["angle_tolerance"] = angle_tolerance;
+    log["num_cone_failures"] = num_unsatisfied_cones;
+    log["num_iterations"] = aligned_metric_generator.get_num_newton_iterations();
+    log["zero_fallback"] = used_zero_fallback;
+    log["first_num_iterations"] = first_num_iterations;
+    log["first_num_cone_failures"] = first_num_unsatisfied_cones;
+    std::ofstream log_file(join_path(output_dir, mesh + "_log.json"));
+    log_file << log.dump(4) << std::endl;
+    log_file.close();
 
     // parametrize
     aligned_metric_generator.parameterize(false, use_uniform_bc);
@@ -321,8 +380,9 @@ int main(int argc, char* argv[])
     auto misaligned_edges_r = compute_face_edge_endpoints(misaligned_edges, F_r);
     auto [reference_field_r, theta_r, kappa_r, period_jump_r] = aligned_metric_generator.get_refined_field();
 
-    // for free cones, mark all feature edges
-    feature_edges_r = feature_edges;
+    // with free cones, the parametrization does not prune misaligned features
+    // (is_axis_aligned is false), so feature_edges_r holds all the feature edges, as edges of the
+    // refined mesh: the input feature_edges are not, wherever the refinement split an edge
 
     // Optionally optimize parameterization 
     if (optimize)

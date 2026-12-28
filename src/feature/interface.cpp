@@ -13,6 +13,8 @@
 
 #include "util/vf_mesh.h"
 #include "util/boundary.h"
+#include "metric/constraint.h"
+#include "util/linear_algebra.h"
 
 #include "parametrization/refinement.h"
 
@@ -507,13 +509,17 @@ AlignedMetricGenerator::AlignedMetricGenerator(
     std::vector<std::pair<int, int>> relaxed_corners = compute_mask_corners(F_is_soft_feature);
 
     // build a cut metric generator for the field cut mesh and input field
+    // the embedding metric always uses Euclidean log lengths; marked_metric_params.use_log_length
+    // only chooses the initial coordinates of the optimization below
     marked_metric_params.remove_trivial_torus = false;
-    marked_metric_params.use_log_length = true;
-    CutMetricGenerator cut_metric_generator(V_cut, F_cut, marked_metric_params, relaxed_corners);
+    MarkedMetricParameters embedding_metric_params = marked_metric_params;
+    embedding_metric_params.use_initial_zero = false;
+    embedding_metric_params.use_log_length = true;
+    CutMetricGenerator cut_metric_generator(V_cut, F_cut, embedding_metric_params, relaxed_corners);
     cut_metric_generator.set_fields(F_cut, reference_field, theta, kappa, period_jump);
 
     // get the metric from the generator
-    std::tie(embedding_metric, vtx_reindex, face_reindex, rotation_form, Th_hat) = cut_metric_generator.get_fixed_aligned_metric(V_map, marked_metric_params);
+    std::tie(embedding_metric, vtx_reindex, face_reindex, rotation_form, Th_hat) = cut_metric_generator.get_fixed_aligned_metric(V_map, embedding_metric_params);
 
     // build an initial metric with Penner coordinates
     dirichlet_metric = embedding_metric;
@@ -542,10 +548,21 @@ void AlignedMetricGenerator::optimize_full(const NewtonParameters& alg_params)
     // make sure using full constraints
     opt_dirichlet_metric.use_relaxed_system = false;
 
-    // optimize the metric to satisfy the constraints
-    auto opt_marked_metric = optimize_metric_angles(opt_dirichlet_metric, alg_params);
+    // optimize the metric to satisfy the constraints, in the full metric space (as
+    // optimize_metric_angles), keeping the log of the last iteration
+    MatrixX identity = id_matrix(opt_dirichlet_metric.n_reduced_coordinates());
+    auto opt_marked_metric =
+        optimize_subspace_metric_angles_log(opt_dirichlet_metric, identity, alg_params, full_newton_log);
     opt_metric_coords = opt_marked_metric.get_metric_coordinates();
     opt_dirichlet_metric.change_metric(opt_dirichlet_metric, opt_metric_coords);
+}
+
+void AlignedMetricGenerator::reset_to_zero_coordinates()
+{
+    VectorX zero_coords = VectorX::Zero(dirichlet_metric.get_metric_coordinates().size());
+    opt_dirichlet_metric = dirichlet_metric;
+    opt_dirichlet_metric.change_metric(embedding_metric, zero_coords, true, false);
+    full_newton_log = Holonomy::NewtonLog();
 }
 
 void AlignedMetricGenerator::optimize_relaxed(const NewtonParameters& alg_params)
@@ -561,6 +578,11 @@ void AlignedMetricGenerator::optimize_relaxed(const NewtonParameters& alg_params
 Scalar AlignedMetricGenerator::compute_error() const
 {
     return opt_dirichlet_metric.max_constraint_error();
+}
+
+int AlignedMetricGenerator::count_unsatisfied_cone_angles(Scalar tolerance) const
+{
+    return Penner::count_unsatisfied_cone_angles(opt_dirichlet_metric, tolerance);
 }
 
 Eigen::MatrixXd AlignedMetricGenerator::get_metric() const

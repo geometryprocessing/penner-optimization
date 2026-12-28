@@ -162,6 +162,11 @@ inline void add_options(CLI::App& app, ParameterizeAlignedOptions& o)
         ->check(CLI::NonNegativeNumber);
     app.add_option("--max_itr", o.max_itr, "Newton iterations of the relaxed optimization")
         ->check(CLI::NonNegativeNumber);
+    app.add_flag(
+        "--zero_fallback,!--no_zero_fallback",
+        o.zero_fallback,
+        "If the metric optimization does not converge, rerun it from zero metric coordinates "
+        "with greedily pruned hard features (default: on)");
     app.add_option("--error_eps", o.error_eps, "Error convergence threshold")
         ->check(CLI::NonNegativeNumber);
     app.add_option("--solver", o.solver, "Solver to use for linear systems");
@@ -183,6 +188,10 @@ inline void add_options(CLI::App& app, ParameterizeAlignedOptions& o)
            o.checkpoint_frequency,
            "Number of iterations to wait between checkpoints (nonpositive for never)")
         ->check(CLI::Number);
+    app.add_flag(
+        "--error_log",
+        o.error_log,
+        "Write per-iteration Newton logs (iteration_*_log.csv) to the output directory");
     add_log_level_option(app, o.log_level);
 }
 

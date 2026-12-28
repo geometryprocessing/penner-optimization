@@ -422,13 +422,15 @@ void init_tools_pybind(py::module& m)
             PENNER_FIELD(ParameterizeAlignedOptions, reset_lambda)
             PENNER_FIELD(ParameterizeAlignedOptions, bound_norm_thres)
             PENNER_FIELD(ParameterizeAlignedOptions, checkpoint_frequency)
+            PENNER_FIELD(ParameterizeAlignedOptions, error_log)
+            PENNER_FIELD(ParameterizeAlignedOptions, zero_fallback)
             PENNER_FIELD(ParameterizeAlignedOptions, log_level);
     add_field_list(
         parameterize_aligned_options,
         {"name", "input_dir", "output_dir", "json", "use_existing_field", "dihedral_angle",
          "field_solver", "field_linear_solver", "use_uniform_bc", "use_free_cones", "optimize", "show_field", "show_parameterization",
          "full_itr", "max_itr", "error_eps", "solver", "do_reduction", "reset_lambda",
-         "bound_norm_thres", "checkpoint_frequency", "log_level"});
+         "bound_norm_thres", "checkpoint_frequency", "error_log", "zero_fallback", "log_level"});
 
 #undef PENNER_FIELD
 

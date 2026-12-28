@@ -48,6 +48,10 @@ penner_add_app(parameterize_aligned
   SOURCES parameterize_aligned.cpp
   REQUIRES Tools)
 
+penner_add_app(parametrize_features
+  SOURCES parametrize_features.cpp
+  REQUIRES Feature Optimization)
+
 penner_add_app(parametrize_scalable
   SOURCES parametrize_scalable.cpp
   REQUIRES Resolution)

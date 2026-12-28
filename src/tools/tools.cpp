@@ -822,33 +822,55 @@ ParameterizeAlignedResult compute_aligned_parametrization(
     alg_params.reset_lambda = options.reset_lambda;
     alg_params.bound_norm_thres = options.bound_norm_thres;
     alg_params.checkpoint_frequency = checkpoint_frequency;
+    alg_params.error_log = options.error_log;
     MarkedMetricParameters marked_metric_params;
     if (options.use_free_cones) {
         marked_metric_params.use_free_cones = true;
         marked_metric_params.max_boundary_constraints = 0;
         marked_metric_params.max_loop_constraints = 0;
     }
-    AlignedMetricGenerator aligned_metric_generator(
-        V,
-        F,
-        feature_edges,
-        hard_feature_edges,
-        reference_field,
-        theta,
-        kappa,
-        period_jump,
-        marked_metric_params);
+    auto optimize_metric = [&](Scalar regularization_factor, bool use_minimal_forest) {
+        AlignedMetricGenerator generator(
+            V,
+            F,
+            feature_edges,
+            hard_feature_edges,
+            reference_field,
+            theta,
+            kappa,
+            period_jump,
+            marked_metric_params,
+            regularization_factor,
+            use_minimal_forest);
 
-    // run iterations of fully optimized method
-    alg_params.max_itr = options.full_itr;
-    aligned_metric_generator.optimize_full(alg_params);
+        // run iterations of fully optimized method
+        alg_params.max_itr = options.full_itr;
+        generator.optimize_full(alg_params);
 
-    // relaxed optimization only works for feature alignment
-    if (!options.use_free_cones) {
-        alg_params.max_itr = options.max_itr;
-        aligned_metric_generator.optimize_relaxed(alg_params);
-    } else {
-        aligned_metric_generator.is_axis_aligned = false;
+        // relaxed optimization only works for feature alignment
+        if (!options.use_free_cones) {
+            alg_params.max_itr = options.max_itr;
+            generator.optimize_relaxed(alg_params);
+        } else {
+            generator.is_axis_aligned = false;
+        }
+        return generator;
+    };
+    AlignedMetricGenerator aligned_metric_generator = optimize_metric(1., false);
+
+    // fallback: if the optimization did not converge, rerun it from zero metric coordinates with
+    // greedily pruned hard features, and use that result
+    Scalar error = aligned_metric_generator.compute_error();
+    if (options.zero_fallback && !(error <= options.error_eps)) {
+        spdlog::warn(
+            "metric optimization did not converge (error {}); rerunning from zero metric "
+            "coordinates with greedily pruned hard features",
+            error);
+        aligned_metric_generator = optimize_metric(0., true);
+        error = aligned_metric_generator.compute_error();
+        if (!(error <= options.error_eps)) {
+            spdlog::warn("fallback metric optimization did not converge (error {})", error);
+        }
     }
     aligned_metric_generator.parameterize(false, options.use_uniform_bc);
     auto [V_r, F_r, uv_r, FT_r, fn_to_f_r, endpoints_r] = aligned_metric_generator.get_parameterization();

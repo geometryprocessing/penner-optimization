@@ -57,7 +57,8 @@ public:
         SolveStats<Scalar> solve_stats;
         proj_params = std::make_shared<ProjectionParameters>();
         proj_params->do_reduction = true;
-        proj_params->output_dir = alg_params.output_dir;
+        // the projections log their Newton iterations only when logging is on
+        proj_params->output_dir = is_logging() ? alg_params.output_dir : "";
         proj_params->error_eps = 1e-12;
         proj_params->max_itr = std::max(200, input_alg_params.max_itr);
 
@@ -148,10 +149,13 @@ protected:
     std::shared_ptr<ProjectionParameters> proj_params;
     VectorX triangle_quality, he2angle, he2cot;
 
+    // whether to write the iteration logs: error logging on, with a directory to write them to
+    bool is_logging() const { return alg_params.error_log && !alg_params.output_dir.empty(); }
+
     // Open a per iteration data log and write a header
     void initialize_data_log()
     {
-        if (alg_params.output_dir.empty()) return;
+        if (!is_logging()) return;
 
         // Generate data log path
         std::filesystem::create_directory(alg_params.output_dir);
@@ -174,7 +178,7 @@ protected:
     // Write newton log iteration data to file
     void write_data_log_entry()
     {
-        if (alg_params.output_dir.empty()) return;
+        if (!is_logging()) return;
 
         log_file << log.num_iter << ",";
         log_file << std::fixed << std::setprecision(17) << log.max_error << ",";
@@ -189,7 +193,7 @@ protected:
     // close the log file
     void close_logs()
     {
-        if (alg_params.output_dir.empty()) return;
+        if (!is_logging()) return;
 
         log_file.close();
     }

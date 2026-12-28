@@ -6,6 +6,7 @@
 // Licensed under the MIT License: see the LICENSE file at the root of the repository.
 
 #include "metric/cone_metric.h"
+#include "metric/constraint.h"
 #include "metric/interface.h"
 #include "metric/viewer.h"
 #include "parametrization/parametrize.h"
@@ -176,6 +177,8 @@ void init_metric_pybind(pybind11::module& m)
         .def("change_metric", &PennerConeMetric::change_metric);
 
     m.def("generate_cone_metric", &generate_cone_metric, default_call_guard);
+    m.def("find_unsatisfied_cone_vertices", &find_unsatisfied_cone_vertices, default_call_guard);
+    m.def("count_unsatisfied_cone_angles", &count_unsatisfied_cone_angles, default_call_guard);
     m.def("parametrize_metric", &parametrize_metric, default_call_guard);
     m.def("view_parameterization", &view_parameterization, default_call_guard);
 }

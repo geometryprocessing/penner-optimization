@@ -642,7 +642,7 @@ void OptimizeHolonomyNewton::initialize_energy_log()
 void OptimizeHolonomyNewton::write_energy_log_entry()
 {
     // Do nothing if error logging disabled
-    if (!alg_params.error_log) return;
+    if ((!alg_params.error_log) || (alg_params.output_dir.empty())) return;
 
     energy_file << std::fixed << std::setprecision(8) << holonomy_log.l2_energy << ",";
     energy_file << std::fixed << std::setprecision(8) << log.rmsre << ",";
@@ -673,7 +673,7 @@ void OptimizeHolonomyNewton::initialize_stability_log()
 void OptimizeHolonomyNewton::write_stability_log_entry()
 {
     // Do nothing if error logging disabled
-    if (!alg_params.error_log) return;
+    if ((!alg_params.error_log) || (alg_params.output_dir.empty())) return;
 
     // Write iteration row
     stability_file << std::scientific << std::setprecision(8) << log.max_error << ",";
@@ -691,6 +691,9 @@ void OptimizeHolonomyNewton::write_stability_log_entry()
 void OptimizeHolonomyNewton::initialize_logs()
 {
     OptimizeNewton::initialize_logs();
+
+    // Do nothing more if error logging disabled, as for the base logs
+    if ((!alg_params.error_log) || (alg_params.output_dir.empty())) return;
     initialize_energy_log();
     initialize_stability_log();
 }
@@ -706,7 +709,7 @@ void OptimizeHolonomyNewton::write_log_entries()
 void OptimizeHolonomyNewton::close_logs()
 {
     // Do nothing if error logging disabled
-    if (!alg_params.error_log) return;
+    if ((!alg_params.error_log) || (alg_params.output_dir.empty())) return;
 
     OptimizeNewton::close_logs();
     energy_file.close();

@@ -257,9 +257,26 @@ public:
 
     void optimize_full(const NewtonParameters& alg_params);
 
+    /**
+     * @brief Restart the optimization from zero metric coordinates, discarding any optimized
+     * metric: the initial metric of the constructor with regularization_factor = 0.
+     */
+    void reset_to_zero_coordinates();
+
     void optimize_relaxed(const NewtonParameters& alg_params);
 
     Scalar compute_error() const;
+
+    // number of constrained vertices of the optimized metric whose angle differs from its target
+    // angle by more than tolerance; free cones (unconstrained vertices) are ignored
+    int count_unsatisfied_cone_angles(Scalar tolerance) const;
+
+    /**
+     * @brief Get the number of Newton iterations performed by the last call to optimize_full.
+     *
+     * @return number of Newton iterations (0 if optimize_full has not been called)
+     */
+    int get_num_newton_iterations() const { return full_newton_log.num_iter; }
     void view_constraints() const;
 
     // get the output metric
@@ -317,6 +334,7 @@ private:
     // optimized metric
     DirichletPennerConeMetric opt_dirichlet_metric;
     VectorX opt_metric_coords;
+    Holonomy::NewtonLog full_newton_log; // log of the last iteration of optimize_full
 
     // refined parameterization
     Eigen::MatrixXd V_r;

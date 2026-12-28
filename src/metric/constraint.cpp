@@ -290,6 +290,34 @@ bool constraint_with_jacobian(
     return true;
 }
 
+std::vector<int> find_unsatisfied_cone_vertices(
+    const DifferentiableConeMetric& cone_metric,
+    Scalar tolerance)
+{
+    // angle minus target angle, for the constrained vertices only, in independent vertex order
+    VectorX constraint;
+    MatrixX J_constraint;
+    constraint_with_jacobian(cone_metric, constraint, J_constraint, false, true);
+
+    std::vector<int> unsatisfied_vertices = {};
+    int angle_count = 0;
+    int num_vertices = cone_metric.n_ind_vertices();
+    for (int v = 0; v < num_vertices; ++v) {
+        if (cone_metric.fixed_dof[v]) continue; // free vertex: no target angle
+        Scalar error = abs(constraint[angle_count]);
+        // a NaN angle is incorrect too
+        if (!(error <= tolerance)) unsatisfied_vertices.push_back(v);
+        angle_count++;
+    }
+
+    return unsatisfied_vertices;
+}
+
+int count_unsatisfied_cone_angles(const DifferentiableConeMetric& cone_metric, Scalar tolerance)
+{
+    return find_unsatisfied_cone_vertices(cone_metric, tolerance).size();
+}
+
 void build_free_vertex_map(const Mesh<Scalar>& m, std::vector<int>& v_map, int& num_free_vertices)
 {
     // Build map from independent vertices to free vertices
