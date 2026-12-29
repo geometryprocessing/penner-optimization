@@ -240,6 +240,15 @@ class AlignedMetricGenerator
 public:
     bool is_axis_aligned = true;
 
+    // if true, parameterize redoes a double precision layout in high precision when it has
+    // inverted uv triangles or a seam length error above length_error_threshold (axis aligned
+    // layouts always fall back when their seam length or angle error is above 1e-10)
+    bool high_precision_fallback = true;
+    Scalar length_error_threshold = 1e-10;
+
+    // true if the last parameterize used a high precision layout
+    bool used_high_precision = false;
+
     AlignedMetricGenerator(
         const Eigen::MatrixXd& V_,
         const Eigen::MatrixXi& F_,
@@ -305,6 +314,13 @@ public:
     std::tuple<std::vector<FaceEdge>, std::vector<FaceEdge>> get_refined_features();
 
 private:
+    // true if a double precision layout is not accurate enough (see high_precision_fallback)
+    bool needs_high_precision(
+        const Eigen::MatrixXd& V_l,
+        const Eigen::MatrixXi& F_l,
+        const Eigen::MatrixXd& uv_l,
+        const Eigen::MatrixXi& FT_l) const;
+
     bool parameterized;
 
     // input

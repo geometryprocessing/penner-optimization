@@ -14,6 +14,7 @@
 #include <igl/triangle_triangle_adjacency.h>
 #include <igl/bounding_box_diagonal.h>
 #include <igl/internal_angles.h>
+#include <igl/doublearea.h>
 
 #include "optimization/metric_optimization/uv_optimization.h"
 
@@ -184,6 +185,28 @@ using namespace Penner::Feature;
     return is_cone;
 }
 
+// number of inverted (negative or NaN area) uv triangles, and the largest difference between the
+// uv lengths of the two sides of a seam edge (NaN if a uv coordinate is NaN)
+std::tuple<int, double> check_layout(const Eigen::MatrixXd& uv, const Eigen::MatrixXi& FT, const Eigen::MatrixXi& F)
+{
+    Eigen::VectorXd double_area;
+    igl::doublearea(uv, FT, double_area);
+    int num_inverted = 0;
+    for (int fi = 0; fi < double_area.size(); ++fi) {
+        if (!(double_area[fi] >= 0)) ++num_inverted;
+    }
+
+    auto [uv_length_error, uv_angle_error, uv_length, uv_angle] =
+        Holonomy::compute_seamless_error(F, uv, FT);
+    double max_length_error = 0.;
+    for (int i = 0; i < uv_length_error.size(); ++i) {
+        double error = (double)(uv_length_error[i]);
+        if (!(error <= max_length_error)) max_length_error = error; // NaN propagates
+        if (std::isnan(max_length_error)) break;
+    }
+    return std::make_tuple(num_inverted, max_length_error);
+}
+
 
 int main(int argc, char* argv[])
 {
@@ -215,6 +238,8 @@ int main(int argc, char* argv[])
     bool show_parameterization = false;
     double angle_tolerance = 1e-10;
     bool use_zero_fallback = true;
+    bool use_high_precision_fallback = true;
+    double length_error_threshold = 1e-10;
     app.add_option("--name", mesh, "Mesh name (without obj suffix, e.g., fandisk)")->required();
     app.add_option("-i,--input", input_dir, "Input directory")->check(CLI::ExistingDirectory)->required();
     app.add_option("-o,--output", output_dir, "Output directory");
@@ -237,6 +262,17 @@ int main(int argc, char* argv[])
         use_zero_fallback,
         "If cone angles are still wrong after the optimization, rerun it from zero metric "
         "coordinates (default: on)");
+    app.add_flag(
+        "--high_precision_fallback",
+        use_high_precision_fallback,
+        "Redo the layout in high precision (needs MPFR) if the double precision layout has "
+        "inverted triangles or seam length errors above --length_error_threshold");
+    app.add_option(
+           "--length_error_threshold",
+           length_error_threshold,
+           "Largest difference between the uv lengths of the two sides of a seam edge accepted "
+           "by --high_precision_fallback")
+        ->check(CLI::NonNegativeNumber);
     app.add_option("--log_level", log_level, "Level of logging")
         ->transform(CLI::CheckedTransformer(log_level_map, CLI::ignore_case));
 
@@ -244,7 +280,6 @@ int main(int argc, char* argv[])
 
     CLI11_PARSE(app, argc, argv);
     spdlog::set_level(log_level);
-
     std::filesystem::create_directory(output_dir);
 
     // create filepaths for input data
@@ -368,12 +403,37 @@ int main(int argc, char* argv[])
     log["zero_fallback"] = used_zero_fallback;
     log["first_num_iterations"] = first_num_iterations;
     log["first_num_cone_failures"] = first_num_unsatisfied_cones;
-    std::ofstream log_file(join_path(output_dir, mesh + "_log.json"));
-    log_file << log.dump(4) << std::endl;
-    log_file.close();
+    std::string log_filename = join_path(output_dir, mesh + "_log.json");
+    auto write_log = [&]() {
+        std::ofstream log_file(log_filename);
+        log_file << log.dump(4) << std::endl;
+    };
+    write_log();
 
-    // parametrize
+    // parametrize in double precision, and optionally redo the layout in high precision if it has
+    // inverted triangles or inconsistent seam lengths
+    aligned_metric_generator.high_precision_fallback = use_high_precision_fallback;
+    aligned_metric_generator.length_error_threshold = length_error_threshold;
     aligned_metric_generator.parameterize(false, use_uniform_bc);
+    bool used_high_precision = aligned_metric_generator.used_high_precision;
+    int num_inverted;
+    double max_length_error;
+    {
+        auto [V_l, F_l, uv_l, FT_l, fn_to_f_l, endpoints_l] = aligned_metric_generator.get_parameterization();
+        std::tie(num_inverted, max_length_error) = check_layout(uv_l, FT_l, F_l);
+    }
+    if ((num_inverted > 0) || !(max_length_error <= length_error_threshold)) {
+        spdlog::warn(
+            "{} layout has {} inverted triangles and seam length error {}",
+            used_high_precision ? "high precision" : "double precision",
+            num_inverted,
+            max_length_error);
+    }
+    log["high_precision_layout"] = used_high_precision;
+    log["num_inverted_triangles"] = num_inverted;
+    log["max_seam_length_error"] = std::isnan(max_length_error) ? nlohmann::json(nullptr)
+                                                                : nlohmann::json(max_length_error);
+    write_log();
     auto [V_r, F_r, uv_r, FT_r, fn_to_f_r, endpoints_r] = aligned_metric_generator.get_parameterization();
     auto [feature_face_edges, misaligned_edges] = aligned_metric_generator.get_refined_features();
     auto feature_edges_r = compute_face_edge_endpoints(feature_face_edges, F_r);

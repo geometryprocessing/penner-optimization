@@ -30,7 +30,8 @@ A layout of the overlay can have **flipped** (inverted) triangles where the over
 are thin, and rounding errors in the intersection points add more. The parametrization step
 refines the overlay where needed so that the layout has none; `parameterize_aligned` can
 recompute an inaccurate overlay layout in high precision (MPFR,
-`USE_MULTIPRECISION_OVERLAY`). None of the gallery's results has a flipped triangle.
+`USE_MULTIPRECISION_OVERLAY`), and so can `parametrize_features` with
+`--high_precision_fallback`. None of the gallery's results has a flipped triangle.
 
 <div>
 <penner-viewer example="dino1_aligned" show="edges" hide="checker,field"></penner-viewer>

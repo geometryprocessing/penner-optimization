@@ -29,8 +29,12 @@ iterations of the metric optimization, and the number of cone failures: constrai
 angle misses its target by more than --angle_tolerance of parametrize_features (default 1e-10).
 When cone failures remain, parametrize_features reruns the optimization from zero metric
 coordinates and uses that result (--no_zero_fallback turns this off); the zero_fallback column
-is 1 if it reran. These columns are read from
-<output_dir>/<name>/<name>_log.json and are empty if the parametrization did not get that far.
+is 1 if it reran. The inverted and seam_length_error columns are the number of inverted uv
+triangles of the layout and the largest uv length difference across a seam; with
+--high_precision_fallback, parametrize_features redoes the layout in high precision when a
+triangle is inverted or the seam length error is above --length_error_threshold (default 1e-10),
+and high_precision is 1 if it did. These columns are read from <output_dir>/<name>/<name>_log.json
+and are empty if the parametrization did not get that far.
 The exit code is 1 if a mesh failed. With --skip_existing, a mesh whose output mesh exists is
 skipped, and the feature detection is skipped when its outputs exist.
 
@@ -62,26 +66,37 @@ PARAMETRIZATION_TOOL = "parametrize_features"
 RESERVED_OPTIONS = ("--name", "-i", "--input", "-o", "--output")
 
 
+# summary columns read from <name>_log.json, and their keys there
+JSON_LOG_COLUMNS = {
+    "iterations": "num_iterations",
+    "cone_failures": "num_cone_failures",
+    "zero_fallback": "zero_fallback",
+    "inverted": "num_inverted_triangles",
+    "seam_length_error": "max_seam_length_error",
+    "high_precision": "high_precision_layout",
+}
+
+
 def feature_inputs(directory, name):
     """The files of a mesh that parametrize_features reads."""
     return [os.path.join(directory, name + suffix) for suffix in (".obj", "_features")]
 
 
 def read_json_log(json_log):
-    """Number of Newton iterations, number of cone failures, and whether the optimization was
-    rerun from zero coordinates, from the json log of parametrize_features; each is empty if the log or
-    its entry is missing."""
+    """The summary columns read from the json log of parametrize_features (JSON_LOG_COLUMNS);
+    each is empty if the log or its entry is missing, and booleans are written as 0 or 1."""
     try:
         with open(json_log) as log_file:
             log = json.load(log_file)
     except (OSError, ValueError):
-        return "", "", ""
+        log = {}
     if not isinstance(log, dict):
-        return "", "", ""
-    zero_fallback = log.get("zero_fallback", "")
-    if isinstance(zero_fallback, bool):
-        zero_fallback = int(zero_fallback)
-    return log.get("num_iterations", ""), log.get("num_cone_failures", ""), zero_fallback
+        log = {}
+    row = {}
+    for column, key in JSON_LOG_COLUMNS.items():
+        value = log.get(key, "")
+        row[column] = int(value) if isinstance(value, bool) else ("nan" if value is None else value)
+    return row
 
 
 def run_mesh(mesh_path, args, extra_args, executables):
@@ -92,8 +107,9 @@ def run_mesh(mesh_path, args, extra_args, executables):
     output_mesh = os.path.join(mesh_dir, name + "_opt.obj")
     json_log = os.path.join(mesh_dir, name + "_log.json")
     row = {"mesh": name, "status": "", "features_from": "", "feature_seconds": "",
-           "param_seconds": "", "returncode": "", "features": "", "iterations": "",
-           "cone_failures": "", "zero_fallback": "", "output": ""}
+           "param_seconds": "", "returncode": "", "features": ""}
+    row.update({column: "" for column in JSON_LOG_COLUMNS})
+    row["output"] = ""
 
     # where the features come from
     has_features = os.path.isfile(os.path.join(os.path.dirname(mesh_path), name + "_features"))
@@ -107,7 +123,7 @@ def run_mesh(mesh_path, args, extra_args, executables):
     def finish(status, **values):
         row.update(status=status, **values)
         row["features"] = count_edges(os.path.join(input_dir, name + "_features"))
-        row["iterations"], row["cone_failures"], row["zero_fallback"] = read_json_log(json_log)
+        row.update(read_json_log(json_log))
         return row
 
     if args.skip_existing and os.path.isfile(output_mesh):
@@ -226,6 +242,8 @@ def main():
                 features += f", {row['cone_failures']} cone failures"
             if row["zero_fallback"] == 1:
                 features += " (rerun from zero coordinates)"
+            if row["high_precision"] == 1:
+                features += ", high precision layout"
             print(f"[{len(rows)}/{len(meshes)}] {row['mesh']}: {row['status']}{timing}{features}",
                   flush=True)
 

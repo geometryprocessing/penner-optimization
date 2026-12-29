@@ -35,6 +35,7 @@
 #include "feature/core/union_meshes.h"
 
 #include <igl/facet_components.h>
+#include <igl/doublearea.h>
 #include <stdexcept>
 #include <igl/bounding_box_diagonal.h>
 #include <igl/triangle_triangle_adjacency.h>
@@ -59,6 +60,18 @@ Eigen::MatrixXi compute_boundary_mask(const Eigen::MatrixXi& F)
     }
 
     return F_is_boundary;
+}
+
+// number of uv triangles with negative (or NaN) area
+int count_inverted_triangles(const Eigen::MatrixXd& uv, const Eigen::MatrixXi& FT)
+{
+    Eigen::VectorXd double_area;
+    igl::doublearea(uv, FT, double_area);
+    int num_inverted = 0;
+    for (int fi = 0; fi < double_area.size(); ++fi) {
+        if (!(double_area[fi] >= 0)) ++num_inverted;
+    }
+    return num_inverted;
 }
 
 } // namespace
@@ -623,8 +636,45 @@ void AlignedMetricGenerator::view_constraints() const
 }
 
 
+bool AlignedMetricGenerator::needs_high_precision(
+    const Eigen::MatrixXd& V_l,
+    const Eigen::MatrixXi& F_l,
+    const Eigen::MatrixXd& uv_l,
+    const Eigen::MatrixXi& FT_l) const
+{
+    if (!high_precision_fallback) return false;
+    if (matrix_contains_nan(uv_l) || matrix_contains_nan(V_l)) {
+        spdlog::warn("double precision layout has NaN coordinates");
+        return true;
+    }
+
+    auto [uv_length_error, uv_angle_error, uv_length, uv_angle] =
+        Holonomy::compute_seamless_error(F_l, uv_l, FT_l);
+    int num_inverted = count_inverted_triangles(uv_l, FT_l);
+    Scalar length_error = uv_length_error.maxCoeff();
+    if ((num_inverted > 0) || (length_error > length_error_threshold)) {
+        spdlog::warn(
+            "double precision layout has {} inverted triangles and seam length error {}",
+            num_inverted,
+            length_error);
+        return true;
+    }
+
+    // check for axis alignment
+    Scalar angle_error = uv_angle_error.maxCoeff();
+    if (is_axis_aligned && (angle_error > 1e-10)) {
+        spdlog::warn(
+            "double precision layout has axis alignment error {}",
+            angle_error);
+        return true;
+    }
+
+    return false;
+}
+
 void AlignedMetricGenerator::parameterize(bool use_high_precision, bool use_uniform_bc)
 {
+    used_high_precision = use_high_precision;
     Eigen::MatrixXd V_o, uv_o;
     Eigen::MatrixXi F_o, FT_o;
     std::vector<int> fn_to_f;
@@ -663,14 +713,10 @@ void AlignedMetricGenerator::parameterize(bool use_high_precision, bool use_unif
     }
 
     // if using low precision, check if sufficiently accurate
-    if ((is_axis_aligned) && (!use_high_precision))
+    if ((!use_high_precision) && needs_high_precision(V_o, F_o, uv_o, FT_o))
     {
-        auto [uv_length_error, uv_angle_error, uv_length, uv_angle] = Holonomy::compute_seamless_error(F_o, uv_o, FT_o);
-        if ((uv_length_error.maxCoeff() > 1e-10) || (uv_angle_error.maxCoeff() > 1e-10) || matrix_contains_nan(uv_o) || matrix_contains_nan(V_o))
-        {
-            spdlog::warn("Falling back to high precision");
-            return parameterize(true, use_uniform_bc);
-       } 
+        spdlog::warn("Falling back to high precision");
+        return parameterize(true, use_uniform_bc);
     }
 
     // get fetaure edges in the cut mesh
@@ -712,14 +758,10 @@ void AlignedMetricGenerator::parameterize(bool use_high_precision, bool use_unif
 
     // check error and fallback to high precision if high
     // if using low precision, check if sufficiently accurate
-    if ((is_axis_aligned) && (!use_high_precision))
+    if ((!use_high_precision) && needs_high_precision(V_r, F_r, uv_r, FT_r))
     {
-        auto [uv_length_error, uv_angle_error, uv_length, uv_angle] = Holonomy::compute_seamless_error(F_r, uv_r, FT_r);
-        if ((uv_length_error.maxCoeff() > 1e-10) || (uv_angle_error.maxCoeff() > 1e-10) || matrix_contains_nan(uv_r) || matrix_contains_nan(V_r))
-        {
-            spdlog::warn("Falling back to high precision");
-            return parameterize(true, use_uniform_bc);
-        }
+        spdlog::warn("Falling back to high precision");
+        return parameterize(true, use_uniform_bc);
     }
 
     // refine feature and misaligned edges
