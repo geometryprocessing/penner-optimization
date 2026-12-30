@@ -26,6 +26,8 @@
 
 #include <igl/per_face_normals.h>
 #include <igl/facet_components.h>
+#include <cmath>
+#include <stdexcept>
 
 namespace Penner {
 namespace Feature {
@@ -305,6 +307,83 @@ void CutMetricGenerator::set_fields(
         // check Guass Bonnet
         GaussBonnetCheck(m);
     }
+}
+
+void CutMetricGenerator::set_target_angles(
+    const Eigen::MatrixXi& F_cut,
+    const Eigen::MatrixXd& target_angles)
+{
+    int num_faces = F_cut.rows();
+    if ((num_faces != components.size()) || (target_angles.rows() != num_faces) ||
+        (target_angles.cols() != 3)) {
+        throw std::runtime_error("target angles must have one row per cut mesh face and 3 columns");
+    }
+
+    // get the target angle of each cut vertex (i.e., sector)
+    int num_cut_vertices = F_cut.maxCoeff() + 1;
+    std::vector<double> sector_angles(num_cut_vertices, 0.);
+    std::vector<bool> is_seen(num_cut_vertices, false);
+    for (int fijk = 0; fijk < num_faces; ++fijk) {
+        for (int i = 0; i < 3; ++i) {
+            int vi = F_cut(fijk, i);
+            double angle = target_angles(fijk, i);
+            if (!(angle > 0.) || std::isinf(angle)) { // also rejects NaN
+                throw std::runtime_error(fmt::format(
+                    "target angle {} at corner {} of face {} is not positive and finite",
+                    angle,
+                    i,
+                    fijk));
+            }
+
+            // use the angle of the first corner seen, and check that the others agree with it
+            if (!is_seen[vi]) {
+                sector_angles[vi] = angle;
+                is_seen[vi] = true;
+                continue;
+            }
+            if (!float_equal<double>(angle, sector_angles[vi], 1e-8)) {
+                throw std::runtime_error(fmt::format(
+                    "inconsistent target angles {} and {} in the sector of cut vertex {}",
+                    sector_angles[vi],
+                    angle,
+                    vi));
+            }
+        }
+    }
+
+    // build target angles for each component
+    int num_components = meshes.size();
+    std::vector<std::vector<Scalar>> component_Th_hat(num_components);
+    for (int i = 0; i < num_components; ++i) {
+        const auto& m = meshes[i];
+        int num_vertices = m.n_ind_vertices();
+        auto& Th_hat = component_Th_hat[i];
+        Th_hat.resize(num_vertices);
+
+        // vertices of meshes with boundary have twice the angle in the doubled mesh
+        double angle_scale = (m.type[0] == 0) ? 1. : 2.;
+        double total_angle = 0.;
+        for (int vi = 0; vi < num_vertices; ++vi) {
+            double angle = angle_scale * sector_angles[vertex_maps[i][vi]];
+            Th_hat[vi] = angle;
+            total_angle += angle;
+        }
+    }
+
+    // set the targets, with trivial rotation forms as there is no field
+    rotation_forms.clear();
+    for (int i = 0; i < num_components; ++i) {
+        meshes[i].Th_hat = component_Th_hat[i];
+        rotation_forms.push_back(VectorX::Zero(meshes[i].n_halfedges()));
+    }
+
+    // clear any previous field
+    reference_corner.resize(0);
+    reference_field.resize(0, 0);
+    theta.resize(0);
+    kappa.resize(0, 0);
+    period_jump.resize(0, 0);
+    is_fixed_face.clear();
 }
 
 

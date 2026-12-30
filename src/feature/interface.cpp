@@ -497,7 +497,49 @@ AlignedMetricGenerator::AlignedMetricGenerator(
     , theta(theta_)
     , kappa(kappa_)
     , period_jump(period_jump_)
+    , has_field(true)
 {
+    initialize(marked_metric_params, regularization_factor, use_minimal_forest);
+}
+
+AlignedMetricGenerator::AlignedMetricGenerator(
+    const Eigen::MatrixXd& V_,
+    const Eigen::MatrixXi& F_,
+    const std::vector<VertexEdge>& feature_edges_,
+    const std::vector<VertexEdge>& hard_feature_edges_,
+    const Eigen::MatrixXd& target_angles_,
+    MarkedMetricParameters marked_metric_params,
+    Scalar regularization_factor,
+    bool use_minimal_forest)
+    : is_axis_aligned(false)
+    , parameterized(false)
+    , V(V_)
+    , F(F_)
+    , feature_edges(feature_edges_)
+    , hard_feature_edges(hard_feature_edges_)
+    , target_angles(target_angles_)
+    , has_field(false)
+{
+    initialize(marked_metric_params, regularization_factor, use_minimal_forest);
+}
+
+void AlignedMetricGenerator::initialize(
+    MarkedMetricParameters marked_metric_params,
+    Scalar regularization_factor,
+    bool use_minimal_forest)
+{
+    // the holonomy of loops is determined by a field, but not by target angles
+    // (a negative maximum means that all loops are constrained)
+    bool has_loop_constraints = (!marked_metric_params.remove_loop_constraints) &&
+                                ((marked_metric_params.max_loop_constraints != 0) ||
+                                 (marked_metric_params.max_boundary_constraints != 0));
+    if ((!has_field) && has_loop_constraints) {
+        throw std::runtime_error(
+            "homology and boundary loop constraints need a field: with target angles, set "
+            "remove_loop_constraints to true, or max_loop_constraints and "
+            "max_boundary_constraints to 0");
+    }
+
     // generate feature finders for all features
     FeatureFinder feature_finder(V, F);
     feature_finder.mark_features(feature_edges);
@@ -521,7 +563,7 @@ AlignedMetricGenerator::AlignedMetricGenerator(
     F_is_soft_feature = mask_difference(F_is_feature, F_is_hard_feature);
     std::vector<std::pair<int, int>> relaxed_corners = compute_mask_corners(F_is_soft_feature);
 
-    // build a cut metric generator for the field cut mesh and input field
+    // build a cut metric generator for the cut mesh
     // the embedding metric always uses Euclidean log lengths; marked_metric_params.use_log_length
     // only chooses the initial coordinates of the optimization below
     marked_metric_params.remove_trivial_torus = false;
@@ -529,10 +571,19 @@ AlignedMetricGenerator::AlignedMetricGenerator(
     embedding_metric_params.use_initial_zero = false;
     embedding_metric_params.use_log_length = true;
     CutMetricGenerator cut_metric_generator(V_cut, F_cut, embedding_metric_params, relaxed_corners);
-    cut_metric_generator.set_fields(F_cut, reference_field, theta, kappa, period_jump);
 
-    // get the metric from the generator
-    std::tie(embedding_metric, vtx_reindex, face_reindex, rotation_form, Th_hat) = cut_metric_generator.get_fixed_aligned_metric(V_map, embedding_metric_params);
+    // get the metric from the generator, with constraints from the input field or target angles
+    if (has_field)
+    {
+        cut_metric_generator.set_fields(F_cut, reference_field, theta, kappa, period_jump);
+        std::tie(embedding_metric, vtx_reindex, face_reindex, rotation_form, Th_hat) = cut_metric_generator.get_fixed_aligned_metric(V_map, embedding_metric_params);
+    }
+    else
+    {
+        // use the targets as given: get_fixed_aligned_metric may move or remove cones
+        cut_metric_generator.set_target_angles(F_cut, target_angles);
+        std::tie(embedding_metric, vtx_reindex, face_reindex, rotation_form, Th_hat) = cut_metric_generator.get_aligned_metric(V_map, embedding_metric_params);
+    }
 
     // build an initial metric with Penner coordinates
     dirichlet_metric = embedding_metric;
@@ -778,18 +829,21 @@ void AlignedMetricGenerator::parameterize(bool use_high_precision, bool use_unif
         misaligned_edges_r.clear();
     }
 
-    // refine frame field
-    std::tie(reference_field_r, theta_r, kappa_r, period_jump_r) = Field::refine_frame_field(
-        F_r,
-        FT_r,
-        fn_to_f_r,
-        endpoints_r,
-        F,
-        reference_field,
-        theta,
-        kappa,
-        period_jump);
-    
+    // refine frame field, if there is one
+    if (has_field)
+    {
+        std::tie(reference_field_r, theta_r, kappa_r, period_jump_r) = Field::refine_frame_field(
+            F_r,
+            FT_r,
+            fn_to_f_r,
+            endpoints_r,
+            F,
+            reference_field,
+            theta,
+            kappa,
+            period_jump);
+    }
+
     // mark mesh as parameterized
     parameterized = true;
 }
@@ -816,6 +870,10 @@ std::tuple<
     Eigen::MatrixXi>
     AlignedMetricGenerator::get_refined_field()
 {
+    if (!has_field) {
+        throw std::runtime_error("no refined field: the metric was generated from target angles");
+    }
+
     // do paramaterization if not done yet
     if (!parameterized) parameterize();
 

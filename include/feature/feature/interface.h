@@ -262,6 +262,33 @@ public:
         Scalar regularization_factor=1.,
         bool use_minimal_forest=false);
 
+    /**
+     * @brief Construct the generator from target angles instead of a cross field.
+     *
+     * Holonomy loop constraints are not determined by the angles, so this throws a
+     * std::runtime_error unless marked_metric_params disables them: set remove_loop_constraints
+     * to true, or both max_loop_constraints and max_boundary_constraints to 0.
+     *
+     * @param V_: mesh vertices
+     * @param F_: mesh faces
+     * @param feature_edges_: feature edges to softly align to coordinate axes
+     * @param hard_feature_edges_: feature edges to hard align to coordinate axes
+     * @param target_angles_: per-corner target angle (radians) of the whole sector (the corners
+     * around a vertex between feature or boundary edges) containing the corner
+     * @param marked_metric_params: parameters for the metric construction
+     * @param regularization_factor: (optional) scale of the initial metric coordinates
+     * @param use_minimal_forest: (optional) if true, greedily prune the hard features
+     */
+    AlignedMetricGenerator(
+        const Eigen::MatrixXd& V_,
+        const Eigen::MatrixXi& F_,
+        const std::vector<VertexEdge>& feature_edges_,
+        const std::vector<VertexEdge>& hard_feature_edges_,
+        const Eigen::MatrixXd& target_angles_,
+        MarkedMetricParameters marked_metric_params,
+        Scalar regularization_factor=1.,
+        bool use_minimal_forest=false);
+
     void make_minimal_forest();
 
     void optimize_full(const NewtonParameters& alg_params);
@@ -304,6 +331,7 @@ public:
     get_parameterization();
 
     // get the refined field on the output refined mesh with parameterization
+    // throws a std::runtime_error if the generator was constructed from target angles
     std::tuple<
         Eigen::MatrixXd,
         Eigen::VectorXd,
@@ -314,6 +342,13 @@ public:
     std::tuple<std::vector<FaceEdge>, std::vector<FaceEdge>> get_refined_features();
 
 private:
+    // build the cut mesh and metrics from the input, with constraints from the field if has_field
+    // is true and from the target angles otherwise
+    void initialize(
+        MarkedMetricParameters marked_metric_params,
+        Scalar regularization_factor,
+        bool use_minimal_forest);
+
     // true if a double precision layout is not accurate enough (see high_precision_fallback)
     bool needs_high_precision(
         const Eigen::MatrixXd& V_l,
@@ -332,6 +367,8 @@ private:
     Eigen::VectorXd theta;
     Eigen::MatrixXd kappa;
     Eigen::MatrixXi period_jump;
+    Eigen::MatrixXd target_angles;
+    bool has_field; // true if constructed from a field, false if from target angles
 
     // cut mesh
     Eigen::MatrixXd V_cut;

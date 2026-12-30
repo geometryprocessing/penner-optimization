@@ -75,6 +75,18 @@ public:
         const Eigen::MatrixXi& corner_period_jump);
 
     /**
+     * @brief Set the target angles directly, without a cross field, and any previously set field is cleared.
+     * 
+     * Note that target angles do not determine the full holonomy signature since they do not
+     * specify the rotation angles for non-separating loops.
+     *
+     * @param F_cut: cut mesh faces
+     * @param target_angles: per-corner target angle (radians) of the whole sector containing the
+     * corner, i.e., of its cut mesh vertex. All corners of a sector must have the same value.
+     */
+    void set_target_angles(const Eigen::MatrixXi& F_cut, const Eigen::MatrixXd& target_angles);
+
+    /**
      * @brief Build a union cut halfedge mesh with vertex and face reindexing.
      *
      * @return cut union mesh

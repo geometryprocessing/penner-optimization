@@ -20,7 +20,9 @@ a run sit side by side in one directory.
 iteration logs (iteration_*_log.csv) are written to <output_dir>/<name>/, unless this script is
 given --no_error_log. Options this script does not know are passed through to
 parametrize_features, e.g. --optimize, --collapse_cones or --use_uniform_bc (see
-parametrize_features --help).
+parametrize_features --help). With --target_angle_dir <dir>, the angles of each mesh are
+read from <dir>/<name>_target_angles, which must match the mesh that is parametrized: with
+detected features, that is the refined mesh <output_dir>/<name>/features/<name>.obj.
 
 Each step runs in its own process, so a crash or a timeout only loses that mesh. The output of
 both steps is written to <output_dir>/<name>/log.txt, and the status of every mesh to

@@ -9,6 +9,10 @@
 #include "feature/surgery/cut_metric_generator.h"
 #include "util/vf_mesh.h"
 
+#include <fstream>
+#include <optional>
+#include <stdexcept>
+
 #include <CLI/CLI.hpp>
 #include <nlohmann/json.hpp>
 #include <igl/triangle_triangle_adjacency.h>
@@ -207,7 +211,6 @@ std::tuple<int, double> check_layout(const Eigen::MatrixXd& uv, const Eigen::Mat
     return std::make_tuple(num_inverted, max_length_error);
 }
 
-
 int main(int argc, char* argv[])
 {
     spdlog::set_level(spdlog::level::info);
@@ -217,6 +220,7 @@ int main(int argc, char* argv[])
     std::string mesh = "";
     std::string input_dir = "./";
     std::string output_dir = "./";
+    std::string target_angle_dir = "";
     std::filesystem::path current_dir = std::filesystem::path(__FILE__).parent_path();
     std::filesystem::path input_json = current_dir / "symdir.json";
     bool use_uniform_bc = false;
@@ -238,15 +242,30 @@ int main(int argc, char* argv[])
     bool show_parameterization = false;
     double angle_tolerance = 1e-10;
     bool use_zero_fallback = true;
+    bool use_free_cones = true;
     bool use_high_precision_fallback = true;
     double length_error_threshold = 1e-10;
     app.add_option("--name", mesh, "Mesh name (without obj suffix, e.g., fandisk)")->required();
     app.add_option("-i,--input", input_dir, "Input directory")->check(CLI::ExistingDirectory)->required();
     app.add_option("-o,--output", output_dir, "Output directory");
-    app.add_flag("--collapse_cones", collapse_cones, "collapse cones to avoid nearby cones");
+    auto* target_angle_option = app.add_option(
+        "--target_angle_dir",
+        target_angle_dir,
+        "Directory of target angles, used instead of generating a cross field. <name>_target_angles "
+        "has a line per mesh face with, for each corner, the target angle (radians) of the whole "
+        "sector between feature or boundary edges containing it. By default, only the flat "
+        "angles are constrained: use --no_free_cones to constrain them all")
+        ->check(CLI::ExistingDirectory);
+    app.add_flag("--collapse_cones", collapse_cones, "collapse cones to avoid nearby cones")
+        ->excludes(target_angle_option);
+    app.add_flag(
+        "--use_free_cones,!--no_free_cones",
+        use_free_cones,
+        "Leave the angles of cones free, i.e., only constrain flat target angles (default: on)");
     app.add_flag("--use_uniform_bc", use_uniform_bc, "Use uniform barycentric coordinates");
     app.add_flag("--optimize", optimize, "Optimize uv coordinates");
-    app.add_flag("--show_field", show_field, "Show field constraints");
+    app.add_flag("--show_field", show_field, "Show field constraints")
+        ->excludes(target_angle_option);
     app.add_flag("--show_parameterization", show_parameterization, "Show aligned parameterization");
     app.add_flag(
         "--error_log",
@@ -299,7 +318,9 @@ int main(int argc, char* argv[])
         return 1;
     }
 
-    // Get features and field
+    // Get features and field or target angles
+    bool use_target_angles = !target_angle_dir.empty();
+    Eigen::MatrixXd target_angles;
     std::vector<VertexEdge> feature_edges, hard_feature_edges;
     Eigen::MatrixXd reference_field;
     Eigen::VectorXd theta;
@@ -311,8 +332,21 @@ int main(int argc, char* argv[])
     FeatureFinder feature_finder(V, F);
     feature_finder.mark_features(feature_edges);
     auto[V_cut, F_cut, V_map, F_is_feature] = feature_finder.generate_feature_cut_mesh();
-    std::tie(reference_field, theta, kappa, period_jump) = generate_refined_feature_field(V_cut, F_cut, V_map);
-            
+    if (use_target_angles)
+    {
+        std::string target_angle_filename = join_path(target_angle_dir, mesh + "_target_angles");
+        spdlog::info("loading target angles from {}", target_angle_filename);
+        target_angles = read_matrix(target_angle_filename);
+        if (target_angles.rows() == 0) {
+            spdlog::error("failed to read target angles from {}", target_angle_filename);
+            return 1;
+        }
+    }
+    else
+    {
+        std::tie(reference_field, theta, kappa, period_jump) = generate_refined_feature_field(V_cut, F_cut, V_map);
+    }
+
     // collapse cones to prevent nearby cones
     if (collapse_cones)
     {
@@ -346,22 +380,39 @@ int main(int argc, char* argv[])
 
     // Free cone configuration
     // TODO migrate some of this code to AlignedMetricGenerator
-    marked_metric_params.use_free_cones = true;
+    marked_metric_params.use_free_cones = use_free_cones;
     marked_metric_params.max_boundary_constraints = 0;
     marked_metric_params.max_loop_constraints = 0;
     if (false) marked_metric_params.use_log_length = true;
 
-    // optimize
-    AlignedMetricGenerator aligned_metric_generator(
-        V,
-        F,
-        feature_edges,
-        hard_feature_edges,
-        reference_field,
-        theta,
-        kappa,
-        period_jump,
-        marked_metric_params);
+    // build the metric from the target angles or the field
+    std::optional<AlignedMetricGenerator> generator;
+    try {
+        if (use_target_angles) {
+            generator.emplace(
+                V,
+                F,
+                feature_edges,
+                hard_feature_edges,
+                target_angles,
+                marked_metric_params);
+        } else {
+            generator.emplace(
+                V,
+                F,
+                feature_edges,
+                hard_feature_edges,
+                reference_field,
+                theta,
+                kappa,
+                period_jump,
+                marked_metric_params);
+        }
+    } catch (const std::runtime_error& error) {
+        spdlog::error("failed to build the metric: {}", error.what());
+        return 1;
+    }
+    AlignedMetricGenerator& aligned_metric_generator = *generator;
 
     // run iterations of fully optimized method
     aligned_metric_generator.is_axis_aligned = false;
@@ -438,7 +489,6 @@ int main(int argc, char* argv[])
     auto [feature_face_edges, misaligned_edges] = aligned_metric_generator.get_refined_features();
     auto feature_edges_r = compute_face_edge_endpoints(feature_face_edges, F_r);
     auto misaligned_edges_r = compute_face_edge_endpoints(misaligned_edges, F_r);
-    auto [reference_field_r, theta_r, kappa_r, period_jump_r] = aligned_metric_generator.get_refined_field();
 
     // with free cones, the parametrization does not prune misaligned features
     // (is_axis_aligned is false), so feature_edges_r holds all the feature edges, as edges of the
@@ -470,7 +520,14 @@ int main(int argc, char* argv[])
             ME(eij, 1) = misaligned_edges_r[eij][1];
         }
 
-        auto [Du, Dv] = comb_frame_field(V_r, F_r, uv_r, FT_r, reference_field_r, theta_r, period_jump_r);
+        // get field directions; without a field, use zeros, as the field is ignored below
+        Eigen::MatrixXd Du = Eigen::MatrixXd::Zero(F_r.rows(), 3);
+        Eigen::MatrixXd Dv = Eigen::MatrixXd::Zero(F_r.rows(), 3);
+        if (!use_target_angles)
+        {
+            auto [reference_field_r, theta_r, kappa_r, period_jump_r] = aligned_metric_generator.get_refined_field();
+            std::tie(Du, Dv) = comb_frame_field(V_r, F_r, uv_r, FT_r, reference_field_r, theta_r, period_jump_r);
+        }
         SymDir::Parameters uv_param = SymDir::read_parameters(config);
         uv_param.alignment_weight = 0.; // ignore field for free cones
         uv_param.fix_boundary = true; // fix boundary if using free cones
